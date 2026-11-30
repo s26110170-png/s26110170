@@ -48,8 +48,9 @@
 
   <!-- 頂部 IG 風格導覽列 -->
   <header class="w-full bg-white border-b border-gray-200 sticky top-0 z-40">
-    <div class="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+    <div class="max-w-md mx-auto px-3 h-14 flex items-center justify-between gap-2">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="goHome()">
         <div class="w-8 h-8 rounded-full ig-gradient-ring p-[2px]">
           <div class="w-full h-full bg-white rounded-full flex items-center justify-center">
             <i class="fa-solid fa-camera-retro text-sm text-pink-600"></i>
@@ -58,11 +59,24 @@
         <span class="ig-logo-font text-3xl tracking-wide text-gray-900 pt-1">SnapPick</span>
       </div>
 
-      <div class="flex items-center gap-4">
+      <!-- 身份切換器 (房主 Host / 投票者 User) -->
+      <div class="flex items-center bg-gray-100 p-0.5 rounded-full border border-gray-200">
+        <button id="roleHostBtn" onclick="setRole('host')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1">
+          <i class="fa-solid fa-crown text-[10px]"></i>
+          <span>房主</span>
+        </button>
+        <button id="roleUserBtn" onclick="setRole('user')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1">
+          <i class="fa-solid fa-user text-[10px]"></i>
+          <span>投票者</span>
+        </button>
+      </div>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-3 shrink-0">
         <button onclick="goHome()" title="建立新投票" class="text-gray-700 hover:text-black text-xl transition">
           <i class="fa-regular fa-square-plus"></i>
         </button>
-        <!-- 隱藏管理員彩蛋：連點 5 下愛心開啟提前開票 -->
+        <!-- 保留隱藏彩蛋：連點 5 下愛心也可開啟開票視窗 -->
         <button id="secretAdminBtn" onclick="handleSecretTap()" class="text-gray-700 hover:text-pink-600 text-xl transition relative select-none" aria-label="通知">
           <i class="fa-regular fa-heart"></i>
           <span id="adminDot" class="hidden absolute top-0 right-0 w-2 h-2 bg-pink-500 rounded-full"></span>
@@ -78,12 +92,12 @@
   </div>
 
   <!-- Toast 提示訊息 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs px-4 py-2.5 rounded-full shadow-lg z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs px-4 py-2.5 rounded-full shadow-lg z-50 opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
     提示訊息
   </div>
 
-  <!-- 主容器 (模擬手機 IG 動態牆寬度) -->
-  <main class="w-full max-w-md px-3 mt-4">
+  <!-- 主容器 -->
+  <main class="w-full max-w-md px-3 mt-4 space-y-3">
 
     <!-- ==================== 視圖 1：建立新投票 ==================== -->
     <section id="createView" class="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
@@ -98,7 +112,12 @@
             <p class="text-[11px] text-gray-400">自動 1:1 裁切 · 雲端同步</p>
           </div>
         </div>
-        <span class="text-[11px] font-semibold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">NEW POLL</span>
+        <span class="text-[11px] font-semibold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">HOST SETUP</span>
+      </div>
+
+      <!-- 若目前切換成「投票者」模式，給予快速提示 -->
+      <div id="userCreateNotice" class="hidden bg-amber-50 border-b border-amber-100 px-4 py-2.5 flex items-center justify-between">
+        <span class="text-[11px] text-amber-800"><i class="fa-solid fa-circle-info mr-1"></i>目前為「投票者」視角，發起投票將自動轉為房主</span>
       </div>
 
       <div class="p-4 space-y-4">
@@ -133,7 +152,6 @@
               <button type="button" onclick="triggerGallery('A')" class="w-full py-1 text-[11px] text-gray-500 hover:text-gray-800 bg-gray-100 rounded-md transition">
                 <i class="fa-regular fa-image mr-1"></i>從相簿選圖
               </button>
-              <!-- 相機專用 input & 相簿專用 input -->
               <input id="camA" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'A')" />
               <input id="galA" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event, 'A')" />
             </div>
@@ -214,7 +232,7 @@
           <div id="heartA" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
             <i class="fa-solid fa-heart text-white text-6xl drop-shadow-lg animate-heart"></i>
           </div>
-          <!-- 底部點擊提示 (進行中顯示) -->
+          <!-- 底部點擊提示 -->
           <div id="tapHintA" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2.5 text-center">
             <span class="text-white text-xs font-bold tracking-wide">投給 A</span>
           </div>
@@ -239,7 +257,7 @@
         </div>
       </div>
 
-      <!-- 票數比例條 (開票後或已投票後顯示) -->
+      <!-- 票數比例條 (開票後顯示) -->
       <div id="resultBox" class="hidden px-4 pt-3 pb-1 space-y-3">
         <div class="bg-gray-50 border border-gray-100 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between text-xs font-bold text-gray-500">
@@ -277,11 +295,32 @@
         <p class="text-[11px] text-pink-600/80 mt-0.5">倒數結束將自動鎖定並公開最終票數</p>
       </div>
 
+      <!-- ==================== 房主專屬管理面板 (僅 Host 模式顯示) ==================== -->
+      <div id="hostControlPanel" class="hidden mx-4 mt-3 p-3.5 rounded-xl bg-gradient-to-r from-pink-50/80 to-orange-50/80 border border-pink-200/70 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-pink-700 flex items-center gap-1.5">
+            <i class="fa-solid fa-crown text-amber-500"></i>
+            <span>房主管理控制台 (Host)</span>
+          </span>
+          <span class="text-[10px] text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">僅房主可見</span>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="hostRevealBtn" onclick="openAdminModal()" class="flex-1 py-2 px-3 rounded-lg ig-gradient-btn text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>立即提前開票</span>
+          </button>
+          <button onclick="resetLocalVote()" class="py-2 px-3 rounded-lg bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-xs font-bold transition" title="清除本機已投票紀錄，方便重複測試">
+            <i class="fa-solid fa-eraser mr-1"></i>重置我的一票
+          </button>
+        </div>
+      </div>
+
       <!-- IG 底部互動列 (分享連結 / 重新整理) -->
       <div class="px-4 py-3.5 mt-2 border-t border-gray-100 flex items-center justify-between gap-2">
         <button onclick="copyShareLink()" class="flex-1 py-2.5 px-3 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition">
           <i class="fa-regular fa-paper-plane"></i>
-          <span>複製投票連結分享</span>
+          <span>複製投票者連結分享</span>
         </button>
         <button onclick="loadPollData(currentPollId, true)" class="py-2.5 px-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg transition" title="重新整理狀態">
           <i class="fa-solid fa-rotate-right"></i>
@@ -291,7 +330,7 @@
 
   </main>
 
-  <!-- ==================== 隱藏管理員提前開票 Modal ==================== -->
+  <!-- ==================== 確認開票 Modal ==================== -->
   <div id="adminModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 text-center shadow-xl space-y-4">
       <div class="w-12 h-12 mx-auto rounded-full ig-gradient-ring p-[2px]">
@@ -300,12 +339,12 @@
         </div>
       </div>
       <div>
-        <h3 class="text-base font-bold text-gray-900">房主管理彩蛋</h3>
-        <p class="text-xs text-gray-500 mt-1">要立即結束倒數並提前公開所有票數嗎？此動作無法復原。</p>
+        <h3 class="text-base font-bold text-gray-900">確定要立即開票嗎？</h3>
+        <p class="text-xs text-gray-500 mt-1">執行後將立即結束倒數並對所有人公開票數，此動作無法復原。</p>
       </div>
       <div class="flex gap-2">
         <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition">取消</button>
-        <button onclick="revealPollNow()" class="flex-1 py-2.5 rounded-xl ig-gradient-btn text-white text-xs font-bold shadow-xs">立即開票</button>
+        <button onclick="revealPollNow()" class="flex-1 py-2.5 rounded-xl ig-gradient-btn text-white text-xs font-bold shadow-xs">確認開票</button>
       </div>
     </div>
   </div>
@@ -319,6 +358,7 @@
     let currentPollId = "";
     let currentPollData = null;
     let countdownTimer = null;
+    let currentRole = "host"; // 'host' 或 'user'
     let secretTapCount = 0;
     let secretTapTimer = null;
 
@@ -326,16 +366,44 @@
     window.addEventListener("DOMContentLoaded", () => {
       setDefaultDeadline();
       const pollId = getPollIdFromUrl();
+
       if (pollId) {
         currentPollId = pollId;
+        // 檢查本機是否為此投票的建立者，若是預設為 host，否則預設為 user
+        const isCreator = localStorage.getItem(`host_${pollId}`) === "true";
+        setRole(isCreator ? "host" : "user", false);
         switchView("vote");
         loadPollData(pollId, true);
       } else {
+        setRole("host", false);
         switchView("create");
       }
     });
 
-    // 同時支援 ?poll=P... (GitHub Pages) 與 #poll=P... (CodePen iframe 環境)
+    // ==================== 身份切換 (Host / User) ====================
+    function setRole(role, notify = true) {
+      currentRole = role;
+      const hostBtn = document.getElementById("roleHostBtn");
+      const userBtn = document.getElementById("roleUserBtn");
+      const hostPanel = document.getElementById("hostControlPanel");
+      const userCreateNotice = document.getElementById("userCreateNotice");
+
+      if (role === "host") {
+        hostBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 ig-gradient-btn text-white shadow-xs";
+        userBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 text-gray-500 hover:text-gray-800";
+        hostPanel.classList.remove("hidden");
+        userCreateNotice.classList.add("hidden");
+        if (notify) showToast("已切換為「房主 Host」模式");
+      } else {
+        userBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 bg-gray-900 text-white shadow-xs";
+        hostBtn.className = "px-2.5 py-1 rounded-full text-[11px] font-bold transition flex items-center gap-1 text-gray-500 hover:text-gray-800";
+        hostPanel.classList.add("hidden");
+        userCreateNotice.classList.remove("hidden");
+        if (notify) showToast("已切換為「投票者 User」視角");
+      }
+    }
+
+    // 同時支援 ?poll=P... 與 #poll=P... (相容 CodePen iframe)
     function getPollIdFromUrl() {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get("poll")) return urlParams.get("poll").trim();
@@ -347,7 +415,7 @@
     }
 
     function setDefaultDeadline() {
-      const now = new Date(Date.now() + 60 * 60 * 1000); // 預設 1 小時後
+      const now = new Date(Date.now() + 60 * 60 * 1000);
       const tzOffset = now.getTimezoneOffset() * 60000;
       const localISOTime = new Date(now - tzOffset).toISOString().slice(0, 16);
       document.getElementById("pollDeadline").value = localISOTime;
@@ -367,6 +435,7 @@
       } catch (e) {
         window.location.hash = "";
       }
+      setRole("host", false);
       switchView("create");
     }
 
@@ -387,7 +456,6 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          // 中心 1:1 正方形裁切並縮放至 800x800
           const TARGET_SIZE = 800;
           const canvas = document.createElement("canvas");
           canvas.width = TARGET_SIZE;
@@ -399,8 +467,6 @@
           const sy = (img.height - minSide) / 2;
 
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, TARGET_SIZE, TARGET_SIZE);
-
-          // 輸出為 JPEG (品質 0.8) 減少傳輸體積
           const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
 
           if (option === "A") {
@@ -428,7 +494,6 @@
       if (!title) return showToast("請先輸入投票題目！");
       if (!compressedBase64A || !compressedBase64B) return showToast("請完成選項 A 與選項 B 的拍照或選圖！");
 
-      // 產生專屬 P 開頭編號
       const pollId = "P" + Date.now().toString(36).toUpperCase();
       const deadlineISO = deadlineVal ? new Date(deadlineVal).toISOString() : "";
 
@@ -452,12 +517,13 @@
 
         if (result.success) {
           currentPollId = pollId;
-          // 寫入網址參數 (相容一般網頁與 CodePen iframe)
+          localStorage.setItem(`host_${pollId}`, "true"); // 標記本機為房主
           try {
             window.history.pushState({}, "", `?poll=${pollId}`);
           } catch (e) {
             window.location.hash = `poll=${pollId}`;
           }
+          setRole("host", false);
           showToast("投票建立成功！");
           switchView("vote");
           loadPollData(pollId, true);
@@ -511,15 +577,20 @@
       const votedWaitBox = document.getElementById("votedWaitBox");
       const crownA = document.getElementById("crownA");
       const crownB = document.getElementById("crownB");
+      const hostRevealBtn = document.getElementById("hostRevealBtn");
 
       if (isClosed) {
-        // 已開票 / 已截止狀態
         statusBadge.textContent = "已開票結束";
         statusBadge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600";
         tapHintA.classList.add("hidden");
         tapHintB.classList.add("hidden");
         votedWaitBox.classList.add("hidden");
         resultBox.classList.remove("hidden");
+
+        // 停用房主開票按鈕
+        hostRevealBtn.disabled = true;
+        hostRevealBtn.classList.add("opacity-50", "cursor-not-allowed");
+        hostRevealBtn.innerHTML = `<i class="fa-solid fa-check"></i><span>已完成開票</span>`;
 
         const total = data.votesA + data.votesB;
         const pctA = total === 0 ? 0 : Math.round((data.votesA / total) * 100);
@@ -531,16 +602,18 @@
         document.getElementById("barA").style.width = `${pctA}%`;
         document.getElementById("barB").style.width = `${pctB}%`;
 
-        // 顯示獲勝皇冠
         crownA.classList.toggle("hidden", !(data.votesA > data.votesB));
         crownB.classList.toggle("hidden", !(data.votesB > data.votesA));
       } else {
-        // 投票進行中
         statusBadge.textContent = "投票進行中";
         statusBadge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600";
         resultBox.classList.add("hidden");
         crownA.classList.add("hidden");
         crownB.classList.add("hidden");
+
+        hostRevealBtn.disabled = false;
+        hostRevealBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        hostRevealBtn.innerHTML = `<i class="fa-solid fa-bullhorn"></i><span>立即提前開票</span>`;
 
         if (hasVoted) {
           tapHintA.classList.add("hidden");
@@ -604,7 +677,6 @@
         return showToast("你已經投過票了，請等待開票！");
       }
 
-      // 播放 IG 愛心彈出動畫
       const heartEl = document.getElementById(`heart${choice}`);
       heartEl.classList.remove("hidden");
       setTimeout(() => heartEl.classList.add("hidden"), 900);
@@ -638,25 +710,34 @@
       }
     }
 
-    // ==================== 隱藏管理員彩蛋開票 (POST action: "reveal") ====================
+    // ==================== 房主開票與測試輔助 ====================
+    function openAdminModal() {
+      if (!currentPollId) return;
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function resetLocalVote() {
+      if (!currentPollId) return;
+      localStorage.removeItem(`voted_${currentPollId}`);
+      showToast("已清除本機投票紀錄，可再次點擊圖片測試投票！");
+      if (currentPollData) renderVoteScreen(currentPollData);
+    }
+
     function handleSecretTap() {
-      if (!currentPollId) {
-        showToast("進入投票頁面後，連點愛心 5 下可開啟房主彩蛋");
-        return;
-      }
+      if (!currentPollId) return;
       secretTapCount++;
       clearTimeout(secretTapTimer);
       secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1500);
 
       if (secretTapCount >= 5) {
         secretTapCount = 0;
-        document.getElementById("adminDot").classList.remove("hidden");
-        document.getElementById("adminModal").classList.remove("hidden");
+        setRole("host", false);
+        openAdminModal();
       }
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.add("hidden");
     }
 
     async function revealPollNow() {
@@ -694,7 +775,7 @@
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl)
-          .then(() => showToast("專屬投票連結已複製！快貼到群組吧"))
+          .then(() => showToast("投票者連結已複製！朋友開啟預設為 User 模式"))
           .catch(() => prompt("請手動複製下方投票連結：", shareUrl));
       } else {
         prompt("請手動複製下方投票連結：", shareUrl);
