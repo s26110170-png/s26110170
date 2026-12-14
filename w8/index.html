@@ -1,1113 +1,1664 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>校園美食自拍牆 - SnapMap 好友自拍足跡地圖</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON DRIFT // Cosmic Arcade Shooter</title>
+    <style>
+        /* ==========================================================================
+           BASE STYLES & RETRO-FUTURISTIC THEME
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+        :root {
+            --bg-dark: #050510;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff007f;
+            --neon-yellow: #ffe600;
+            --neon-green: #00ff66;
+            --neon-purple: #b537f2;
+            --glass-bg: rgba(10, 12, 28, 0.78);
+            --glass-border: rgba(0, 243, 255, 0.35);
+        }
 
-  <!-- Leaflet.js CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
 
-  <!-- Google Fonts: Noto Sans TC -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
 
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+        /* ==========================================================================
+           CANVAS & CRT SCANLINE OVERLAY
+           ========================================================================== */
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0d102b 0%, #030308 100%);
+        }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #FAFAFA;
-    }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
 
-    /* 嚴格要求：地圖容器佔滿全螢幕 */
-    #map {
-      position: fixed;
-      inset: 0;
-      height: 100vh;
-      width: 100vw;
-      z-index: 1;
-    }
+        /* Subtle scanline texture for arcade authenticity */
+        .crt-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.22) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 5;
+        }
 
-    /* Instagram 風格漸層背景與外框 */
-    .ig-gradient-bg {
-      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    }
+        /* ==========================================================================
+           HEADS-UP DISPLAY (HUD)
+           ========================================================================== */
+        #hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 10;
+        }
 
-    .ig-story-ring {
-      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-      padding: 3px;
-      border-radius: 9999px;
-      box-shadow: 0 4px 12px rgba(220, 39, 67, 0.35);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+        .hud-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
 
-    .ig-story-ring:hover {
-      transform: scale(1.1);
-    }
+        .hud-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(8px);
+            border-radius: 10px;
+            padding: 8px 16px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+        }
 
-    /* 自訂圓形大頭貼圖釘樣式 */
-    .custom-pin-wrapper {
-      background: transparent !important;
-      border: none !important;
-    }
+        .hud-label {
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
 
-    /* 隱藏預設 Leaflet Popup 內邊距，打造現代 IG 卡片風 */
-    .leaflet-popup-content-wrapper {
-      padding: 0 !important;
-      border-radius: 18px !important;
-      overflow: hidden;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22) !important;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-    }
+        .hud-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+        }
 
-    .leaflet-popup-content {
-      margin: 0 !important;
-      width: 270px !important;
-    }
+        #combo-display {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 12px rgba(255, 230, 0, 0.8);
+            transition: transform 0.1s ease;
+        }
 
-    .leaflet-popup-close-button {
-      top: 10px !important;
-      right: 10px !important;
-      width: 28px !important;
-      height: 28px !important;
-      background: rgba(0, 0, 0, 0.55) !important;
-      color: #ffffff !important;
-      border-radius: 50% !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      font-size: 16px !important;
-      line-height: 1 !important;
-      z-index: 20 !important;
-      backdrop-filter: blur(4px);
-    }
+        /* Hull Integrity Bar */
+        .health-bar-container {
+            width: 160px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            margin-top: 4px;
+        }
 
-    .leaflet-popup-close-button:hover {
-      background: rgba(0, 0, 0, 0.8) !important;
-    }
+        #health-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-magenta), var(--neon-cyan));
+            box-shadow: 0 0 10px var(--neon-cyan);
+            transition: width 0.2s ease, background 0.3s ease;
+        }
 
-    /* 當前位置呼吸燈動畫 */
-    @keyframes pulse-ring {
-      0% { transform: scale(0.85); opacity: 0.8; }
-      70% { transform: scale(1.8); opacity: 0; }
-      100% { transform: scale(1.8); opacity: 0; }
-    }
+        /* Active Power-Up Badges */
+        #powerup-indicators {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
 
-    .user-loc-pulse {
-      animation: pulse-ring 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
-    }
-  </style>
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulseBadge 1s infinite alternate;
+        }
+
+        .badge-rapid {
+            background: rgba(255, 230, 0, 0.2);
+            border: 1px solid var(--neon-yellow);
+            color: var(--neon-yellow);
+        }
+
+        .badge-shield {
+            background: rgba(0, 243, 255, 0.2);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .badge-triple {
+            background: rgba(181, 55, 242, 0.25);
+            border: 1px solid var(--neon-purple);
+            color: #e29eff;
+        }
+
+        @keyframes pulseBadge {
+            from { opacity: 0.75; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1.03); }
+        }
+
+        /* Top-Right Controls */
+        .top-controls {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================================================
+           MODAL OVERLAYS (START SCREEN, PAUSE, GAME OVER)
+           ========================================================================== */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(4, 5, 16, 0.82);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.6rem, 7vw, 4.8rem);
+            font-weight: 900;
+            letter-spacing: 6px;
+            background: linear-gradient(90deg, var(--neon-cyan), #ffffff, var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 243, 255, 0.5));
+            margin-bottom: 8px;
+        }
+
+        .game-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: #a5b4fc;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        .card-box {
+            background: rgba(14, 18, 42, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 16px;
+            padding: 24px 32px;
+            max-width: 480px;
+            width: 100%;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 243, 255, 0.08);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+        }
+
+        .key-tag {
+            background: rgba(0, 243, 255, 0.15);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        /* Neon Action Buttons */
+        .neon-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #050510;
+            background: linear-gradient(90deg, var(--neon-cyan), #67e8f9);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 42px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6), 0 6px 0 #0891b2;
+            transition: all 0.15s ease;
+            margin: 8px;
+        }
+
+        .neon-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.9), 0 8px 0 #0891b2;
+            filter: brightness(1.1);
+        }
+
+        .neon-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.6), 0 2px 0 #0891b2;
+        }
+
+        .neon-btn.secondary {
+            background: linear-gradient(90deg, var(--neon-magenta), #f43f5e);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5), 0 6px 0 #9f1239;
+        }
+
+        .neon-btn.secondary:hover {
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.8), 0 8px 0 #9f1239;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 16px 0;
+        }
+
+        .stat-block h3 {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .stat-block p {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            #hud {
+                padding: 10px 12px;
+            }
+            .hud-panel {
+                padding: 6px 10px;
+            }
+            .hud-value {
+                font-size: 1.15rem;
+            }
+            .health-bar-container {
+                width: 110px;
+            }
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
-  <!-- 全螢幕地圖容器 -->
-  <div id="map"></div>
+<div id="game-wrapper">
+    <!-- Main Interactive Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+    
+    <!-- Retro CRT Scanline Effect -->
+    <div class="crt-overlay"></div>
 
-  <!-- 頂部懸浮控制列（一般模式） -->
-  <header id="top-bar" class="hidden fixed top-4 left-4 right-4 z-20 flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-lg border border-gray-100 max-w-xl mx-auto">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-10 h-10 rounded-full ig-gradient-bg flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-sm">
-        🍜
-      </div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <h1 id="header-title" class="font-bold text-gray-900 text-sm sm:text-base truncate">校園美食自拍牆</h1>
-          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="即時同步中"></span>
+    <!-- Heads-Up Display -->
+    <div id="hud">
+        <div class="hud-group">
+            <div class="hud-panel">
+                <div class="hud-label">Score // High: <span id="hud-highscore">0</span></div>
+                <div class="hud-value" id="hud-score">0</div>
+            </div>
+            <div class="hud-panel" style="padding: 6px 14px;">
+                <div class="hud-label">Multiplier</div>
+                <div class="hud-value" id="combo-display">1.0x</div>
+            </div>
         </div>
-        <p class="text-xs text-gray-500 truncate">
-          房號：<span id="display-room" class="font-semibold text-pink-600">-</span> ｜
-          <span id="display-user" class="font-medium text-gray-700">-</span>
-        </p>
-      </div>
+
+        <div class="hud-group" style="align-items: flex-end;">
+            <div class="top-controls">
+                <button id="mute-btn" class="icon-btn" title="Toggle Audio" aria-label="Toggle Audio">
+                    <!-- Sound On SVG -->
+                    <svg id="icon-sound-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <!-- Sound Off SVG -->
+                    <svg id="icon-sound-off" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button id="pause-btn" class="icon-btn" title="Pause Game (P)" aria-label="Pause Game">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="hud-panel" style="margin-top: 6px; text-align: right;">
+                <div class="hud-label">Hull Integrity</div>
+                <div class="health-bar-container">
+                    <div id="health-fill"></div>
+                </div>
+                <div id="powerup-indicators"></div>
+            </div>
+        </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0 ml-2">
-      <!-- 猜地點小遊戲按鈕 -->
-      <button id="start-game-btn" type="button" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1 shadow-sm">
-        <span>🎮</span>
-        <span>猜地點</span>
-      </button>
+    <!-- Start Screen Overlay -->
+    <div id="start-screen" class="overlay-screen">
+        <h1 class="game-title">NEON DRIFT</h1>
+        <p class="game-subtitle">Hyper-Velocity Asteroid & Drone Interceptor</p>
+        
+        <div class="card-box">
+            <div class="controls-grid">
+                <div class="control-item">
+                    <span class="key-tag">WASD / ARROWS</span>
+                    <span>Thruster Drift</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-tag">MOUSE / TOUCH</span>
+                    <span>Direct Flight</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-tag">SPACE / AUTO</span>
+                    <span>Plasma Cannons</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-tag">SHIFT / CLICK</span>
+                    <span>EMP Dash Burst</span>
+                </div>
+            </div>
+        </div>
 
-      <!-- 複製邀請連結 -->
-      <button id="copy-link-btn" type="button" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-800 text-xs font-bold transition flex items-center gap-1">
-        <span>🔗</span>
-        <span class="hidden sm:inline">複製邀請連結</span>
-        <span class="sm:hidden">邀請</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- 座標微調提示條 -->
-  <div id="coord-hint" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-10 bg-black/75 text-white text-xs px-3.5 py-1.5 rounded-full backdrop-blur-sm pointer-events-none whitespace-nowrap shadow">
-    點擊地圖任意處可手動微調打卡位置 📍
-  </div>
-
-  <!-- 底部懸浮控制列（一般模式） -->
-  <footer id="bottom-bar" class="hidden fixed bottom-6 left-4 right-4 z-20 flex items-center justify-center gap-3 max-w-md mx-auto">
-    <!-- 重新定位按鈕 -->
-    <button id="relocate-btn" type="button" class="w-14 h-14 rounded-2xl bg-white/95 backdrop-blur-md shadow-xl border border-gray-100 flex items-center justify-center text-2xl hover:bg-gray-50 active:scale-95 transition shrink-0" title="重新定位">
-      🎯
-    </button>
-
-    <!-- 在此地自拍打卡按鈕 -->
-    <button id="camera-trigger-btn" type="button" class="flex-1 h-14 rounded-2xl ig-gradient-bg text-white font-bold text-base shadow-xl shadow-pink-500/30 hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-2 px-5">
-      <span class="text-xl">📸</span>
-      <span>在此地自拍打卡</span>
-    </button>
-
-    <!-- 隱藏的前鏡頭拍照輸入框 -->
-    <input id="camera-input" type="file" accept="image/*" capture="user" class="hidden" />
-  </footer>
-
-  <!-- ===================================================================== -->
-  <!-- 🎮 猜地點小遊戲介面 (Overlay UI) -->
-  <!-- ===================================================================== -->
-  <!-- 遊戲頂部計分與題目卡片 -->
-  <div id="game-hud" class="hidden fixed top-4 left-4 right-4 z-30 max-w-md mx-auto space-y-2.5">
-    <!-- 計分與離開列 -->
-    <div class="flex items-center justify-between bg-gray-900/90 text-white backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg">
-      <div class="flex items-center gap-3">
-        <span class="text-xs font-bold bg-purple-600 px-2.5 py-1 rounded-lg">第 <span id="game-round">1</span> 題</span>
-        <span class="text-xs font-bold text-amber-300">🏆 總分：<span id="game-total-score">0</span></span>
-      </div>
-      <button id="exit-game-btn" type="button" class="text-xs font-bold text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition">
-        ✕ 結束遊戲
-      </button>
+        <button id="start-btn" class="neon-btn">Launch Ship</button>
     </div>
 
-    <!-- 題目照片與線索卡片 -->
-    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-xl border border-gray-100 flex items-center gap-3">
-      <div id="game-photo-box" class="w-24 h-24 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200 cursor-zoom-in relative group">
-        <img id="game-photo" src="" alt="猜地點題目" class="w-full h-full object-cover" />
-        <span class="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">🔍放大</span>
-      </div>
-      <div class="min-w-0 flex-1">
-        <p class="text-[11px] font-bold text-purple-600 uppercase tracking-wide">這張自拍在哪裡拍的？</p>
-        <p id="game-clue-caption" class="text-sm font-bold text-gray-900 line-clamp-2 mt-0.5">「...」</p>
-        <p class="text-xs text-gray-500 mt-1">拍攝者：<span id="game-clue-user" class="font-semibold text-gray-700">-</span></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- 遊戲放大檢視照片燈箱 -->
-  <div id="game-zoom-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="relative max-w-md w-full">
-      <img id="game-zoom-img" src="" alt="放大檢視" class="w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl" />
-      <button id="close-zoom-btn" type="button" class="mt-3 w-full py-3 rounded-xl bg-white text-gray-900 font-bold text-sm shadow">
-        關閉放大檢視
-      </button>
-    </div>
-  </div>
-
-  <!-- 遊戲底部操作區（送出猜測 / 揭曉結果） -->
-  <div id="game-bottom-bar" class="hidden fixed bottom-6 left-4 right-4 z-30 max-w-md mx-auto">
-    <!-- 階段 A：等待點擊地圖並確認猜測 -->
-    <div id="game-guess-controls" class="bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-gray-100 flex flex-col gap-2">
-      <p id="game-instruction" class="text-xs text-center font-bold text-gray-700">
-        👆 請直接點擊地圖，標記你猜測的拍攝地點！
-      </p>
-      <button id="submit-guess-btn" type="button" disabled class="w-full py-3.5 rounded-xl bg-purple-600 disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold text-sm shadow-lg transition">
-        確認猜測位置 🎯
-      </button>
-    </div>
-
-    <!-- 階段 B：本回合結果卡片 -->
-    <div id="game-result-card" class="hidden bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-2xl border border-purple-100 space-y-3">
-      <div class="flex items-center justify-between">
+    <!-- Pause Screen Overlay -->
+    <div id="pause-screen" class="overlay-screen hidden">
+        <h2 class="game-title" style="font-size: 3rem;">SYSTEM PAUSED</h2>
+        <p class="game-subtitle">Thrusters on Standby</p>
         <div>
-          <span id="result-badge" class="inline-block text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700">神準預測！</span>
-          <p class="text-sm font-bold text-gray-900 mt-1">距離實際位置：<span id="result-distance" class="text-pink-600">0 公尺</span></p>
+            <button id="resume-btn" class="neon-btn">Resume</button>
+            <button id="restart-pause-btn" class="neon-btn secondary">Abort & Restart</button>
         </div>
-        <div class="text-right">
-          <p class="text-[11px] text-gray-400 font-bold">本回合得分</p>
-          <p class="text-2xl font-black text-purple-600">+<span id="result-points">1000</span></p>
-        </div>
-      </div>
-      <button id="next-round-btn" type="button" class="w-full py-3 rounded-xl ig-gradient-bg text-white font-bold text-sm shadow-lg active:scale-95 transition">
-        下一題 ➡️
-      </button>
     </div>
-  </div>
 
-  <!-- 1. 登入遮罩 (Modal) -->
-  <div id="login-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-gray-100 transform transition-all">
-      <div class="w-16 h-16 rounded-2xl ig-gradient-bg mx-auto flex items-center justify-center text-3xl shadow-lg shadow-pink-500/30 mb-4">
-        🍔
-      </div>
-      <h2 id="modal-title" class="text-xl font-black text-center text-gray-900">校園美食自拍牆</h2>
-      <p class="text-xs text-center text-gray-500 mt-1 mb-6">輸入暱稱與房間代碼，和同學一起標記口袋美食！</p>
-
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">你的暱稱</label>
-          <input id="input-username" type="text" required maxlength="15" placeholder="例如：愛吃拉麵的小明"
-            class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 focus:bg-white transition" />
+    <!-- Game Over Screen Overlay -->
+    <div id="gameover-screen" class="overlay-screen hidden">
+        <h2 class="game-title" style="font-size: 3.2rem;">HULL BREACHED</h2>
+        <p class="game-subtitle" id="new-record-banner" style="color: var(--neon-yellow); display: none;">★ NEW SECTOR HIGH SCORE ★</p>
+        
+        <div class="card-box">
+            <div class="stats-row">
+                <div class="stat-block">
+                    <h3>Final Score</h3>
+                    <p id="final-score">0</p>
+                </div>
+                <div class="stat-block">
+                    <h3>Best Score</h3>
+                    <p id="final-highscore" style="color: var(--neon-magenta);">0</p>
+                </div>
+            </div>
+            <div class="stats-row" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                <div class="stat-block">
+                    <h3>Hostiles Vaporized</h3>
+                    <p id="final-kills" style="font-size: 1.4rem; color: #fff;">0</p>
+                </div>
+                <div class="stat-block">
+                    <h3>Max Combo</h3>
+                    <p id="final-combo" style="font-size: 1.4rem; color: var(--neon-yellow);">1.0x</p>
+                </div>
+            </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">房間代碼（Room Code）</label>
-          <input id="input-room" type="text" required maxlength="20" placeholder="例如：FOOD2026"
-            class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 focus:bg-white transition" />
-        </div>
-
-        <button type="submit" class="w-full py-3.5 rounded-xl ig-gradient-bg text-white font-bold text-sm shadow-lg shadow-pink-500/30 hover:opacity-95 active:scale-95 transition mt-2">
-          進入美食地圖 🚀
-        </button>
-      </form>
+        <button id="restart-btn" class="neon-btn">Re-Deploy</button>
     </div>
-  </div>
+</div>
 
-  <!-- 2. 拍照預覽與發佈確認視窗 (Modal) -->
-  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-gray-100">
-      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-        <span class="font-bold text-gray-900 text-sm">預覽自拍打卡</span>
-        <button id="cancel-preview-btn" type="button" class="text-gray-400 hover:text-gray-700 text-lg font-bold">✕</button>
-      </div>
+<script>
+/**
+ * ============================================================================
+ * NEON DRIFT - SINGLE-FILE HTML5 CANVAS ARCADE ENGINE
+ * Features:
+ * - Synthesized Retro-Synth Web Audio API Sound Effects (zero external assets)
+ * - Responsive Dynamic Canvas with High-DPI Scaling
+ * - Fluid Physics-Based Ship Movement (Keyboard, Mouse, & Touch Support)
+ * - Procedural Polygon Asteroids, Hunter Drones, Particle Explosions, & Power-Ups
+ * - Screen Shake, Hit-Stop Feedback, Combo Multipliers & LocalStorage High Scores
+ * ============================================================================
+ */
 
-      <div class="p-5 space-y-4">
-        <!-- 照片預覽區 -->
-        <div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
-          <img id="preview-image" src="" alt="自拍預覽" class="w-full h-full object-cover" />
-          <div id="preview-coords" class="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] px-2.5 py-1 rounded-full backdrop-blur-sm">
-            📍 定位座標已鎖定
-          </div>
-        </div>
+(function() {
+    'use strict';
 
-        <!-- 心情留言輸入 -->
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">寫一句美食心情留言</label>
-          <input id="input-caption" type="text" maxlength="60" placeholder="這家店超推！珍珠奶茶必點 🧋"
-            class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 focus:bg-white transition" />
-        </div>
+    // ------------------------------------------------------------------------
+    // 1. WEB AUDIO API SYNTHESIZER (Retro Arcade Sound Effects)
+    // ------------------------------------------------------------------------
+    class SoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.muted = false;
+        }
 
-        <!-- 操作按鈕 -->
-        <div class="flex gap-2.5 pt-1">
-          <button id="retake-btn" type="button" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm transition">
-            重拍一張
-          </button>
-          <button id="publish-btn" type="button" class="flex-[2] py-3 rounded-xl ig-gradient-bg text-white font-bold text-sm shadow-lg shadow-pink-500/30 hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>發佈到地圖</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+        init() {
+            if (!this.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    this.ctx = new AudioContext();
+                }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        }
 
-  <!-- Toast 提示訊息 -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
-    提示訊息
-  </div>
+        toggleMute() {
+            this.muted = !this.muted;
+            return this.muted;
+        }
 
-  <script>
-    // =========================================================================
-    // 【後端 API 串接規格】嚴格鎖定，不可修改變數名稱與網址
-    // =========================================================================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzjAYJ8HjWlGV01MAtzIPE3H26g1khUqTFo5KWxMky2Xl1OpNMqh2CKJXVAnh3eRkfwzg/exec";
+        playLaser(isTriple = false) {
+            if (this.muted || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = isTriple ? 'sawtooth' : 'square';
+                osc.frequency.setValueAtTime(isTriple ? 920 : 780, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
 
-    // =========================================================================
-    // 【一、自訂風格與主題設定】
-    // =========================================================================
-    const THEME_CONFIG = {
-      siteTitle: "校園美食自拍牆",
-      visualStyle: "ins",
-      primaryAccent: "ig-gradient"
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } catch (e) { /* Ignore audio context errors */ }
+        }
+
+        playExplosion(size = 'medium') {
+            if (this.muted || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const duration = size === 'large' ? 0.45 : (size === 'small' ? 0.18 : 0.3);
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(size === 'large' ? 420 : 850, now);
+                filter.frequency.linearRampToValueAtTime(90, now + duration);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(size === 'large' ? 0.28 : 0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            } catch (e) {}
+        }
+
+        playPowerUp() {
+            if (this.muted || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+                    gain.gain.setValueAtTime(0.12, now + idx * 0.055);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.055);
+                    osc.stop(now + idx * 0.055 + 0.16);
+                });
+            } catch (e) {}
+        }
+
+        playDash() {
+            if (this.muted || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.21);
+            } catch (e) {}
+        }
+
+        playHit() {
+            if (this.muted || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.linearRampToValueAtTime(55, now + 0.25);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.27);
+            } catch (e) {}
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. DOM ELEMENTS & STATE VARIABLES
+    // ------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const sound = new SoundEngine();
+
+    // UI Elements
+    const hudScore = document.getElementById('hud-score');
+    const hudHighscore = document.getElementById('hud-highscore');
+    const comboDisplay = document.getElementById('combo-display');
+    const healthFill = document.getElementById('health-fill');
+    const powerupIndicators = document.getElementById('powerup-indicators');
+
+    const startScreen = document.getElementById('start-screen');
+    const pauseScreen = document.getElementById('pause-screen');
+    const gameoverScreen = document.getElementById('gameover-screen');
+
+    const startBtn = document.getElementById('start-btn');
+    const resumeBtn = document.getElementById('resume-btn');
+    const restartPauseBtn = document.getElementById('restart-pause-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const muteBtn = document.getElementById('mute-btn');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
+
+    // Game Dimensions
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    // Persistent High Score
+    let highScore = 0;
+    try {
+        highScore = parseInt(localStorage.getItem('neonDriftHighScore') || '0', 10);
+    } catch (e) { highScore = 0; }
+    hudHighscore.textContent = highScore.toLocaleString();
+
+    // Game State
+    let gameState = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+    let score = 0;
+    let kills = 0;
+    let combo = 1.0;
+    let maxCombo = 1.0;
+    let comboTimer = 0;
+    const COMBO_DURATION = 3.5; // Seconds before combo resets
+
+    let difficultyMultiplier = 1.0;
+    let gameTime = 0;
+    let screenShake = 0;
+    let spawnTimer = 0;
+
+    // Input Tracking
+    const keys = {};
+    const pointer = {
+        active: false,
+        x: width / 2,
+        y: height * 0.75,
+        isDown: false
     };
 
-    document.title = `${THEME_CONFIG.siteTitle} - SnapMap`;
-    document.getElementById('header-title').textContent = THEME_CONFIG.siteTitle;
-    document.getElementById('modal-title').textContent = THEME_CONFIG.siteTitle;
+    // Entities
+    let player = null;
+    let lasers = [];
+    let enemies = [];
+    let particles = [];
+    let powerUps = [];
+    let floatingTexts = [];
+    let stars = [];
+    let gridOffset = 0;
 
-    // =========================================================================
-    // 全域狀態變數
-    // =========================================================================
-    let map = null;
-    let userLocationMarker = null;
-    let pinsLayerGroup = null;
-    let gameLayerGroup = null;
-    let currentUserName = "";
-    let currentRoomCode = "";
-    let currentLat = 22.7647;
-    let currentLng = 120.3755;
-    let selfieBase64 = "";
-    let syncIntervalId = null;
-    let activeCarouselTimer = null;
-    let lastPinsSignature = "";
-    let allRoomPins = [];
+    // ------------------------------------------------------------------------
+    // 3. CANVAS RESIZING & STARFIELD INITIALIZATION
+    // ------------------------------------------------------------------------
+    function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
 
-    // 猜地點遊戲狀態
-    let isGameMode = false;
-    let gameRound = 0;
-    let gameTotalScore = 0;
-    let gameTargetPin = null;
-    let gameGuessLatLng = null;
-    let gameGuessMarker = null;
-    let gameRoundAnswered = false;
-    let usedPinIds = new Set();
-
-    // =========================================================================
-    // 工具函式：顯示 Toast 通知
-    // =========================================================================
-    function showToast(msg, duration = 2600) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, duration);
-    }
-
-    // =========================================================================
-    // 工具函式：計算兩點間距離（公尺，Haversine 公式）
-    // =========================================================================
-    function getDistanceMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
-    }
-
-    // =========================================================================
-    // 初始化網址參數 (?room=xxx)
-    // =========================================================================
-    function initUrlParams() {
-      const params = new URLSearchParams(window.location.search);
-      const roomParam = params.get('room');
-      if (roomParam) {
-        document.getElementById('input-room').value = roomParam;
-      }
-      const savedName = localStorage.getItem('snapmap_username');
-      if (savedName) {
-        document.getElementById('input-username').value = savedName;
-      }
-    }
-
-    // =========================================================================
-    // 2. 初始化全螢幕 Leaflet 地圖
-    // =========================================================================
-    function initMap() {
-      map = L.map('map', {
-        zoomControl: false,
-        attributionControl: true
-      }).setView([currentLat, currentLng], 16);
-
-      // 嚴格要求：使用免 API Key 的 OpenStreetMap 官方圖磚
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(map);
-
-      pinsLayerGroup = L.layerGroup().addTo(map);
-      gameLayerGroup = L.layerGroup().addTo(map);
-
-      // 地圖點擊事件：區分「一般打卡微調」與「猜地點遊戲落點」
-      map.on('click', function (e) {
-        if (isGameMode) {
-          handleGameMapClick(e.latlng);
-        } else {
-          updateCurrentPosition(e.latlng.lat, e.latlng.lng, false);
-          showToast("📍 已手動微調你的打卡位置");
+        if (player) {
+            player.x = Math.max(player.radius, Math.min(width - player.radius, player.x));
+            player.y = Math.max(player.radius, Math.min(height - player.radius, player.y));
         }
-      });
+    }
 
-      map.on('popupclose', function () {
-        if (activeCarouselTimer) {
-          clearInterval(activeCarouselTimer);
-          activeCarouselTimer = null;
+    function initStars() {
+        stars = [];
+        const count = Math.floor((width * height) / 9000);
+        for (let i = 0; i < count; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() * 2 + 0.5,
+                speed: Math.random() * 90 + 30,
+                color: Math.random() > 0.8 ? '#00f3ff' : (Math.random() > 0.85 ? '#ff007f' : '#ffffff'),
+                alpha: Math.random() * 0.7 + 0.3
+            });
         }
-      });
     }
 
-    // =========================================================================
-    // 更新使用者當前座標與標記
-    // =========================================================================
-    function updateCurrentPosition(lat, lng, panToCenter = true) {
-      currentLat = Number(lat.toFixed(6));
-      currentLng = Number(lng.toFixed(6));
-
-      const userIcon = L.divIcon({
-        className: 'custom-pin-wrapper',
-        html: `
-          <div style="position:relative; width:28px; height:28px; display:flex; align-items:center; justify-content:center;">
-            <div class="user-loc-pulse" style="position:absolute; width:28px; height:28px; border-radius:50%; background:rgba(225, 48, 108, 0.35);"></div>
-            <div style="width:16px; height:16px; border-radius:50%; background:#E1306C; border:3px solid #FFFFFF; box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>
-          </div>
-        `,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
-      });
-
-      if (userLocationMarker) {
-        userLocationMarker.setLatLng([currentLat, currentLng]);
-      } else {
-        userLocationMarker = L.marker([currentLat, currentLng], {
-          icon: userIcon,
-          zIndexOffset: 1000
-        }).addTo(map);
-      }
-
-      if (panToCenter && map) {
-        map.setView([currentLat, currentLng], 17);
-      }
-    }
-
-    // =========================================================================
-    // 瀏覽器 GPS 定位
-    // =========================================================================
-    function locateUserGPS(panToCenter = true) {
-      if (!navigator.geolocation) {
-        showToast("⚠️ 瀏覽器不支援 GPS，請點擊地圖手動定位");
-        updateCurrentPosition(currentLat, currentLng, panToCenter);
-        return;
-      }
-
-      showToast("🎯 正在取得 GPS 定位...");
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          updateCurrentPosition(pos.coords.latitude, pos.coords.longitude, panToCenter);
-          showToast("✅ 已更新至目前位置");
-        },
-        (err) => {
-          console.warn("GPS 定位失敗:", err);
-          updateCurrentPosition(currentLat, currentLng, panToCenter);
-          showToast("📍 無法取得精準 GPS，可直接點擊地圖微調位置");
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-      );
-    }
-
-    // =========================================================================
-    // 1. 登入表單處理
-    // =========================================================================
-    document.getElementById('login-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const nameVal = document.getElementById('input-username').value.trim();
-      const roomVal = document.getElementById('input-room').value.trim();
-
-      if (!nameVal || !roomVal) return;
-
-      currentUserName = nameVal;
-      currentRoomCode = roomVal;
-      localStorage.setItem('snapmap_username', currentUserName);
-
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.set('room', currentRoomCode);
-      window.history.replaceState({}, '', newUrl.toString());
-
-      document.getElementById('display-room').textContent = currentRoomCode;
-      document.getElementById('display-user').textContent = currentUserName;
-
-      document.getElementById('login-modal').classList.add('hidden');
-      document.getElementById('top-bar').classList.remove('hidden');
-      document.getElementById('bottom-bar').classList.remove('hidden');
-      document.getElementById('coord-hint').classList.remove('hidden');
-
-      setTimeout(() => {
-        map.invalidateSize();
-        locateUserGPS(true);
-      }, 100);
-
-      fetchRoomPins();
-      if (syncIntervalId) clearInterval(syncIntervalId);
-      syncIntervalId = setInterval(fetchRoomPins, 5000);
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+        initStars();
     });
 
-    // =========================================================================
-    // 3. 複製邀請連結按鈕
-    // =========================================================================
-    document.getElementById('copy-link-btn').addEventListener('click', async function () {
-      const shareUrl = window.location.href;
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast("🔗 邀請連結已複製！快傳給好友一起打卡");
-      } catch (err) {
-        const tempInput = document.createElement('input');
-        tempInput.value = shareUrl;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast("🔗 邀請連結已複製！");
-      }
-    });
+    // ------------------------------------------------------------------------
+    // 4. GAME ENTITIES (PLAYER, ENEMIES, LASERS, POWER-UPS)
+    // ------------------------------------------------------------------------
+    class Player {
+        constructor() {
+            this.x = width / 2;
+            this.y = height * 0.78;
+            this.vx = 0;
+            this.vy = 0;
+            this.radius = 18;
+            this.speed = 460;
+            this.hp = 100;
+            this.maxHp = 100;
+            this.fireCooldown = 0;
+            this.invulnerableTimer = 0;
+            this.dashCooldown = 0;
+            this.dashActiveTimer = 0;
+            this.tilt = 0;
 
-    document.getElementById('relocate-btn').addEventListener('click', function () {
-      locateUserGPS(true);
-    });
+            // Active Power-Up Timers (in seconds)
+            this.powerups = {
+                rapid: 0,
+                triple: 0,
+                shield: 0
+            };
+        }
 
-    // =========================================================================
-    // 4. 喚起前鏡頭自拍與 Canvas 壓縮 (最大邊長 800px，JPEG 品質 0.75)
-    // =========================================================================
-    const cameraInput = document.getElementById('camera-input');
+        update(dt) {
+            // Cooldowns
+            if (this.fireCooldown > 0) this.fireCooldown -= dt;
+            if (this.invulnerableTimer > 0) this.invulnerableTimer -= dt;
+            if (this.dashCooldown > 0) this.dashCooldown -= dt;
+            if (this.dashActiveTimer > 0) this.dashActiveTimer -= dt;
 
-    document.getElementById('camera-trigger-btn').addEventListener('click', function () {
-      cameraInput.value = "";
-      cameraInput.click();
-    });
-
-    document.getElementById('retake-btn').addEventListener('click', function () {
-      document.getElementById('preview-modal').classList.add('hidden');
-      cameraInput.value = "";
-      cameraInput.click();
-    });
-
-    document.getElementById('cancel-preview-btn').addEventListener('click', function () {
-      document.getElementById('preview-modal').classList.add('hidden');
-      selfieBase64 = "";
-    });
-
-    cameraInput.addEventListener('change', function (e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (event) {
-        const img = new Image();
-        img.onload = function () {
-          const MAX_SIZE = 800;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > height) {
-            if (width > MAX_SIZE) {
-              height = Math.round((height * MAX_SIZE) / width);
-              width = MAX_SIZE;
+            // Power-up timers
+            for (const key in this.powerups) {
+                if (this.powerups[key] > 0) {
+                    this.powerups[key] = Math.max(0, this.powerups[key] - dt);
+                }
             }
-          } else {
-            if (height > MAX_SIZE) {
-              width = Math.round((width * MAX_SIZE) / height);
-              height = MAX_SIZE;
+
+            // Movement Logic: Keyboard vs Pointer
+            let moveX = 0;
+            let moveY = 0;
+
+            if (keys['ArrowLeft'] || keys['KeyA']) moveX -= 1;
+            if (keys['ArrowRight'] || keys['KeyD']) moveX += 1;
+            if (keys['ArrowUp'] || keys['KeyW']) moveY -= 1;
+            if (keys['ArrowDown'] || keys['KeyS']) moveY += 1;
+
+            if (moveX !== 0 || moveY !== 0) {
+                pointer.active = false; // Keyboard overrides pointer follow
+                const len = Math.hypot(moveX, moveY);
+                moveX /= len;
+                moveY /= len;
+
+                const currentSpeed = this.dashActiveTimer > 0 ? this.speed * 2.4 : this.speed;
+                this.vx += (moveX * currentSpeed - this.vx) * Math.min(1, dt * 14);
+                this.vy += (moveY * currentSpeed - this.vy) * Math.min(1, dt * 14);
+            } else if (pointer.active) {
+                // Smooth pursuit toward mouse/touch coordinates
+                const dx = pointer.x - this.x;
+                const dy = pointer.y - this.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 4) {
+                    const followFactor = this.dashActiveTimer > 0 ? 18 : 11;
+                    this.vx = dx * followFactor;
+                    this.vy = dy * followFactor;
+                } else {
+                    this.vx *= 0.7;
+                    this.vy *= 0.7;
+                }
+            } else {
+                // Smooth inertia damping
+                this.vx *= Math.pow(0.04, dt);
+                this.vy *= Math.pow(0.04, dt);
             }
-          }
 
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
 
-          selfieBase64 = canvas.toDataURL('image/jpeg', 0.75);
+            // Keep ship inside arena bounds
+            const margin = this.radius + 8;
+            if (this.x < margin) { this.x = margin; this.vx = 0; }
+            if (this.x > width - margin) { this.x = width - margin; this.vx = 0; }
+            if (this.y < margin) { this.y = margin; this.vy = 0; }
+            if (this.y > height - margin) { this.y = height - margin; this.vy = 0; }
 
-          document.getElementById('preview-image').src = selfieBase64;
-          document.getElementById('preview-coords').textContent = `📍 ${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
-          document.getElementById('input-caption').value = "";
-          document.getElementById('preview-modal').classList.remove('hidden');
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+            // Banking visual tilt
+            const targetTilt = Math.max(-0.45, Math.min(0.45, this.vx / 650));
+            this.tilt += (targetTilt - this.tilt) * Math.min(1, dt * 12);
 
-    // =========================================================================
-    // 發佈打卡資料到後端 GAS (POST)
-    // =========================================================================
-    document.getElementById('publish-btn').addEventListener('click', async function () {
-      if (!selfieBase64) return;
-
-      const publishBtn = this;
-      const captionText = document.getElementById('input-caption').value.trim() || "在這裡打卡！";
-
-      publishBtn.disabled = true;
-      publishBtn.innerHTML = `<span class="animate-spin inline-block">⏳</span><span>上傳中...</span>`;
-
-      try {
-        const response = await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'checkin',
-            room: currentRoomCode,
-            userName: currentUserName,
-            lat: currentLat,
-            lng: currentLng,
-            caption: captionText,
-            photoBase64: selfieBase64
-          })
-        });
-
-        const result = await response.json();
-        if (result && result.success) {
-          document.getElementById('preview-modal').classList.add('hidden');
-          selfieBase64 = "";
-          showToast("🎉 自拍打卡發佈成功！");
-          lastPinsSignature = "";
-          await fetchRoomPins();
-        } else {
-          throw new Error((result && result.error) || "發佈失敗");
-        }
-      } catch (err) {
-        console.error("發佈錯誤:", err);
-        showToast("❌ 上傳失敗，請檢查網路後再試");
-      } finally {
-        publishBtn.disabled = false;
-        publishBtn.innerHTML = `<span>發佈到地圖</span>`;
-      }
-    });
-
-    // =========================================================================
-    // 5. 從後端同步同房間最新打卡點 (GET)
-    // =========================================================================
-    async function fetchRoomPins() {
-      if (!currentRoomCode) return;
-
-      const syncDot = document.getElementById('sync-dot');
-      syncDot.classList.replace('bg-emerald-500', 'bg-amber-400');
-
-      try {
-        const url = `${GAS_API_URL}?room=${encodeURIComponent(currentRoomCode)}`;
-        const response = await fetch(url);
-        const data = await response.json();
-
-        if (data && data.success && Array.isArray(data.pins)) {
-          allRoomPins = data.pins.filter(p => !isNaN(p.lat) && !isNaN(p.lng) && p.photoUrl);
-
-          const signature = JSON.stringify(allRoomPins.map(p => p.id));
-          if (signature !== lastPinsSignature) {
-            lastPinsSignature = signature;
-            if (!isGameMode) {
-              renderClusteredPins(allRoomPins);
+            // Thruster exhaust particles
+            if (Math.random() < 0.85) {
+                particles.push({
+                    x: this.x + (Math.random() - 0.5) * 8,
+                    y: this.y + 16,
+                    vx: (Math.random() - 0.5) * 40,
+                    vy: Math.random() * 160 + 120,
+                    life: 0.25,
+                    maxLife: 0.25,
+                    size: Math.random() * 3.5 + 1.5,
+                    color: this.dashActiveTimer > 0 ? '#ffe600' : '#00f3ff'
+                });
             }
-          }
+
+            // Auto-fire or Spacebar firing
+            const fireRate = this.powerups.rapid > 0 ? 0.095 : 0.19;
+            if (this.fireCooldown <= 0) {
+                this.shoot();
+                this.fireCooldown = fireRate;
+            }
         }
-        syncDot.classList.replace('bg-amber-400', 'bg-emerald-500');
-      } catch (err) {
-        console.error("同步打卡資料失敗:", err);
-        syncDot.classList.replace('bg-amber-400', 'bg-red-500');
-      }
+
+        triggerDash() {
+            if (this.dashCooldown <= 0 && gameState === 'PLAYING') {
+                this.dashActiveTimer = 0.22;
+                this.invulnerableTimer = Math.max(this.invulnerableTimer, 0.35);
+                this.dashCooldown = 1.6;
+                sound.playDash();
+                createExplosion(this.x, this.y, '#00f3ff', 16, 180);
+
+                // EMP Shockwave pushes back & damages nearby enemies
+                enemies.forEach(enemy => {
+                    const d = Math.hypot(enemy.x - this.x, enemy.y - this.y);
+                    if (d < 150) {
+                        enemy.vy = -180;
+                        enemy.hp -= 1;
+                    }
+                });
+            }
+        }
+
+        shoot() {
+            const isTriple = this.powerups.triple > 0;
+            sound.playLaser(isTriple);
+
+            if (isTriple) {
+                lasers.push(new Laser(this.x, this.y - 18, 0, -820, '#e29eff'));
+                lasers.push(new Laser(this.x - 12, this.y - 10, -140, -790, '#b537f2'));
+                lasers.push(new Laser(this.x + 12, this.y - 10, 140, -790, '#b537f2'));
+            } else {
+                lasers.push(new Laser(this.x, this.y - 18, 0, -820, '#00f3ff'));
+            }
+        }
+
+        takeDamage(amount) {
+            if (this.invulnerableTimer > 0) return;
+
+            if (this.powerups.shield > 0) {
+                this.powerups.shield = 0;
+                this.invulnerableTimer = 1.0;
+                sound.playExplosion('small');
+                createExplosion(this.x, this.y, '#00f3ff', 25, 240);
+                addFloatingText(this.x, this.y - 25, 'SHIELD ABSORBED!', '#00f3ff');
+                screenShake = 8;
+                return;
+            }
+
+            this.hp = Math.max(0, this.hp - amount);
+            this.invulnerableTimer = 1.1;
+            combo = 1.0; // Reset multiplier on hit
+            sound.playHit();
+            screenShake = 14;
+            createExplosion(this.x, this.y, '#ff007f', 24, 220);
+            updateHUD();
+
+            if (this.hp <= 0) {
+                triggerGameOver();
+            }
+        }
+
+        draw(ctx) {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.tilt);
+
+            // Blink during invulnerability
+            if (this.invulnerableTimer > 0 && Math.floor(this.invulnerableTimer * 18) % 2 === 0) {
+                ctx.globalAlpha = 0.45;
+            }
+
+            // Draw Energy Shield if active
+            if (this.powerups.shield > 0) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius + 11, 0, Math.PI * 2);
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 2.5;
+                ctx.shadowColor = '#00f3ff';
+                ctx.shadowBlur = 15;
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(0, 243, 255, 0.12)';
+                ctx.fill();
+            }
+
+            // Sleek Neon Interceptor Hull
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(0, -22);         // Nose
+            ctx.lineTo(18, 14);         // Right Wingtip
+            ctx.lineTo(7, 9);           // Right Inner Wing
+            ctx.lineTo(0, 16);          // Tail Center
+            ctx.lineTo(-7, 9);          // Left Inner Wing
+            ctx.lineTo(-18, 14);        // Left Wingtip
+            ctx.closePath();
+
+            ctx.fillStyle = '#0a1026';
+            ctx.fill();
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = '#00f3ff';
+            ctx.stroke();
+
+            // Cockpit Canopy
+            ctx.beginPath();
+            ctx.moveTo(0, -9);
+            ctx.lineTo(4.5, 4);
+            ctx.lineTo(-4.5, 4);
+            ctx.closePath();
+            ctx.fillStyle = '#ff007f';
+            ctx.shadowColor = '#ff007f';
+            ctx.fill();
+
+            ctx.restore();
+        }
     }
 
-    // =========================================================================
-    // 將 50 公尺內的打卡點自動合併為同一組圖釘並渲染
-    // =========================================================================
-    function renderClusteredPins(pins) {
-      if (!pinsLayerGroup) return;
-
-      if (map && map._popup && map._popup.isOpen()) {
-        return;
-      }
-
-      pinsLayerGroup.clearLayers();
-
-      const sortedPins = [...pins].reverse();
-      const clusters = [];
-
-      sortedPins.forEach((pin) => {
-        if (isNaN(pin.lat) || isNaN(pin.lng)) return;
-
-        let matchedCluster = null;
-        for (const cluster of clusters) {
-          const dist = getDistanceMeters(cluster.lat, cluster.lng, pin.lat, pin.lng);
-          if (dist <= 50) {
-            matchedCluster = cluster;
-            break;
-          }
+    class Laser {
+        constructor(x, y, vx, vy, color) {
+            this.x = x;
+            this.y = y;
+            this.vx = vx;
+            this.vy = vy;
+            this.color = color;
+            this.radius = 4;
+            this.dead = false;
         }
 
-        if (matchedCluster) {
-          matchedCluster.items.push(pin);
-        } else {
-          clusters.push({
-            lat: pin.lat,
-            lng: pin.lng,
-            items: [pin]
-          });
+        update(dt) {
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            if (this.y < -20 || this.x < -20 || this.x > width + 20) {
+                this.dead = true;
+            }
         }
-      });
 
-      clusters.forEach((cluster) => {
-        const latestPin = cluster.items[0];
-        const totalCount = cluster.items.length;
+        draw(ctx) {
+            ctx.save();
+            ctx.strokeStyle = this.color;
+            ctx.shadowColor = this.color;
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(this.x - this.vx * 0.02, this.y + 16);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
 
-        const badgeHtml = totalCount > 1
-          ? `<div style="position:absolute; top:-4px; right:-4px; min-width:22px; height:22px; padding:0 5px; background:#FF2D55; color:#fff; font-size:11px; font-weight:800; border-radius:9999px; border:2px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3); z-index:10;">${totalCount}</div>`
-          : '';
+    class Enemy {
+        constructor(type) {
+            this.type = type; // 'asteroid', 'drone', 'splitter'
+            this.dead = false;
+            this.rotation = Math.random() * Math.PI * 2;
+            this.rotSpeed = (Math.random() - 0.5) * 3.5;
 
-        const pinHtml = `
-          <div style="position:relative; width:56px; height:56px;">
-            <div class="ig-story-ring" style="width:56px; height:56px;">
-              <div style="width:100%; height:100%; border-radius:9999px; overflow:hidden; background:#fff; border:2px solid #fff;">
-                <img src="${escapeHtml(latestPin.photoUrl)}" alt="${escapeHtml(latestPin.userName)}"
-                     style="width:100%; height:100%; object-fit:cover; display:block;"
-                     onerror="this.src='https://via.placeholder.com/150?text=Selfie'" />
-              </div>
-            </div>
-            ${badgeHtml}
-          </div>
-        `;
+            if (type === 'drone') {
+                this.radius = 17;
+                this.x = Math.random() * (width - 60) + 30;
+                this.y = -30;
+                this.vy = (170 + Math.random() * 80) * difficultyMultiplier;
+                this.vx = 0;
+                this.hp = 2;
+                this.points = 150;
+                this.color = '#ff007f';
+            } else if (type === 'heavy') {
+                this.radius = 34;
+                this.x = Math.random() * (width - 90) + 45;
+                this.y = -45;
+                this.vy = (85 + Math.random() * 45) * difficultyMultiplier;
+                this.vx = (Math.random() - 0.5) * 50;
+                this.hp = 5;
+                this.points = 300;
+                this.color = '#ffe600';
+                this.vertices = this.generatePolygon(9, this.radius);
+            } else {
+                // Standard Neon Asteroid
+                this.radius = Math.random() * 14 + 16;
+                this.x = Math.random() * (width - 60) + 30;
+                this.y = -35;
+                this.vy = (130 + Math.random() * 110) * difficultyMultiplier;
+                this.vx = (Math.random() - 0.5) * 90;
+                this.hp = Math.ceil(this.radius / 14);
+                this.points = 100;
+                this.color = '#b537f2';
+                this.vertices = this.generatePolygon(7, this.radius);
+            }
+        }
 
-        const customIcon = L.divIcon({
-          className: 'custom-pin-wrapper',
-          html: pinHtml,
-          iconSize: [56, 56],
-          iconAnchor: [28, 28],
-          popupAnchor: [0, -30]
+        generatePolygon(sides, radius) {
+            const pts = [];
+            for (let i = 0; i < sides; i++) {
+                const angle = (i / sides) * Math.PI * 2;
+                const r = radius * (0.78 + Math.random() * 0.35);
+                pts.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+            }
+            return pts;
+        }
+
+        update(dt) {
+            this.rotation += this.rotSpeed * dt;
+
+            if (this.type === 'drone' && player) {
+                // Hunter Drone tracks player horizontally
+                const dx = player.x - this.x;
+                this.vx += Math.sign(dx) * 280 * dt;
+                this.vx = Math.max(-220, Math.min(220, this.vx));
+            }
+
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+
+            // Bounce off side walls
+            if (this.x < this.radius) {
+                this.x = this.radius;
+                this.vx = Math.abs(this.vx);
+            } else if (this.x > width - this.radius) {
+                this.x = width - this.radius;
+                this.vx = -Math.abs(this.vx);
+            }
+
+            if (this.y > height + 60) {
+                this.dead = true;
+            }
+        }
+
+        draw(ctx) {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+
+            if (this.type === 'drone') {
+                // Sleek Diamond Hunter Drone
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.moveTo(0, 20);
+                ctx.lineTo(16, -6);
+                ctx.lineTo(0, -14);
+                ctx.lineTo(-16, -6);
+                ctx.closePath();
+                ctx.fillStyle = '#1f0818';
+                ctx.fill();
+                ctx.lineWidth = 2.2;
+                ctx.strokeStyle = this.color;
+                ctx.stroke();
+
+                // Glowing Eye Core
+                ctx.beginPath();
+                ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffe600';
+                ctx.fill();
+            } else {
+                // Polygon Asteroid / Heavy Meteor
+                ctx.rotate(this.rotation);
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                this.vertices.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(18, 14, 38, 0.85)';
+                ctx.fill();
+                ctx.lineWidth = 2.2;
+                ctx.strokeStyle = this.color;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+    }
+
+    class PowerUp {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.vy = 115;
+            this.radius = 15;
+            this.dead = false;
+            this.pulse = 0;
+
+            const types = [
+                { id: 'rapid', label: 'R', color: '#ffe600', name: 'RAPID FIRE' },
+                { id: 'triple', label: 'W', color: '#b537f2', name: 'TRIPLE SHOT' },
+                { id: 'shield', label: 'S', color: '#00f3ff', name: 'ENERGY SHIELD' },
+                { id: 'repair', label: '+', color: '#00ff66', name: 'HULL +30' }
+            ];
+            const chosen = types[Math.floor(Math.random() * types.length)];
+            this.type = chosen.id;
+            this.label = chosen.label;
+            this.color = chosen.color;
+            this.name = chosen.name;
+        }
+
+        update(dt) {
+            this.y += this.vy * dt;
+            this.pulse += dt * 6;
+            if (this.y > height + 30) this.dead = true;
+        }
+
+        draw(ctx) {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            const scale = 1 + Math.sin(this.pulse) * 0.12;
+            ctx.scale(scale, scale);
+
+            ctx.shadowColor = this.color;
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(10, 15, 30, 0.9)';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = this.color;
+            ctx.stroke();
+
+            ctx.fillStyle = this.color;
+            ctx.font = '900 15px Orbitron, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.label, 0, 1);
+
+            ctx.restore();
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. VISUAL EFFECTS & HELPERS
+    // ------------------------------------------------------------------------
+    function createExplosion(x, y, color, count = 18, speed = 200) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const spd = Math.random() * speed + 40;
+            const life = Math.random() * 0.4 + 0.25;
+            particles.push({
+                x,
+                y,
+                vx: Math.cos(angle) * spd,
+                vy: Math.sin(angle) * spd,
+                life,
+                maxLife: life,
+                size: Math.random() * 4 + 1.5,
+                color
+            });
+        }
+    }
+
+    function addFloatingText(x, y, text, color = '#ffffff') {
+        floatingTexts.push({
+            x,
+            y,
+            text,
+            color,
+            life: 0.95,
+            maxLife: 0.95
+        });
+    }
+
+    function updateHUD() {
+        hudScore.textContent = Math.floor(score).toLocaleString();
+        comboDisplay.textContent = `${combo.toFixed(1)}x`;
+        
+        if (player) {
+            const pct = (player.hp / player.maxHp) * 100;
+            healthFill.style.width = `${pct}%`;
+            if (pct <= 30) {
+                healthFill.style.background = '#ff0055';
+                healthFill.style.boxShadow = '0 0 12px #ff0055';
+            } else {
+                healthFill.style.background = 'linear-gradient(90deg, #ff007f, #00f3ff)';
+                healthFill.style.boxShadow = '0 0 10px #00f3ff';
+            }
+
+            // Render active powerup badges
+            let badgesHTML = '';
+            if (player.powerups.rapid > 0) {
+                badgesHTML += `<span class="badge badge-rapid">Rapid ${player.powerups.rapid.toFixed(1)}s</span>`;
+            }
+            if (player.powerups.triple > 0) {
+                badgesHTML += `<span class="badge badge-triple">Triple ${player.powerups.triple.toFixed(1)}s</span>`;
+            }
+            if (player.powerups.shield > 0) {
+                badgesHTML += `<span class="badge badge-shield">Shield</span>`;
+            }
+            powerupIndicators.innerHTML = badgesHTML;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. CORE GAME LOOP & STATE MANAGEMENT
+    // ------------------------------------------------------------------------
+    function resetGame() {
+        score = 0;
+        kills = 0;
+        combo = 1.0;
+        maxCombo = 1.0;
+        comboTimer = 0;
+        difficultyMultiplier = 1.0;
+        gameTime = 0;
+        screenShake = 0;
+        spawnTimer = 0.5;
+
+        player = new Player();
+        lasers = [];
+        enemies = [];
+        particles = [];
+        powerUps = [];
+        floatingTexts = [];
+
+        updateHUD();
+    }
+
+    function startGame() {
+        sound.init();
+        resetGame();
+        gameState = 'PLAYING';
+        startScreen.classList.add('hidden');
+        pauseScreen.classList.add('hidden');
+        gameoverScreen.classList.add('hidden');
+    }
+
+    function togglePause() {
+        if (gameState === 'PLAYING') {
+            gameState = 'PAUSED';
+            pauseScreen.classList.remove('hidden');
+        } else if (gameState === 'PAUSED') {
+            gameState = 'PLAYING';
+            pauseScreen.classList.add('hidden');
+            lastTimestamp = performance.now();
+        }
+    }
+
+    function triggerGameOver() {
+        gameState = 'GAMEOVER';
+        sound.playExplosion('large');
+        screenShake = 20;
+
+        const finalScoreVal = Math.floor(score);
+        let isNewRecord = false;
+        if (finalScoreVal > highScore) {
+            highScore = finalScoreVal;
+            isNewRecord = true;
+            try {
+                localStorage.setItem('neonDriftHighScore', highScore.toString());
+            } catch (e) {}
+            hudHighscore.textContent = highScore.toLocaleString();
+        }
+
+        document.getElementById('final-score').textContent = finalScoreVal.toLocaleString();
+        document.getElementById('final-highscore').textContent = highScore.toLocaleString();
+        document.getElementById('final-kills').textContent = kills.toString();
+        document.getElementById('final-combo').textContent = `${maxCombo.toFixed(1)}x`;
+        document.getElementById('new-record-banner').style.display = isNewRecord ? 'block' : 'none';
+
+        gameoverScreen.classList.remove('hidden');
+    }
+
+    function spawnEnemies(dt) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+            const roll = Math.random();
+            if (roll < 0.25 && gameTime > 8) {
+                enemies.push(new Enemy('drone'));
+            } else if (roll < 0.42 && gameTime > 15) {
+                enemies.push(new Enemy('heavy'));
+            } else {
+                enemies.push(new Enemy('asteroid'));
+            }
+
+            // Spawn faster as difficulty ramps up
+            const baseInterval = Math.max(0.28, 1.05 - (gameTime * 0.012));
+            spawnTimer = baseInterval * (0.75 + Math.random() * 0.5);
+        }
+    }
+
+    function update(dt) {
+        // Always scroll background starfield & synthwave horizon grid
+        gridOffset = (gridOffset + 120 * dt) % 60;
+        stars.forEach(star => {
+            star.y += star.speed * (gameState === 'PLAYING' ? difficultyMultiplier : 0.4) * dt;
+            if (star.y > height) {
+                star.y = 0;
+                star.x = Math.random() * width;
+            }
         });
 
-        const marker = L.marker([cluster.lat, cluster.lng], { icon: customIcon });
+        if (gameState !== 'PLAYING') return;
 
-        marker.on('click', function () {
-          openClusterPopup(marker, cluster.items);
-        });
+        gameTime += dt;
+        difficultyMultiplier = 1 + Math.min(1.6, gameTime / 90);
 
-        marker.addTo(pinsLayerGroup);
-      });
-    }
-
-    // =========================================================================
-    // 避坑要求：使用 document.createElement 建立 Popup DOM 並支援自動與手動輪播
-    // =========================================================================
-    function openClusterPopup(marker, items) {
-      if (activeCarouselTimer) {
-        clearInterval(activeCarouselTimer);
-        activeCarouselTimer = null;
-      }
-
-      let currentIndex = 0;
-
-      const container = document.createElement('div');
-      container.className = 'bg-white select-none';
-      L.DomEvent.disableClickPropagation(container);
-      L.DomEvent.disableScrollPropagation(container);
-
-      const imgWrapper = document.createElement('div');
-      imgWrapper.className = 'relative w-full h-64 bg-gray-100 overflow-hidden';
-
-      const imgEl = document.createElement('img');
-      imgEl.className = 'w-full h-full object-cover transition-opacity duration-300';
-      imgEl.onerror = function () {
-        this.src = 'https://via.placeholder.com/400x400?text=Photo+Loading';
-      };
-      imgWrapper.appendChild(imgEl);
-
-      let counterBadge = null;
-      if (items.length > 1) {
-        counterBadge = document.createElement('div');
-        counterBadge.className = 'absolute top-2.5 left-2.5 bg-black/55 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-sm';
-        imgWrapper.appendChild(counterBadge);
-
-        const prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.textContent = '◀';
-        prevBtn.title = '上一張';
-        prevBtn.className = 'absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white text-xs flex items-center justify-center backdrop-blur-sm transition cursor-pointer';
-        L.DomEvent.on(prevBtn, 'click', function (e) {
-          L.DomEvent.stop(e);
-          currentIndex = (currentIndex - 1 + items.length) % items.length;
-          updateSlide();
-          resetAutoPlay();
-        });
-
-        const nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.textContent = '▶';
-        nextBtn.title = '下一張';
-        nextBtn.className = 'absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white text-xs flex items-center justify-center backdrop-blur-sm transition cursor-pointer';
-        L.DomEvent.on(nextBtn, 'click', function (e) {
-          L.DomEvent.stop(e);
-          currentIndex = (currentIndex + 1) % items.length;
-          updateSlide();
-          resetAutoPlay();
-        });
-
-        imgWrapper.appendChild(prevBtn);
-        imgWrapper.appendChild(nextBtn);
-      }
-
-      const infoBox = document.createElement('div');
-      infoBox.className = 'p-3.5 bg-white';
-
-      const headerRow = document.createElement('div');
-      headerRow.className = 'flex items-center justify-between gap-2 mb-1';
-
-      const userEl = document.createElement('span');
-      userEl.className = 'font-bold text-gray-900 text-sm truncate';
-
-      const timeEl = document.createElement('span');
-      timeEl.className = 'text-[11px] text-gray-400 shrink-0';
-
-      headerRow.appendChild(userEl);
-      headerRow.appendChild(timeEl);
-
-      const captionEl = document.createElement('p');
-      captionEl.className = 'text-xs text-gray-700 leading-relaxed break-words';
-
-      infoBox.appendChild(headerRow);
-      infoBox.appendChild(captionEl);
-
-      container.appendChild(imgWrapper);
-      container.appendChild(infoBox);
-
-      const popup = L.popup({
-        maxWidth: 270,
-        minWidth: 270,
-        offset: [0, -18],
-        closeButton: true
-      }).setContent(container);
-
-      function updateSlide() {
-        const item = items[currentIndex];
-        imgEl.src = item.photoUrl || '';
-        userEl.textContent = `@${item.userName || '匿名同學'}`;
-        timeEl.textContent = item.timestamp || '';
-        captionEl.textContent = item.caption || '在這裡打卡！';
-
-        if (counterBadge) {
-          counterBadge.textContent = `${currentIndex + 1} / ${items.length}`;
+        if (screenShake > 0) {
+            screenShake = Math.max(0, screenShake - dt * 45);
         }
 
-        popup.setContent(container);
-      }
-
-      function resetAutoPlay() {
-        if (activeCarouselTimer) {
-          clearInterval(activeCarouselTimer);
-          activeCarouselTimer = null;
+        // Combo decay
+        if (combo > 1.0) {
+            comboTimer -= dt;
+            if (comboTimer <= 0) {
+                combo = 1.0;
+            }
         }
-        if (items.length > 1) {
-          activeCarouselTimer = setInterval(() => {
-            currentIndex = (currentIndex + 1) % items.length;
-            updateSlide();
-          }, 2500);
+
+        // Update Player
+        player.update(dt);
+
+        // Spawn Enemies
+        spawnEnemies(dt);
+
+        // Update Lasers
+        lasers.forEach(l => l.update(dt));
+
+        // Update Enemies & Check Collisions
+        enemies.forEach(enemy => {
+            enemy.update(dt);
+
+            // Check Laser vs Enemy collision
+            lasers.forEach(laser => {
+                if (!laser.dead && !enemy.dead) {
+                    const dist = Math.hypot(laser.x - enemy.x, laser.y - enemy.y);
+                    if (dist < enemy.radius + laser.radius) {
+                        laser.dead = true;
+                        enemy.hp -= 1;
+                        createExplosion(laser.x, laser.y, enemy.color, 6, 110);
+
+                        if (enemy.hp <= 0) {
+                            enemy.dead = true;
+                            kills++;
+                            combo = Math.min(10.0, combo + 0.2);
+                            maxCombo = Math.max(maxCombo, combo);
+                            comboTimer = COMBO_DURATION;
+
+                            const earned = Math.round(enemy.points * combo);
+                            score += earned;
+                            sound.playExplosion(enemy.type === 'heavy' ? 'large' : 'medium');
+                            screenShake = Math.max(screenShake, enemy.type === 'heavy' ? 10 : 4);
+                            createExplosion(enemy.x, enemy.y, enemy.color, enemy.type === 'heavy' ? 32 : 18, 220);
+                            addFloatingText(enemy.x, enemy.y, `+${earned}`, '#ffe600');
+
+                            // 18% chance to drop a Power-Up
+                            if (Math.random() < 0.18) {
+                                powerUps.push(new PowerUp(enemy.x, enemy.y));
+                            }
+                        } else {
+                            sound.playHit();
+                        }
+                    }
+                }
+            });
+
+            // Check Enemy vs Player collision
+            if (!enemy.dead && player) {
+                const dist = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+                if (dist < player.radius + enemy.radius - 4) {
+                    enemy.dead = true;
+                    createExplosion(enemy.x, enemy.y, enemy.color, 20, 200);
+                    player.takeDamage(enemy.type === 'heavy' ? 35 : 25);
+                }
+            }
+        });
+
+        // Update PowerUps & Check Collection
+        powerUps.forEach(pu => {
+            pu.update(dt);
+            if (!pu.dead && player) {
+                const dist = Math.hypot(player.x - pu.x, player.y - pu.y);
+                if (dist < player.radius + pu.radius + 6) {
+                    pu.dead = true;
+                    sound.playPowerUp();
+                    score += 250;
+                    addFloatingText(pu.x, pu.y - 10, pu.name, pu.color);
+                    createExplosion(pu.x, pu.y, pu.color, 16, 160);
+
+                    if (pu.type === 'rapid') player.powerups.rapid = 8.0;
+                    if (pu.type === 'triple') player.powerups.triple = 8.0;
+                    if (pu.type === 'shield') player.powerups.shield = 15.0;
+                    if (pu.type === 'repair') player.hp = Math.min(player.maxHp, player.hp + 30);
+                }
+            }
+        });
+
+        // Update Particles
+        particles.forEach(p => {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt;
+        });
+
+        // Update Floating Texts
+        floatingTexts.forEach(ft => {
+            ft.y -= 45 * dt;
+            ft.life -= dt;
+        });
+
+        // Cleanup dead entities
+        lasers = lasers.filter(l => !l.dead);
+        enemies = enemies.filter(e => !e.dead);
+        powerUps = powerUps.filter(p => !p.dead);
+        particles = particles.filter(p => p.life > 0);
+        floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+        updateHUD();
+    }
+
+    function drawBackgroundGrid() {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.06)';
+        ctx.lineWidth = 1;
+
+        const spacing = 60;
+        // Vertical perspective lines
+        for (let x = 0; x <= width; x += spacing) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
         }
-      }
-
-      updateSlide();
-      marker.bindPopup(popup).openPopup();
-      resetAutoPlay();
+        // Horizontal scrolling lines
+        for (let y = gridOffset; y <= height; y += spacing) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+        ctx.restore();
     }
 
-    // =========================================================================
-    // 🎮 猜地點小遊戲邏輯 (GeoGuessr 模式)
-    // =========================================================================
-    document.getElementById('start-game-btn').addEventListener('click', function () {
-      if (allRoomPins.length === 0) {
-        showToast("📸 房間內還沒有照片，先拍一張打卡再來玩吧！");
-        return;
-      }
+    function render() {
+        ctx.clearRect(0, 0, width, height);
 
-      isGameMode = true;
-      gameRound = 0;
-      gameTotalScore = 0;
-      usedPinIds.clear();
+        ctx.save();
+        // Apply screen shake offset
+        if (screenShake > 0) {
+            const dx = (Math.random() - 0.5) * screenShake;
+            const dy = (Math.random() - 0.5) * screenShake;
+            ctx.translate(dx, dy);
+        }
 
-      document.getElementById('game-total-score').textContent = "0";
+        // Draw subtle synthwave grid & twinkling starfield
+        drawBackgroundGrid();
 
-      // 隱藏一般 UI 與現有地圖圖釘（避免直接看到答案）
-      map.closePopup();
-      pinsLayerGroup.clearLayers();
-      if (userLocationMarker) {
-        map.removeLayer(userLocationMarker);
-      }
+        stars.forEach(star => {
+            ctx.fillStyle = star.color;
+            ctx.globalAlpha = star.alpha;
+            ctx.fillRect(star.x, star.y, star.size, star.size);
+        });
+        ctx.globalAlpha = 1.0;
 
-      document.getElementById('top-bar').classList.add('hidden');
-      document.getElementById('bottom-bar').classList.add('hidden');
-      document.getElementById('coord-hint').classList.add('hidden');
+        // Draw Power-Ups
+        powerUps.forEach(pu => pu.draw(ctx));
 
-      document.getElementById('game-hud').classList.remove('hidden');
-      document.getElementById('game-bottom-bar').classList.remove('hidden');
+        // Draw Lasers
+        lasers.forEach(l => l.draw(ctx));
 
-      startNextGameRound();
-    });
+        // Draw Enemies
+        enemies.forEach(e => e.draw(ctx));
 
-    document.getElementById('exit-game-btn').addEventListener('click', function () {
-      isGameMode = false;
-      gameLayerGroup.clearLayers();
-      gameGuessMarker = null;
-      gameTargetPin = null;
+        // Draw Player
+        if (player && gameState !== 'GAMEOVER') {
+            player.draw(ctx);
+        }
 
-      document.getElementById('game-hud').classList.add('hidden');
-      document.getElementById('game-bottom-bar').classList.add('hidden');
+        // Draw Particles
+        particles.forEach(p => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
 
-      document.getElementById('top-bar').classList.remove('hidden');
-      document.getElementById('bottom-bar').classList.remove('hidden');
-      document.getElementById('coord-hint').classList.remove('hidden');
+        // Draw Floating Score Popups
+        floatingTexts.forEach(ft => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+            ctx.fillStyle = ft.color;
+            ctx.font = '700 16px Orbitron, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = '#000';
+            ctx.shadowBlur = 4;
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+        });
 
-      if (userLocationMarker) {
-        userLocationMarker.addTo(map);
-      }
-      renderClusteredPins(allRoomPins);
-      showToast("🗺️ 已回到一般足跡地圖");
-    });
-
-    function startNextGameRound() {
-      gameRound++;
-      gameRoundAnswered = false;
-      gameGuessLatLng = null;
-      gameGuessMarker = null;
-      gameLayerGroup.clearLayers();
-
-      // 挑選一張尚未出過的題目照片（若全出過則重置題庫）
-      let candidates = allRoomPins.filter(p => !usedPinIds.has(p.id));
-      if (candidates.length === 0) {
-        usedPinIds.clear();
-        candidates = allRoomPins;
-      }
-      gameTargetPin = candidates[Math.floor(Math.random() * candidates.length)];
-      usedPinIds.add(gameTargetPin.id);
-
-      // 更新題目 HUD
-      document.getElementById('game-round').textContent = gameRound;
-      document.getElementById('game-photo').src = gameTargetPin.photoUrl;
-      document.getElementById('game-zoom-img').src = gameTargetPin.photoUrl;
-      document.getElementById('game-clue-caption').textContent = `「${gameTargetPin.caption || '猜猜我在哪裡！'}」`;
-      document.getElementById('game-clue-user').textContent = `@${gameTargetPin.userName || '同學'}`;
-
-      // 重置底部按鈕狀態
-      document.getElementById('game-result-card').classList.add('hidden');
-      document.getElementById('game-guess-controls').classList.remove('hidden');
-      document.getElementById('game-instruction').textContent = "👆 請直接點擊地圖，標記你猜測的拍攝地點！";
-
-      const submitBtn = document.getElementById('submit-guess-btn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = "請先在地圖上點擊位置 🎯";
-
-      // 稍微拉遠地圖視角增加挑戰性
-      map.setZoom(15);
+        ctx.restore();
     }
 
-    function handleGameMapClick(latlng) {
-      if (gameRoundAnswered) return;
+    let lastTimestamp = 0;
+    function gameLoop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+        lastTimestamp = timestamp;
 
-      gameGuessLatLng = latlng;
+        update(dt);
+        render();
 
-      const guessIcon = L.divIcon({
-        className: 'custom-pin-wrapper',
-        html: `
-          <div style="width:36px; height:36px; border-radius:50%; background:#7C3AED; color:#fff; border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; box-shadow:0 4px 12px rgba(124,58,237,0.45);">
-            ❓
-          </div>
-        `,
-        iconSize: [36, 36],
-        iconAnchor: [18, 18]
-      });
-
-      if (gameGuessMarker) {
-        gameGuessMarker.setLatLng(latlng);
-      } else {
-        gameGuessMarker = L.marker(latlng, { icon: guessIcon }).addTo(gameLayerGroup);
-      }
-
-      document.getElementById('game-instruction').textContent = "📍 已放置猜測標記，可繼續微調或送出答案！";
-      const submitBtn = document.getElementById('submit-guess-btn');
-      submitBtn.disabled = false;
-      submitBtn.textContent = "確認猜測位置 🎯";
+        requestAnimationFrame(gameLoop);
     }
 
-    document.getElementById('submit-guess-btn').addEventListener('click', function () {
-      if (!gameGuessLatLng || !gameTargetPin || gameRoundAnswered) return;
-
-      gameRoundAnswered = true;
-
-      const actualLatLng = L.latLng(gameTargetPin.lat, gameTargetPin.lng);
-      const distanceMeters = Math.round(getDistanceMeters(
-        gameGuessLatLng.lat,
-        gameGuessLatLng.lng,
-        actualLatLng.lat,
-        actualLatLng.lng
-      ));
-
-      // 計分公式：滿分 1000 分，50 公尺內滿分，之後隨距離指數遞減
-      let roundScore = 0;
-      if (distanceMeters <= 50) {
-        roundScore = 1000;
-      } else {
-        roundScore = Math.max(0, Math.round(1000 * Math.exp(-(distanceMeters - 50) / 800)));
-      }
-      gameTotalScore += roundScore;
-      document.getElementById('game-total-score').textContent = gameTotalScore;
-
-      // 在地圖上繪製實際位置大頭貼與連線
-      const actualIcon = L.divIcon({
-        className: 'custom-pin-wrapper',
-        html: `
-          <div class="ig-story-ring" style="width:52px; height:52px;">
-            <div style="width:100%; height:100%; border-radius:9999px; overflow:hidden; background:#fff; border:2px solid #fff;">
-              <img src="${escapeHtml(gameTargetPin.photoUrl)}" style="width:100%; height:100%; object-fit:cover;" />
-            </div>
-          </div>
-        `,
-        iconSize: [52, 52],
-        iconAnchor: [26, 26]
-      });
-
-      L.marker(actualLatLng, { icon: actualIcon }).addTo(gameLayerGroup);
-
-      const line = L.polyline([gameGuessLatLng, actualLatLng], {
-        color: '#E1306C',
-        weight: 3,
-        dashArray: '8, 8'
-      }).addTo(gameLayerGroup);
-
-      map.fitBounds(line.getBounds(), { padding: [110, 110], maxZoom: 17 });
-
-      // 顯示距離與評價徽章
-      const distText = distanceMeters >= 1000
-        ? `${(distanceMeters / 1000).toFixed(2)} 公里`
-        : `${distanceMeters} 公尺`;
-
-      let badgeText = "🗺️ 還差一點點！";
-      if (distanceMeters <= 50) badgeText = "🎯 神準命中！滿分！";
-      else if (distanceMeters <= 200) badgeText = "🔥 超級接近！";
-      else if (distanceMeters <= 600) badgeText = "👍 方向很準喔！";
-
-      document.getElementById('result-badge').textContent = badgeText;
-      document.getElementById('result-distance').textContent = distText;
-      document.getElementById('result-points').textContent = roundScore;
-
-      document.getElementById('game-guess-controls').classList.add('hidden');
-      document.getElementById('game-result-card').classList.remove('hidden');
+    // ------------------------------------------------------------------------
+    // 7. INPUT EVENT LISTENERS (KEYBOARD, MOUSE, TOUCH, UI BUTTONS)
+    // ------------------------------------------------------------------------
+    window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+            if (player) player.triggerDash();
+        }
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+            if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+                togglePause();
+            }
+        }
     });
 
-    document.getElementById('next-round-btn').addEventListener('click', startNextGameRound);
-
-    // 點擊遊戲縮圖可放大檢視細節
-    document.getElementById('game-photo-box').addEventListener('click', function () {
-      document.getElementById('game-zoom-modal').classList.remove('hidden');
-    });
-    document.getElementById('close-zoom-btn').addEventListener('click', function () {
-      document.getElementById('game-zoom-modal').classList.add('hidden');
+    window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
     });
 
-    // =========================================================================
-    // 防 XSS 字串跳脫工具
-    // =========================================================================
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // =========================================================================
-    // 啟動初始化
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      initUrlParams();
-      initMap();
+    // Mouse Controls
+    canvas.addEventListener('mousemove', (e) => {
+        if (gameState === 'PLAYING') {
+            pointer.active = true;
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+        }
     });
-  </script>
+
+    canvas.addEventListener('mousedown', (e) => {
+        if (gameState === 'PLAYING') {
+            sound.init();
+            pointer.active = true;
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            if (player) player.triggerDash();
+        }
+    });
+
+    // Touch Controls for Mobile / Tablet
+    canvas.addEventListener('touchstart', (e) => {
+        if (gameState === 'PLAYING' && e.touches.length > 0) {
+            sound.init();
+            const touch = e.touches[0];
+            pointer.active = true;
+            pointer.x = touch.clientX;
+            pointer.y = touch.clientY - 40; // Offset slightly above finger for visibility
+            if (e.touches.length === 2 && player) {
+                player.triggerDash(); // Two-finger tap triggers EMP Dash
+            }
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (gameState === 'PLAYING' && e.touches.length > 0) {
+            const touch = e.touches[0];
+            pointer.active = true;
+            pointer.x = touch.clientX;
+            pointer.y = touch.clientY - 40;
+        }
+    }, { passive: true });
+
+    // UI Button Listeners
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    restartPauseBtn.addEventListener('click', startGame);
+    resumeBtn.addEventListener('click', togglePause);
+    pauseBtn.addEventListener('click', togglePause);
+
+    muteBtn.addEventListener('click', () => {
+        sound.init();
+        const isMuted = sound.toggleMute();
+        iconSoundOn.classList.toggle('hidden', isMuted);
+        iconSoundOff.classList.toggle('hidden', !isMuted);
+    });
+
+    // ------------------------------------------------------------------------
+    // 8. BOOTSTRAP ON WINDOW LOAD
+    // ------------------------------------------------------------------------
+    window.onload = function() {
+        resizeCanvas();
+        initStars();
+        lastTimestamp = performance.now();
+        requestAnimationFrame(gameLoop);
+    };
+})();
+</script>
 </body>
 </html>
