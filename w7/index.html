@@ -115,9 +115,9 @@
   <!-- 全螢幕地圖容器 -->
   <div id="map"></div>
 
-  <!-- 頂部懸浮控制列（一般模式） -->
+  <!-- 頂部懸浮控制列 -->
   <header id="top-bar" class="hidden fixed top-4 left-4 right-4 z-20 flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-lg border border-gray-100 max-w-xl mx-auto">
-    <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex items-center gap-3 min-w-0">
       <div class="w-10 h-10 rounded-full ig-gradient-bg flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-sm">
         🍜
       </div>
@@ -133,20 +133,10 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0 ml-2">
-      <!-- 猜地點小遊戲按鈕 -->
-      <button id="start-game-btn" type="button" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1 shadow-sm">
-        <span>🎮</span>
-        <span>猜地點</span>
-      </button>
-
-      <!-- 複製邀請連結 -->
-      <button id="copy-link-btn" type="button" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-800 text-xs font-bold transition flex items-center gap-1">
-        <span>🔗</span>
-        <span class="hidden sm:inline">複製邀請連結</span>
-        <span class="sm:hidden">邀請</span>
-      </button>
-    </div>
+    <button id="copy-link-btn" type="button" class="shrink-0 ml-2 px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-800 text-xs font-bold transition flex items-center gap-1.5">
+      <span>🔗</span>
+      <span>複製邀請連結</span>
+    </button>
   </header>
 
   <!-- 座標微調提示條 -->
@@ -154,7 +144,7 @@
     點擊地圖任意處可手動微調打卡位置 📍
   </div>
 
-  <!-- 底部懸浮控制列（一般模式） -->
+  <!-- 底部懸浮控制列 -->
   <footer id="bottom-bar" class="hidden fixed bottom-6 left-4 right-4 z-20 flex items-center justify-center gap-3 max-w-md mx-auto">
     <!-- 重新定位按鈕 -->
     <button id="relocate-btn" type="button" class="w-14 h-14 rounded-2xl bg-white/95 backdrop-blur-md shadow-xl border border-gray-100 flex items-center justify-center text-2xl hover:bg-gray-50 active:scale-95 transition shrink-0" title="重新定位">
@@ -170,76 +160,6 @@
     <!-- 隱藏的前鏡頭拍照輸入框 -->
     <input id="camera-input" type="file" accept="image/*" capture="user" class="hidden" />
   </footer>
-
-  <!-- ===================================================================== -->
-  <!-- 🎮 猜地點小遊戲介面 (Overlay UI) -->
-  <!-- ===================================================================== -->
-  <!-- 遊戲頂部計分與題目卡片 -->
-  <div id="game-hud" class="hidden fixed top-4 left-4 right-4 z-30 max-w-md mx-auto space-y-2.5">
-    <!-- 計分與離開列 -->
-    <div class="flex items-center justify-between bg-gray-900/90 text-white backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg">
-      <div class="flex items-center gap-3">
-        <span class="text-xs font-bold bg-purple-600 px-2.5 py-1 rounded-lg">第 <span id="game-round">1</span> 題</span>
-        <span class="text-xs font-bold text-amber-300">🏆 總分：<span id="game-total-score">0</span></span>
-      </div>
-      <button id="exit-game-btn" type="button" class="text-xs font-bold text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition">
-        ✕ 結束遊戲
-      </button>
-    </div>
-
-    <!-- 題目照片與線索卡片 -->
-    <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-xl border border-gray-100 flex items-center gap-3">
-      <div id="game-photo-box" class="w-24 h-24 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200 cursor-zoom-in relative group">
-        <img id="game-photo" src="" alt="猜地點題目" class="w-full h-full object-cover" />
-        <span class="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">🔍放大</span>
-      </div>
-      <div class="min-w-0 flex-1">
-        <p class="text-[11px] font-bold text-purple-600 uppercase tracking-wide">這張自拍在哪裡拍的？</p>
-        <p id="game-clue-caption" class="text-sm font-bold text-gray-900 line-clamp-2 mt-0.5">「...」</p>
-        <p class="text-xs text-gray-500 mt-1">拍攝者：<span id="game-clue-user" class="font-semibold text-gray-700">-</span></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- 遊戲放大檢視照片燈箱 -->
-  <div id="game-zoom-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="relative max-w-md w-full">
-      <img id="game-zoom-img" src="" alt="放大檢視" class="w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl" />
-      <button id="close-zoom-btn" type="button" class="mt-3 w-full py-3 rounded-xl bg-white text-gray-900 font-bold text-sm shadow">
-        關閉放大檢視
-      </button>
-    </div>
-  </div>
-
-  <!-- 遊戲底部操作區（送出猜測 / 揭曉結果） -->
-  <div id="game-bottom-bar" class="hidden fixed bottom-6 left-4 right-4 z-30 max-w-md mx-auto">
-    <!-- 階段 A：等待點擊地圖並確認猜測 -->
-    <div id="game-guess-controls" class="bg-white/95 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-gray-100 flex flex-col gap-2">
-      <p id="game-instruction" class="text-xs text-center font-bold text-gray-700">
-        👆 請直接點擊地圖，標記你猜測的拍攝地點！
-      </p>
-      <button id="submit-guess-btn" type="button" disabled class="w-full py-3.5 rounded-xl bg-purple-600 disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold text-sm shadow-lg transition">
-        確認猜測位置 🎯
-      </button>
-    </div>
-
-    <!-- 階段 B：本回合結果卡片 -->
-    <div id="game-result-card" class="hidden bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-2xl border border-purple-100 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <span id="result-badge" class="inline-block text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700">神準預測！</span>
-          <p class="text-sm font-bold text-gray-900 mt-1">距離實際位置：<span id="result-distance" class="text-pink-600">0 公尺</span></p>
-        </div>
-        <div class="text-right">
-          <p class="text-[11px] text-gray-400 font-bold">本回合得分</p>
-          <p class="text-2xl font-black text-purple-600">+<span id="result-points">1000</span></p>
-        </div>
-      </div>
-      <button id="next-round-btn" type="button" class="w-full py-3 rounded-xl ig-gradient-bg text-white font-bold text-sm shadow-lg active:scale-95 transition">
-        下一題 ➡️
-      </button>
-    </div>
-  </div>
 
   <!-- 1. 登入遮罩 (Modal) -->
   <div id="login-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -308,7 +228,7 @@
   </div>
 
   <!-- Toast 提示訊息 -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap">
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
     提示訊息
   </div>
 
@@ -327,6 +247,7 @@
       primaryAccent: "ig-gradient"
     };
 
+    // 套用主題名稱
     document.title = `${THEME_CONFIG.siteTitle} - SnapMap`;
     document.getElementById('header-title').textContent = THEME_CONFIG.siteTitle;
     document.getElementById('modal-title').textContent = THEME_CONFIG.siteTitle;
@@ -337,26 +258,14 @@
     let map = null;
     let userLocationMarker = null;
     let pinsLayerGroup = null;
-    let gameLayerGroup = null;
     let currentUserName = "";
     let currentRoomCode = "";
-    let currentLat = 22.7647;
+    let currentLat = 22.7647; // 預設座標（高雄燕巢大學城周邊）
     let currentLng = 120.3755;
     let selfieBase64 = "";
     let syncIntervalId = null;
     let activeCarouselTimer = null;
     let lastPinsSignature = "";
-    let allRoomPins = [];
-
-    // 猜地點遊戲狀態
-    let isGameMode = false;
-    let gameRound = 0;
-    let gameTotalScore = 0;
-    let gameTargetPin = null;
-    let gameGuessLatLng = null;
-    let gameGuessMarker = null;
-    let gameRoundAnswered = false;
-    let usedPinIds = new Set();
 
     // =========================================================================
     // 工具函式：顯示 Toast 通知
@@ -418,19 +327,16 @@
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map);
 
+      // 建立圖釘圖層群組
       pinsLayerGroup = L.layerGroup().addTo(map);
-      gameLayerGroup = L.layerGroup().addTo(map);
 
-      // 地圖點擊事件：區分「一般打卡微調」與「猜地點遊戲落點」
+      // 允許使用者「點擊地圖任意位置」手動微調打卡座標
       map.on('click', function (e) {
-        if (isGameMode) {
-          handleGameMapClick(e.latlng);
-        } else {
-          updateCurrentPosition(e.latlng.lat, e.latlng.lng, false);
-          showToast("📍 已手動微調你的打卡位置");
-        }
+        updateCurrentPosition(e.latlng.lat, e.latlng.lng, false);
+        showToast("📍 已手動微調你的打卡位置");
       });
 
+      // 監聽 Popup 關閉時清除自動輪播計時器
       map.on('popupclose', function () {
         if (activeCarouselTimer) {
           clearInterval(activeCarouselTimer);
@@ -511,23 +417,28 @@
       currentRoomCode = roomVal;
       localStorage.setItem('snapmap_username', currentUserName);
 
+      // 更新網址參數但不重新整理頁面
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('room', currentRoomCode);
       window.history.replaceState({}, '', newUrl.toString());
 
+      // 更新頂部介面資訊
       document.getElementById('display-room').textContent = currentRoomCode;
       document.getElementById('display-user').textContent = currentUserName;
 
+      // 隱藏登入遮罩，顯示操作介面
       document.getElementById('login-modal').classList.add('hidden');
       document.getElementById('top-bar').classList.remove('hidden');
       document.getElementById('bottom-bar').classList.remove('hidden');
       document.getElementById('coord-hint').classList.remove('hidden');
 
+      // 避坑要求：登入後呼叫 map.invalidateSize() 避免地圖灰屏
       setTimeout(() => {
         map.invalidateSize();
         locateUserGPS(true);
       }, 100);
 
+      // 立即載入同房間打卡點，並設定每 5 秒自動同步
       fetchRoomPins();
       if (syncIntervalId) clearInterval(syncIntervalId);
       syncIntervalId = setInterval(fetchRoomPins, 5000);
@@ -552,6 +463,7 @@
       }
     });
 
+    // 重新定位按鈕
     document.getElementById('relocate-btn').addEventListener('click', function () {
       locateUserGPS(true);
     });
@@ -585,6 +497,7 @@
       reader.onload = function (event) {
         const img = new Image();
         img.onload = function () {
+          // 等比例縮放至最大邊長 800px 以內
           const MAX_SIZE = 800;
           let width = img.width;
           let height = img.height;
@@ -607,8 +520,10 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
+          // 轉為 JPEG（品質 0.75）的 Base64 字串
           selfieBase64 = canvas.toDataURL('image/jpeg', 0.75);
 
+          // 開啟預覽視窗
           document.getElementById('preview-image').src = selfieBase64;
           document.getElementById('preview-coords').textContent = `📍 ${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`;
           document.getElementById('input-caption').value = "";
@@ -650,7 +565,7 @@
           document.getElementById('preview-modal').classList.add('hidden');
           selfieBase64 = "";
           showToast("🎉 自拍打卡發佈成功！");
-          lastPinsSignature = "";
+          lastPinsSignature = ""; // 強制刷新地圖圖釘
           await fetchRoomPins();
         } else {
           throw new Error((result && result.error) || "發佈失敗");
@@ -679,14 +594,11 @@
         const data = await response.json();
 
         if (data && data.success && Array.isArray(data.pins)) {
-          allRoomPins = data.pins.filter(p => !isNaN(p.lat) && !isNaN(p.lng) && p.photoUrl);
-
-          const signature = JSON.stringify(allRoomPins.map(p => p.id));
+          // 若目前有打開的 Popup，避免無變動時重繪打斷使用者瀏覽
+          const signature = JSON.stringify(data.pins.map(p => p.id));
           if (signature !== lastPinsSignature) {
             lastPinsSignature = signature;
-            if (!isGameMode) {
-              renderClusteredPins(allRoomPins);
-            }
+            renderClusteredPins(data.pins);
           }
         }
         syncDot.classList.replace('bg-amber-400', 'bg-emerald-500');
@@ -702,12 +614,14 @@
     function renderClusteredPins(pins) {
       if (!pinsLayerGroup) return;
 
+      // 若使用者正在查看輪播氣泡視窗，暫緩重繪以避免視窗被關閉
       if (map && map._popup && map._popup.isOpen()) {
         return;
       }
 
       pinsLayerGroup.clearLayers();
 
+      // 依照時間由新到舊排序，讓最新自拍作為封面大頭貼
       const sortedPins = [...pins].reverse();
       const clusters = [];
 
@@ -738,6 +652,7 @@
         const latestPin = cluster.items[0];
         const totalCount = cluster.items.length;
 
+        // 建立圓形自拍大頭貼圖釘 + 右上角紅色總張數徽章
         const badgeHtml = totalCount > 1
           ? `<div style="position:absolute; top:-4px; right:-4px; min-width:22px; height:22px; padding:0 5px; background:#FF2D55; color:#fff; font-size:11px; font-weight:800; border-radius:9999px; border:2px solid #fff; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,0.3); z-index:10;">${totalCount}</div>`
           : '';
@@ -765,6 +680,7 @@
 
         const marker = L.marker([cluster.lat, cluster.lng], { icon: customIcon });
 
+        // 綁定動態 DOM Popup
         marker.on('click', function () {
           openClusterPopup(marker, cluster.items);
         });
@@ -784,11 +700,14 @@
 
       let currentIndex = 0;
 
+      // 建立外層容器節點
       const container = document.createElement('div');
       container.className = 'bg-white select-none';
+      // 嚴格要求：阻擋點擊穿透至地圖
       L.DomEvent.disableClickPropagation(container);
       L.DomEvent.disableScrollPropagation(container);
 
+      // 建立圖片區塊
       const imgWrapper = document.createElement('div');
       imgWrapper.className = 'relative w-full h-64 bg-gray-100 overflow-hidden';
 
@@ -799,6 +718,7 @@
       };
       imgWrapper.appendChild(imgEl);
 
+      // 若有多張照片，建立上方頁碼指示器與左右切換按鈕
       let counterBadge = null;
       if (items.length > 1) {
         counterBadge = document.createElement('div');
@@ -833,6 +753,7 @@
         imgWrapper.appendChild(nextBtn);
       }
 
+      // 建立資訊內容區塊（暱稱、時間、留言）
       const infoBox = document.createElement('div');
       infoBox.className = 'p-3.5 bg-white';
 
@@ -857,6 +778,7 @@
       container.appendChild(imgWrapper);
       container.appendChild(infoBox);
 
+      // 建立 Leaflet Popup 實例
       const popup = L.popup({
         maxWidth: 270,
         minWidth: 270,
@@ -864,6 +786,7 @@
         closeButton: true
       }).setContent(container);
 
+      // 更新當前投影片內容並呼叫 popup.setContent()
       function updateSlide() {
         const item = items[currentIndex];
         imgEl.src = item.photoUrl || '';
@@ -875,6 +798,7 @@
           counterBadge.textContent = `${currentIndex + 1} / ${items.length}`;
         }
 
+        // 嚴格要求：切換照片時呼叫 popup.setContent() 更新
         popup.setContent(container);
       }
 
@@ -895,198 +819,6 @@
       marker.bindPopup(popup).openPopup();
       resetAutoPlay();
     }
-
-    // =========================================================================
-    // 🎮 猜地點小遊戲邏輯 (GeoGuessr 模式)
-    // =========================================================================
-    document.getElementById('start-game-btn').addEventListener('click', function () {
-      if (allRoomPins.length === 0) {
-        showToast("📸 房間內還沒有照片，先拍一張打卡再來玩吧！");
-        return;
-      }
-
-      isGameMode = true;
-      gameRound = 0;
-      gameTotalScore = 0;
-      usedPinIds.clear();
-
-      document.getElementById('game-total-score').textContent = "0";
-
-      // 隱藏一般 UI 與現有地圖圖釘（避免直接看到答案）
-      map.closePopup();
-      pinsLayerGroup.clearLayers();
-      if (userLocationMarker) {
-        map.removeLayer(userLocationMarker);
-      }
-
-      document.getElementById('top-bar').classList.add('hidden');
-      document.getElementById('bottom-bar').classList.add('hidden');
-      document.getElementById('coord-hint').classList.add('hidden');
-
-      document.getElementById('game-hud').classList.remove('hidden');
-      document.getElementById('game-bottom-bar').classList.remove('hidden');
-
-      startNextGameRound();
-    });
-
-    document.getElementById('exit-game-btn').addEventListener('click', function () {
-      isGameMode = false;
-      gameLayerGroup.clearLayers();
-      gameGuessMarker = null;
-      gameTargetPin = null;
-
-      document.getElementById('game-hud').classList.add('hidden');
-      document.getElementById('game-bottom-bar').classList.add('hidden');
-
-      document.getElementById('top-bar').classList.remove('hidden');
-      document.getElementById('bottom-bar').classList.remove('hidden');
-      document.getElementById('coord-hint').classList.remove('hidden');
-
-      if (userLocationMarker) {
-        userLocationMarker.addTo(map);
-      }
-      renderClusteredPins(allRoomPins);
-      showToast("🗺️ 已回到一般足跡地圖");
-    });
-
-    function startNextGameRound() {
-      gameRound++;
-      gameRoundAnswered = false;
-      gameGuessLatLng = null;
-      gameGuessMarker = null;
-      gameLayerGroup.clearLayers();
-
-      // 挑選一張尚未出過的題目照片（若全出過則重置題庫）
-      let candidates = allRoomPins.filter(p => !usedPinIds.has(p.id));
-      if (candidates.length === 0) {
-        usedPinIds.clear();
-        candidates = allRoomPins;
-      }
-      gameTargetPin = candidates[Math.floor(Math.random() * candidates.length)];
-      usedPinIds.add(gameTargetPin.id);
-
-      // 更新題目 HUD
-      document.getElementById('game-round').textContent = gameRound;
-      document.getElementById('game-photo').src = gameTargetPin.photoUrl;
-      document.getElementById('game-zoom-img').src = gameTargetPin.photoUrl;
-      document.getElementById('game-clue-caption').textContent = `「${gameTargetPin.caption || '猜猜我在哪裡！'}」`;
-      document.getElementById('game-clue-user').textContent = `@${gameTargetPin.userName || '同學'}`;
-
-      // 重置底部按鈕狀態
-      document.getElementById('game-result-card').classList.add('hidden');
-      document.getElementById('game-guess-controls').classList.remove('hidden');
-      document.getElementById('game-instruction').textContent = "👆 請直接點擊地圖，標記你猜測的拍攝地點！";
-
-      const submitBtn = document.getElementById('submit-guess-btn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = "請先在地圖上點擊位置 🎯";
-
-      // 稍微拉遠地圖視角增加挑戰性
-      map.setZoom(15);
-    }
-
-    function handleGameMapClick(latlng) {
-      if (gameRoundAnswered) return;
-
-      gameGuessLatLng = latlng;
-
-      const guessIcon = L.divIcon({
-        className: 'custom-pin-wrapper',
-        html: `
-          <div style="width:36px; height:36px; border-radius:50%; background:#7C3AED; color:#fff; border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; box-shadow:0 4px 12px rgba(124,58,237,0.45);">
-            ❓
-          </div>
-        `,
-        iconSize: [36, 36],
-        iconAnchor: [18, 18]
-      });
-
-      if (gameGuessMarker) {
-        gameGuessMarker.setLatLng(latlng);
-      } else {
-        gameGuessMarker = L.marker(latlng, { icon: guessIcon }).addTo(gameLayerGroup);
-      }
-
-      document.getElementById('game-instruction').textContent = "📍 已放置猜測標記，可繼續微調或送出答案！";
-      const submitBtn = document.getElementById('submit-guess-btn');
-      submitBtn.disabled = false;
-      submitBtn.textContent = "確認猜測位置 🎯";
-    }
-
-    document.getElementById('submit-guess-btn').addEventListener('click', function () {
-      if (!gameGuessLatLng || !gameTargetPin || gameRoundAnswered) return;
-
-      gameRoundAnswered = true;
-
-      const actualLatLng = L.latLng(gameTargetPin.lat, gameTargetPin.lng);
-      const distanceMeters = Math.round(getDistanceMeters(
-        gameGuessLatLng.lat,
-        gameGuessLatLng.lng,
-        actualLatLng.lat,
-        actualLatLng.lng
-      ));
-
-      // 計分公式：滿分 1000 分，50 公尺內滿分，之後隨距離指數遞減
-      let roundScore = 0;
-      if (distanceMeters <= 50) {
-        roundScore = 1000;
-      } else {
-        roundScore = Math.max(0, Math.round(1000 * Math.exp(-(distanceMeters - 50) / 800)));
-      }
-      gameTotalScore += roundScore;
-      document.getElementById('game-total-score').textContent = gameTotalScore;
-
-      // 在地圖上繪製實際位置大頭貼與連線
-      const actualIcon = L.divIcon({
-        className: 'custom-pin-wrapper',
-        html: `
-          <div class="ig-story-ring" style="width:52px; height:52px;">
-            <div style="width:100%; height:100%; border-radius:9999px; overflow:hidden; background:#fff; border:2px solid #fff;">
-              <img src="${escapeHtml(gameTargetPin.photoUrl)}" style="width:100%; height:100%; object-fit:cover;" />
-            </div>
-          </div>
-        `,
-        iconSize: [52, 52],
-        iconAnchor: [26, 26]
-      });
-
-      L.marker(actualLatLng, { icon: actualIcon }).addTo(gameLayerGroup);
-
-      const line = L.polyline([gameGuessLatLng, actualLatLng], {
-        color: '#E1306C',
-        weight: 3,
-        dashArray: '8, 8'
-      }).addTo(gameLayerGroup);
-
-      map.fitBounds(line.getBounds(), { padding: [110, 110], maxZoom: 17 });
-
-      // 顯示距離與評價徽章
-      const distText = distanceMeters >= 1000
-        ? `${(distanceMeters / 1000).toFixed(2)} 公里`
-        : `${distanceMeters} 公尺`;
-
-      let badgeText = "🗺️ 還差一點點！";
-      if (distanceMeters <= 50) badgeText = "🎯 神準命中！滿分！";
-      else if (distanceMeters <= 200) badgeText = "🔥 超級接近！";
-      else if (distanceMeters <= 600) badgeText = "👍 方向很準喔！";
-
-      document.getElementById('result-badge').textContent = badgeText;
-      document.getElementById('result-distance').textContent = distText;
-      document.getElementById('result-points').textContent = roundScore;
-
-      document.getElementById('game-guess-controls').classList.add('hidden');
-      document.getElementById('game-result-card').classList.remove('hidden');
-    });
-
-    document.getElementById('next-round-btn').addEventListener('click', startNextGameRound);
-
-    // 點擊遊戲縮圖可放大檢視細節
-    document.getElementById('game-photo-box').addEventListener('click', function () {
-      document.getElementById('game-zoom-modal').classList.remove('hidden');
-    });
-    document.getElementById('close-zoom-btn').addEventListener('click', function () {
-      document.getElementById('game-zoom-modal').classList.add('hidden');
-    });
 
     // =========================================================================
     // 防 XSS 字串跳脫工具
