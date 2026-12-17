@@ -85,6 +85,7 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
+            gap: 12px;
             pointer-events: none;
             z-index: 10;
         }
@@ -93,6 +94,11 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+        }
+
+        .hud-center {
+            align-items: center;
+            text-align: center;
         }
 
         .hud-panel {
@@ -104,12 +110,21 @@
             box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
         }
 
+        .hud-panel.p2-panel {
+            border-color: rgba(255, 0, 127, 0.45);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.18);
+        }
+
         .hud-label {
             font-size: 0.75rem;
             letter-spacing: 2px;
             color: var(--neon-cyan);
             text-transform: uppercase;
             font-weight: 700;
+        }
+
+        .hud-label.p2-label {
+            color: var(--neon-magenta);
         }
 
         .hud-value {
@@ -137,7 +152,7 @@
             margin-top: 4px;
         }
 
-        #health-fill {
+        .health-fill-bar {
             width: 100%;
             height: 100%;
             background: linear-gradient(90deg, var(--neon-magenta), var(--neon-cyan));
@@ -145,10 +160,15 @@
             transition: width 0.2s ease, background 0.3s ease;
         }
 
+        .health-fill-bar.p2-bar {
+            background: linear-gradient(90deg, var(--neon-yellow), var(--neon-magenta));
+            box-shadow: 0 0 10px var(--neon-magenta);
+        }
+
         /* Active Power-Up Badges */
-        #powerup-indicators {
+        .powerup-indicators {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             margin-top: 6px;
             flex-wrap: wrap;
         }
@@ -179,6 +199,18 @@
             background: rgba(181, 55, 242, 0.25);
             border: 1px solid var(--neon-purple);
             color: #e29eff;
+        }
+
+        .badge-downed {
+            background: rgba(255, 0, 85, 0.3);
+            border: 1px solid #ff0055;
+            color: #ff80aa;
+        }
+
+        .badge-synergy {
+            background: rgba(0, 255, 102, 0.2);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
         }
 
         @keyframes pulseBadge {
@@ -264,11 +296,68 @@
             background: rgba(14, 18, 42, 0.85);
             border: 1px solid rgba(0, 243, 255, 0.3);
             border-radius: 16px;
-            padding: 24px 32px;
-            max-width: 480px;
+            padding: 22px 28px;
+            max-width: 560px;
             width: 100%;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
             box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 243, 255, 0.08);
+        }
+
+        .controls-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            padding-bottom: 4px;
+        }
+
+        .controls-section-title.p2-title {
+            color: var(--neon-magenta);
+            border-bottom-color: rgba(255, 0, 127, 0.25);
+            margin-top: 14px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+        }
+
+        .key-tag {
+            background: rgba(0, 243, 255, 0.15);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .key-tag.p2-tag {
+            background: rgba(255, 0, 127, 0.15);
+            border-color: var(--neon-magenta);
+            color: #ff66b2;
+        }
+
+        .menu-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
         }
 
         .controls-grid {
@@ -356,6 +445,240 @@
             color: var(--neon-cyan);
         }
 
+        /* ==========================================================================
+           LEADERBOARD & CALLSIGN ENTRY STYLES
+           ========================================================================== */
+        .callsign-entry-box {
+            background: rgba(0, 243, 255, 0.08);
+            border: 1px solid var(--neon-yellow);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 14px;
+            box-shadow: 0 0 18px rgba(255, 230, 0, 0.18);
+        }
+
+        .callsign-prompt {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--neon-yellow);
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .callsign-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .neon-input {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            background: rgba(5, 5, 16, 0.9);
+            border: 1px solid var(--neon-cyan);
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px 14px;
+            width: 155px;
+            outline: none;
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.2);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .neon-input:focus {
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 14px rgba(255, 230, 0, 0.45);
+        }
+
+        .neon-input.p2-input {
+            border-color: var(--neon-magenta);
+            box-shadow: inset 0 0 10px rgba(255, 0, 127, 0.2);
+        }
+
+        .neon-btn.small-btn {
+            font-size: 0.85rem;
+            padding: 10px 18px;
+            margin: 0;
+            border-radius: 8px;
+        }
+
+        .neon-btn.gold-btn {
+            background: linear-gradient(90deg, var(--neon-yellow), #ffaa00);
+            color: #050510;
+            box-shadow: 0 0 20px rgba(255, 230, 0, 0.45), 0 5px 0 #b45309;
+        }
+
+        .neon-btn.gold-btn:hover {
+            box-shadow: 0 0 28px rgba(255, 230, 0, 0.75), 0 7px 0 #b45309;
+        }
+
+        .lb-tabs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .lb-tab {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: rgba(10, 14, 34, 0.7);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lb-tab.active-solo {
+            background: rgba(0, 243, 255, 0.18);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.3);
+        }
+
+        .lb-tab.active-coop {
+            background: rgba(255, 0, 127, 0.2);
+            border-color: var(--neon-magenta);
+            color: #ff66b2;
+            box-shadow: 0 0 14px rgba(255, 0, 127, 0.3);
+        }
+
+        .lb-table-wrap {
+            max-height: 310px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(5, 7, 20, 0.65);
+        }
+
+        .lb-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .lb-table th {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            padding: 10px 12px;
+            background: rgba(15, 20, 45, 0.95);
+            position: sticky;
+            top: 0;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        .lb-table td {
+            padding: 9px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+        }
+
+        .lb-row-highlight {
+            background: rgba(0, 255, 102, 0.16) !important;
+            box-shadow: inset 0 0 12px rgba(0, 255, 102, 0.3);
+        }
+
+        .lb-row-highlight td {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        .rank-1 {
+            background: rgba(255, 215, 0, 0.22);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+        }
+
+        .rank-2 {
+            background: rgba(203, 213, 225, 0.2);
+            border: 1px solid #cbd5e1;
+            color: #f1f5f9;
+        }
+
+        .rank-3 {
+            background: rgba(217, 119, 6, 0.22);
+            border: 1px solid #f59e0b;
+            color: #fbbf24;
+        }
+
+        .rank-other {
+            color: #94a3b8;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+        }
+
+        .lb-callsign {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--neon-cyan);
+        }
+
+        .lb-callsign.coop-name {
+            color: #ff66b2;
+        }
+
+        .lb-score-cell {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: #fff;
+            text-align: right;
+        }
+
+        .lb-meta-cell {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .reset-board-btn {
+            background: transparent;
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #fda4af;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-board-btn:hover {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: #f43f5e;
+            color: #fff;
+        }
+
         /* Responsive adjustments */
         @media (max-width: 600px) {
             #hud {
@@ -387,17 +710,29 @@
 
     <!-- Heads-Up Display -->
     <div id="hud">
-        <div class="hud-group">
+        <!-- Player 1 Status (Top Left) -->
+        <div class="hud-group" id="p1-hud-group">
             <div class="hud-panel">
-                <div class="hud-label">Score // High: <span id="hud-highscore">0</span></div>
-                <div class="hud-value" id="hud-score">0</div>
-            </div>
-            <div class="hud-panel" style="padding: 6px 14px;">
-                <div class="hud-label">Multiplier</div>
-                <div class="hud-value" id="combo-display">1.0x</div>
+                <div class="hud-label" id="p1-hud-label">P1 // Hull Integrity</div>
+                <div class="health-bar-container">
+                    <div id="p1-health-fill" class="health-fill-bar"></div>
+                </div>
+                <div id="p1-powerup-indicators" class="powerup-indicators"></div>
             </div>
         </div>
 
+        <!-- Shared Score & Multiplier (Top Center) -->
+        <div class="hud-group hud-center">
+            <div class="hud-panel" style="padding: 8px 20px;">
+                <div class="hud-label"><span id="hud-mode-tag">SOLO</span> // BEST: <span id="hud-highscore">0</span></div>
+                <div class="hud-value" id="hud-score">0</div>
+                <div style="font-size: 0.85rem; font-weight: 700; margin-top: 2px;">
+                    MULTIPLIER: <span id="combo-display">1.0x</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls & Player 2 Status (Top Right) -->
         <div class="hud-group" style="align-items: flex-end;">
             <div class="top-controls">
                 <button id="mute-btn" class="icon-btn" title="Toggle Audio" aria-label="Toggle Audio">
@@ -421,12 +756,12 @@
                 </button>
             </div>
 
-            <div class="hud-panel" style="margin-top: 6px; text-align: right;">
-                <div class="hud-label">Hull Integrity</div>
+            <div class="hud-panel p2-panel hidden" id="p2-hud-panel" style="margin-top: 6px; text-align: right;">
+                <div class="hud-label p2-label">P2 // Hull Integrity</div>
                 <div class="health-bar-container">
-                    <div id="health-fill"></div>
+                    <div id="p2-health-fill" class="health-fill-bar p2-bar"></div>
                 </div>
-                <div id="powerup-indicators"></div>
+                <div id="p2-powerup-indicators" class="powerup-indicators" style="justify-content: flex-end;"></div>
             </div>
         </div>
     </div>
@@ -437,42 +772,65 @@
         <p class="game-subtitle">Hyper-Velocity Asteroid & Drone Interceptor</p>
         
         <div class="card-box">
+            <div class="controls-section-title">Pilot 1 // Cyan Interceptor</div>
             <div class="controls-grid">
                 <div class="control-item">
-                    <span class="key-tag">WASD / ARROWS</span>
+                    <span class="key-tag">WASD / MOUSE</span>
+                    <span>Thruster Drift (Arrows in 1P)</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-tag">L-SHIFT / SPACE</span>
+                    <span>EMP Shockwave Dash</span>
+                </div>
+            </div>
+
+            <div class="controls-section-title p2-title">Pilot 2 (Co-op) // Magenta Wingman</div>
+            <div class="controls-grid">
+                <div class="control-item">
+                    <span class="key-tag p2-tag">ARROW KEYS</span>
                     <span>Thruster Drift</span>
                 </div>
                 <div class="control-item">
-                    <span class="key-tag">MOUSE / TOUCH</span>
-                    <span>Direct Flight</span>
-                </div>
-                <div class="control-item">
-                    <span class="key-tag">SPACE / AUTO</span>
-                    <span>Plasma Cannons</span>
-                </div>
-                <div class="control-item">
-                    <span class="key-tag">SHIFT / CLICK</span>
-                    <span>EMP Dash Burst</span>
+                    <span class="key-tag p2-tag">ENTER / R-SHIFT</span>
+                    <span>EMP Shockwave Dash</span>
                 </div>
             </div>
+            <p style="font-size: 0.82rem; color: #94a3b8; margin-top: 12px; text-align: left;">
+                <strong style="color: var(--neon-green);">CO-OP SYNERGY:</strong> Fly close together to ignite a plasma tether beam and boost fire rate. Hover over a downed wingman's beacon for 1.5s to revive them!
+            </p>
         </div>
 
-        <button id="start-btn" class="neon-btn">Launch Ship</button>
+        <div class="menu-btn-row">
+            <button id="start-solo-btn" class="neon-btn">1 Player</button>
+            <button id="start-coop-btn" class="neon-btn secondary">2 Players (Co-op)</button>
+            <button id="open-lb-start-btn" class="neon-btn gold-btn" style="display: inline-flex; align-items: center; gap: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+                Leaderboard
+            </button>
+        </div>
     </div>
 
     <!-- Pause Screen Overlay -->
     <div id="pause-screen" class="overlay-screen hidden">
         <h2 class="game-title" style="font-size: 3rem;">SYSTEM PAUSED</h2>
         <p class="game-subtitle">Thrusters on Standby</p>
-        <div>
+        <div class="menu-btn-row">
             <button id="resume-btn" class="neon-btn">Resume</button>
-            <button id="restart-pause-btn" class="neon-btn secondary">Abort & Restart</button>
+            <button id="restart-pause-btn" class="neon-btn secondary">Restart</button>
+            <button id="menu-pause-btn" class="neon-btn" style="background: #334155; color: #fff; box-shadow: 0 6px 0 #1e293b;">Main Menu</button>
         </div>
     </div>
 
     <!-- Game Over Screen Overlay -->
     <div id="gameover-screen" class="overlay-screen hidden">
-        <h2 class="game-title" style="font-size: 3.2rem;">HULL BREACHED</h2>
+        <h2 class="game-title" style="font-size: 3.2rem;" id="gameover-title">HULL BREACHED</h2>
         <p class="game-subtitle" id="new-record-banner" style="color: var(--neon-yellow); display: none;">★ NEW SECTOR HIGH SCORE ★</p>
         
         <div class="card-box">
@@ -482,23 +840,81 @@
                     <p id="final-score">0</p>
                 </div>
                 <div class="stat-block">
-                    <h3>Best Score</h3>
+                    <h3 id="final-best-label">Best Score</h3>
                     <p id="final-highscore" style="color: var(--neon-magenta);">0</p>
                 </div>
             </div>
             <div class="stats-row" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
                 <div class="stat-block">
-                    <h3>Hostiles Vaporized</h3>
-                    <p id="final-kills" style="font-size: 1.4rem; color: #fff;">0</p>
+                    <h3>Wave / Kills</h3>
+                    <p id="final-kills" style="font-size: 1.4rem; color: #fff;">W1 // 0</p>
                 </div>
                 <div class="stat-block">
                     <h3>Max Combo</h3>
                     <p id="final-combo" style="font-size: 1.4rem; color: var(--neon-yellow);">1.0x</p>
                 </div>
             </div>
+
+            <!-- Top 10 Callsign Entry Box -->
+            <div id="callsign-entry-box" class="callsign-entry-box hidden">
+                <div class="callsign-prompt" id="callsign-prompt-text">★ TOP 10 QUALIFIER! ENTER CALLSIGN ★</div>
+                <div class="callsign-form" id="solo-callsign-form">
+                    <input type="text" id="p1-callsign-input" class="neon-input" maxlength="8" placeholder="ACE-01" autocomplete="off" />
+                    <button id="save-score-btn" class="neon-btn small-btn gold-btn">Save Score</button>
+                </div>
+                <div class="callsign-form hidden" id="coop-callsign-form">
+                    <input type="text" id="coop-p1-input" class="neon-input" maxlength="6" placeholder="P1 TAG" autocomplete="off" />
+                    <span style="font-family: 'Orbitron', sans-serif; color: #94a3b8; font-weight: 700;">&amp;</span>
+                    <input type="text" id="coop-p2-input" class="neon-input p2-input" maxlength="6" placeholder="P2 TAG" autocomplete="off" />
+                    <button id="save-coop-score-btn" class="neon-btn small-btn gold-btn">Save Squad</button>
+                </div>
+            </div>
         </div>
 
-        <button id="restart-btn" class="neon-btn">Re-Deploy</button>
+        <div class="menu-btn-row">
+            <button id="restart-btn" class="neon-btn">Re-Deploy</button>
+            <button id="open-lb-gameover-btn" class="neon-btn gold-btn">Leaderboard</button>
+            <button id="menu-gameover-btn" class="neon-btn secondary">Main Menu</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal Overlay -->
+    <div id="leaderboard-screen" class="overlay-screen hidden" style="z-index: 30;">
+        <h2 class="game-title" style="font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 4px;">SECTOR RANKINGS</h2>
+        <p class="game-subtitle" style="margin-bottom: 18px;">Top 10 Neon Drift Aces &amp; Squadrons</p>
+
+        <div class="card-box" style="max-width: 640px; padding: 18px 20px; margin-bottom: 18px;">
+            <div class="lb-tabs">
+                <button id="tab-solo-lb" class="lb-tab active-solo">SOLO RANKINGS</button>
+                <button id="tab-coop-lb" class="lb-tab">CO-OP SQUADS</button>
+            </div>
+
+            <div class="lb-table-wrap">
+                <table class="lb-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 62px;">Rank</th>
+                            <th>Callsign / Squad</th>
+                            <th style="text-align: center;">Wave</th>
+                            <th style="text-align: center;">Date</th>
+                            <th style="text-align: right;">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-tbody">
+                        <!-- Dynamically populated -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                <span style="font-size: 0.78rem; color: #94a3b8;">Stored locally in sector memory</span>
+                <button id="reset-lb-btn" class="reset-board-btn">Reset Board</button>
+            </div>
+        </div>
+
+        <div class="menu-btn-row">
+            <button id="close-lb-btn" class="neon-btn">Back</button>
+        </div>
     </div>
 </div>
 
@@ -651,6 +1067,26 @@
                 osc.stop(now + 0.27);
             } catch (e) {}
         }
+
+        playRevive() {
+            if (this.muted || !this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const notes = [440, 554.37, 659.25, 880, 1108.73];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+                    gain.gain.setValueAtTime(0.14, now + idx * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.06);
+                    osc.stop(now + idx * 0.06 + 0.24);
+                });
+            } catch (e) {}
+        }
     }
 
     // ------------------------------------------------------------------------
@@ -663,42 +1099,231 @@
     // UI Elements
     const hudScore = document.getElementById('hud-score');
     const hudHighscore = document.getElementById('hud-highscore');
+    const hudModeTag = document.getElementById('hud-mode-tag');
     const comboDisplay = document.getElementById('combo-display');
-    const healthFill = document.getElementById('health-fill');
-    const powerupIndicators = document.getElementById('powerup-indicators');
+
+    const p1HudLabel = document.getElementById('p1-hud-label');
+    const p1HealthFill = document.getElementById('p1-health-fill');
+    const p1PowerupIndicators = document.getElementById('p1-powerup-indicators');
+
+    const p2HudPanel = document.getElementById('p2-hud-panel');
+    const p2HealthFill = document.getElementById('p2-health-fill');
+    const p2PowerupIndicators = document.getElementById('p2-powerup-indicators');
 
     const startScreen = document.getElementById('start-screen');
     const pauseScreen = document.getElementById('pause-screen');
     const gameoverScreen = document.getElementById('gameover-screen');
 
-    const startBtn = document.getElementById('start-btn');
+    const startSoloBtn = document.getElementById('start-solo-btn');
+    const startCoopBtn = document.getElementById('start-coop-btn');
     const resumeBtn = document.getElementById('resume-btn');
     const restartPauseBtn = document.getElementById('restart-pause-btn');
+    const menuPauseBtn = document.getElementById('menu-pause-btn');
     const restartBtn = document.getElementById('restart-btn');
+    const menuGameoverBtn = document.getElementById('menu-gameover-btn');
     const pauseBtn = document.getElementById('pause-btn');
     const muteBtn = document.getElementById('mute-btn');
     const iconSoundOn = document.getElementById('icon-sound-on');
     const iconSoundOff = document.getElementById('icon-sound-off');
 
+    // Leaderboard & Callsign DOM Elements
+    const leaderboardScreen = document.getElementById('leaderboard-screen');
+    const openLbStartBtn = document.getElementById('open-lb-start-btn');
+    const openLbGameoverBtn = document.getElementById('open-lb-gameover-btn');
+    const closeLbBtn = document.getElementById('close-lb-btn');
+    const tabSoloLb = document.getElementById('tab-solo-lb');
+    const tabCoopLb = document.getElementById('tab-coop-lb');
+    const leaderboardTbody = document.getElementById('leaderboard-tbody');
+    const resetLbBtn = document.getElementById('reset-lb-btn');
+
+    const callsignEntryBox = document.getElementById('callsign-entry-box');
+    const callsignPromptText = document.getElementById('callsign-prompt-text');
+    const soloCallsignForm = document.getElementById('solo-callsign-form');
+    const coopCallsignForm = document.getElementById('coop-callsign-form');
+    const p1CallsignInput = document.getElementById('p1-callsign-input');
+    const coopP1Input = document.getElementById('coop-p1-input');
+    const coopP2Input = document.getElementById('coop-p2-input');
+    const saveScoreBtn = document.getElementById('save-score-btn');
+    const saveCoopScoreBtn = document.getElementById('save-coop-score-btn');
+
     // Game Dimensions
     let width = window.innerWidth;
     let height = window.innerHeight;
 
-    // Persistent High Score
-    let highScore = 0;
-    try {
-        highScore = parseInt(localStorage.getItem('neonDriftHighScore') || '0', 10);
-    } catch (e) { highScore = 0; }
-    hudHighscore.textContent = highScore.toLocaleString();
+    // ------------------------------------------------------------------------
+    // LEADERBOARD STORAGE & SEED DATA
+    // ------------------------------------------------------------------------
+    const LB_STORAGE_KEYS = {
+        solo: 'neonDriftLeaderboardSolo_v1',
+        coop: 'neonDriftLeaderboardCoop_v1'
+    };
+
+    const DEFAULT_LEADERBOARDS = {
+        solo: [
+            { id: 'seed-s1', name: 'VEX-99', score: 28500, wave: 9, date: '12/01/26' },
+            { id: 'seed-s2', name: 'NOVA', score: 22400, wave: 8, date: '12/03/26' },
+            { id: 'seed-s3', name: 'KAIROS', score: 17850, wave: 7, date: '12/05/26' },
+            { id: 'seed-s4', name: 'SPECTRE', score: 14200, wave: 6, date: '12/06/26' },
+            { id: 'seed-s5', name: 'ZENITH', score: 11100, wave: 5, date: '12/08/26' },
+            { id: 'seed-s6', name: 'ORION', score: 8650, wave: 4, date: '12/09/26' },
+            { id: 'seed-s7', name: 'PULSE', score: 6400, wave: 4, date: '12/11/26' },
+            { id: 'seed-s8', name: 'DRIFTER', score: 4500, wave: 3, date: '12/12/26' },
+            { id: 'seed-s9', name: 'CYPHER', score: 2800, wave: 2, date: '12/14/26' },
+            { id: 'seed-s10', name: 'ROOKIE', score: 1250, wave: 1, date: '12/15/26' }
+        ],
+        coop: [
+            { id: 'seed-c1', name: 'APEX & NOVA', score: 46800, wave: 11, date: '12/02/26' },
+            { id: 'seed-c2', name: 'SOL & LUNA', score: 37500, wave: 9, date: '12/04/26' },
+            { id: 'seed-c3', name: 'RED & BLUE', score: 29900, wave: 8, date: '12/06/26' },
+            { id: 'seed-c4', name: 'VORTEX DUO', score: 23400, wave: 7, date: '12/07/26' },
+            { id: 'seed-c5', name: 'ZERO & ONE', score: 18200, wave: 6, date: '12/09/26' },
+            { id: 'seed-c6', name: 'TWIN STAR', score: 14100, wave: 5, date: '12/10/26' },
+            { id: 'seed-c7', name: 'NEON BROS', score: 10500, wave: 4, date: '12/12/26' },
+            { id: 'seed-c8', name: 'ECHO & FOX', score: 7400, wave: 3, date: '12/13/26' },
+            { id: 'seed-c9', name: 'WINGMEN', score: 4800, wave: 2, date: '12/14/26' },
+            { id: 'seed-c10', name: 'CADETS', score: 2100, wave: 1, date: '12/15/26' }
+        ]
+    };
+
+    let leaderboards = { solo: [], coop: [] };
+    let activeLeaderboardTab = 'solo';
+    let lastSavedEntryId = null;
+    let pendingScoreSaved = false;
+    let resetConfirmPending = false;
+
+    function loadLeaderboards() {
+        try {
+            const rawSolo = localStorage.getItem(LB_STORAGE_KEYS.solo);
+            const rawCoop = localStorage.getItem(LB_STORAGE_KEYS.coop);
+            leaderboards.solo = rawSolo ? JSON.parse(rawSolo) : JSON.parse(JSON.stringify(DEFAULT_LEADERBOARDS.solo));
+            leaderboards.coop = rawCoop ? JSON.parse(rawCoop) : JSON.parse(JSON.stringify(DEFAULT_LEADERBOARDS.coop));
+            if (!rawSolo) saveLeaderboards();
+        } catch (e) {
+            leaderboards.solo = JSON.parse(JSON.stringify(DEFAULT_LEADERBOARDS.solo));
+            leaderboards.coop = JSON.parse(JSON.stringify(DEFAULT_LEADERBOARDS.coop));
+        }
+    }
+
+    function saveLeaderboards() {
+        try {
+            localStorage.setItem(LB_STORAGE_KEYS.solo, JSON.stringify(leaderboards.solo));
+            localStorage.setItem(LB_STORAGE_KEYS.coop, JSON.stringify(leaderboards.coop));
+        } catch (e) {}
+    }
+
+    function syncHighScoresFromLeaderboards() {
+        highScores.solo = leaderboards.solo.length > 0 ? leaderboards.solo[0].score : 0;
+        highScores.coop = leaderboards.coop.length > 0 ? leaderboards.coop[0].score : 0;
+        const modeKey = gameMode === 'COOP' ? 'coop' : 'solo';
+        hudHighscore.textContent = highScores[modeKey].toLocaleString();
+    }
+
+    function qualifiesForLeaderboard(modeKey, candidateScore) {
+        if (candidateScore <= 0) return false;
+        const list = leaderboards[modeKey];
+        if (list.length < 10) return true;
+        return candidateScore > list[list.length - 1].score;
+    }
+
+    function getFormattedDate() {
+        const d = new Date();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const yy = String(d.getFullYear()).slice(-2);
+        return `${mm}/${dd}/${yy}`;
+    }
+
+    function submitScoreToLeaderboard(modeKey, displayName, candidateScore, waveNum) {
+        const entryId = `entry-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const newEntry = {
+            id: entryId,
+            name: displayName,
+            score: candidateScore,
+            wave: waveNum,
+            date: getFormattedDate()
+        };
+
+        leaderboards[modeKey].push(newEntry);
+        leaderboards[modeKey].sort((a, b) => b.score - a.score);
+        leaderboards[modeKey] = leaderboards[modeKey].slice(0, 10);
+
+        lastSavedEntryId = entryId;
+        pendingScoreSaved = true;
+        saveLeaderboards();
+        syncHighScoresFromLeaderboards();
+        sound.playPowerUp();
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>"']/g, (ch) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[ch]));
+    }
+
+    function renderLeaderboardTable(tabKey) {
+        activeLeaderboardTab = tabKey;
+        tabSoloLb.className = `lb-tab ${tabKey === 'solo' ? 'active-solo' : ''}`;
+        tabCoopLb.className = `lb-tab ${tabKey === 'coop' ? 'active-coop' : ''}`;
+
+        const rows = leaderboards[tabKey] || [];
+        if (rows.length === 0) {
+            leaderboardTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px; color:#94a3b8;">No sector records logged yet.</td></tr>`;
+            return;
+        }
+
+        leaderboardTbody.innerHTML = rows.map((entry, idx) => {
+            const rank = idx + 1;
+            let rankBadge = `<span class="rank-other">#${rank}</span>`;
+            if (rank === 1) rankBadge = `<span class="rank-badge rank-1">#1</span>`;
+            else if (rank === 2) rankBadge = `<span class="rank-badge rank-2">#2</span>`;
+            else if (rank === 3) rankBadge = `<span class="rank-badge rank-3">#3</span>`;
+
+            const isNew = entry.id === lastSavedEntryId;
+            const nameClass = tabKey === 'coop' ? 'lb-callsign coop-name' : 'lb-callsign';
+
+            return `
+                <tr class="${isNew ? 'lb-row-highlight' : ''}">
+                    <td>${rankBadge}</td>
+                    <td><span class="${nameClass}">${escapeHTML(entry.name)}</span> ${isNew ? '<span style="font-size:0.7rem; color:#00ff66; margin-left:6px;">NEW</span>' : ''}</td>
+                    <td class="lb-meta-cell">W${entry.wave || 1}</td>
+                    <td class="lb-meta-cell">${escapeHTML(entry.date || '--')}</td>
+                    <td class="lb-score-cell">${entry.score.toLocaleString()}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function openLeaderboardModal(defaultTab) {
+        resetConfirmPending = false;
+        resetLbBtn.textContent = 'Reset Board';
+        const targetTab = defaultTab || (gameMode === 'COOP' ? 'coop' : 'solo');
+        renderLeaderboardTable(targetTab);
+        leaderboardScreen.classList.remove('hidden');
+    }
+
+    function closeLeaderboardModal() {
+        leaderboardScreen.classList.add('hidden');
+    }
+
+    // Persistent High Scores (Synced with Top #1 of Solo & Co-op Leaderboards)
+    let highScores = { solo: 0, coop: 0 };
+    loadLeaderboards();
+    syncHighScoresFromLeaderboards();
 
     // Game State
+    let gameMode = 'SOLO'; // 'SOLO' or 'COOP'
     let gameState = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
     let score = 0;
     let kills = 0;
+    let currentWave = 1;
     let combo = 1.0;
     let maxCombo = 1.0;
     let comboTimer = 0;
-    const COMBO_DURATION = 3.5; // Seconds before combo resets
+    const COMBO_DURATION = 3.5;
 
     let difficultyMultiplier = 1.0;
     let gameTime = 0;
@@ -715,7 +1340,7 @@
     };
 
     // Entities
-    let player = null;
+    let players = [];
     let lasers = [];
     let enemies = [];
     let particles = [];
@@ -723,6 +1348,13 @@
     let floatingTexts = [];
     let stars = [];
     let gridOffset = 0;
+
+    // Co-op Synergy Tether State
+    const tether = {
+        active: false,
+        damageTick: 0,
+        maxRange: 230
+    };
 
     // ------------------------------------------------------------------------
     // 3. CANVAS RESIZING & STARFIELD INITIALIZATION
@@ -733,38 +1365,58 @@
         canvas.width = width;
         canvas.height = height;
 
+        players.forEach(p => {
+            p.x = Math.max(p.radius, Math.min(width - p.radius, p.x));
+            p.y = Math.max(p.radius, Math.min(height - p.radius, p.y));
+        });
+    }
+
+    function updateHUD() {
+        hudScore.textContent = Math.floor(score).toLocaleString();
+        comboDisplay.textContent = `${combo.toFixed(1)}x`;
+        
         if (player) {
-            player.x = Math.max(player.radius, Math.min(width - player.radius, player.x));
-            player.y = Math.max(player.radius, Math.min(height - player.radius, player.y));
+            const pct = (player.hp / player.maxHp) * 100;
+            healthFill.style.width = `${pct}%`;
+            if (pct <= 30) {
+                healthFill.style.background = '#ff0055';
+                healthFill.style.boxShadow = '0 0 12px #ff0055';
+            } else {
+                healthFill.style.background = 'linear-gradient(90deg, #ff007f, #00f3ff)';
+                healthFill.style.boxShadow = '0 0 10px #00f3ff';
+            }
+
+            // Render active powerup badges
+            let badgesHTML = '';
+            if (player.powerups.rapid > 0) {
+                badgesHTML += `<span class="badge badge-rapid">Rapid ${player.powerups.rapid.toFixed(1)}s</span>`;
+            }
+            if (player.powerups.triple > 0) {
+                badgesHTML += `<span class="badge badge-triple">Triple ${player.powerups.triple.toFixed(1)}s</span>`;
+            }
+            if (player.powerups.shield > 0) {
+                badgesHTML += `<span class="badge badge-shield">Shield</span>`;
+            }
+            powerupIndicators.innerHTML = badgesHTML;
         }
     }
-
-    function initStars() {
-        stars = [];
-        const count = Math.floor((width * height) / 9000);
-        for (let i = 0; i < count; i++) {
-            stars.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                size: Math.random() * 2 + 0.5,
-                speed: Math.random() * 90 + 30,
-                color: Math.random() > 0.8 ? '#00f3ff' : (Math.random() > 0.85 ? '#ff007f' : '#ffffff'),
-                alpha: Math.random() * 0.7 + 0.3
-            });
-        }
-    }
-
-    window.addEventListener('resize', () => {
-        resizeCanvas();
-        initStars();
-    });
 
     // ------------------------------------------------------------------------
-    // 4. GAME ENTITIES (PLAYER, ENEMIES, LASERS, POWER-UPS)
+    // 4. GAME ENTITIES (PLAYERS, ENEMIES, LASERS, POWER-UPS)
     // ------------------------------------------------------------------------
     class Player {
-        constructor() {
-            this.x = width / 2;
+        constructor(id) {
+            this.id = id; // 1 = Cyan Interceptor, 2 = Magenta Wingman
+            this.isP1 = id === 1;
+            this.primaryColor = this.isP1 ? '#00f3ff' : '#ff007f';
+            this.accentColor = this.isP1 ? '#ff007f' : '#ffe600';
+            this.label = this.isP1 ? 'P1' : 'P2';
+
+            if (gameMode === 'COOP') {
+                this.x = this.isP1 ? width * 0.36 : width * 0.64;
+            } else {
+                this.x = width / 2;
+            }
             this.y = height * 0.78;
             this.vx = 0;
             this.vy = 0;
@@ -777,6 +1429,13 @@
             this.dashCooldown = 0;
             this.dashActiveTimer = 0;
             this.tilt = 0;
+            this.synergyActive = false;
+
+            // Co-op Downed / Revive State
+            this.downed = false;
+            this.downedTimer = 0;
+            this.reviveProgress = 0;
+            this.eliminated = false;
 
             // Active Power-Up Timers (in seconds)
             this.powerups = {
@@ -787,6 +1446,32 @@
         }
 
         update(dt) {
+            if (this.eliminated) return;
+
+            // Handle Downed Beacon State in Co-op
+            if (this.downed) {
+                this.downedTimer -= dt;
+                // Slow drift
+                this.x += this.vx * dt * 0.25;
+                this.y += this.vy * dt * 0.25;
+                this.vx *= Math.pow(0.2, dt);
+                this.vy *= Math.pow(0.2, dt);
+
+                // Keep beacon inside screen bounds
+                const margin = this.radius + 12;
+                this.x = Math.max(margin, Math.min(width - margin, this.x));
+                this.y = Math.max(margin, Math.min(height - margin, this.y));
+
+                if (this.downedTimer <= 0) {
+                    this.eliminated = true;
+                    sound.playExplosion('large');
+                    createExplosion(this.x, this.y, this.primaryColor, 30, 240);
+                    addFloatingText(this.x, this.y, `${this.label} SIGNAL LOST`, '#ff0055');
+                    checkAllPlayersDown();
+                }
+                return;
+            }
+
             // Cooldowns
             if (this.fireCooldown > 0) this.fireCooldown -= dt;
             if (this.invulnerableTimer > 0) this.invulnerableTimer -= dt;
@@ -800,17 +1485,31 @@
                 }
             }
 
-            // Movement Logic: Keyboard vs Pointer
+            // Movement Logic based on Mode & Player ID
             let moveX = 0;
             let moveY = 0;
 
-            if (keys['ArrowLeft'] || keys['KeyA']) moveX -= 1;
-            if (keys['ArrowRight'] || keys['KeyD']) moveX += 1;
-            if (keys['ArrowUp'] || keys['KeyW']) moveY -= 1;
-            if (keys['ArrowDown'] || keys['KeyS']) moveY += 1;
+            if (gameMode === 'SOLO') {
+                if (keys['ArrowLeft'] || keys['KeyA']) moveX -= 1;
+                if (keys['ArrowRight'] || keys['KeyD']) moveX += 1;
+                if (keys['ArrowUp'] || keys['KeyW']) moveY -= 1;
+                if (keys['ArrowDown'] || keys['KeyS']) moveY += 1;
+            } else if (this.isP1) {
+                // Co-op Player 1: WASD
+                if (keys['KeyA']) moveX -= 1;
+                if (keys['KeyD']) moveX += 1;
+                if (keys['KeyW']) moveY -= 1;
+                if (keys['KeyS']) moveY += 1;
+            } else {
+                // Co-op Player 2: Arrow Keys
+                if (keys['ArrowLeft']) moveX -= 1;
+                if (keys['ArrowRight']) moveX += 1;
+                if (keys['ArrowUp']) moveY -= 1;
+                if (keys['ArrowDown']) moveY += 1;
+            }
 
             if (moveX !== 0 || moveY !== 0) {
-                pointer.active = false; // Keyboard overrides pointer follow
+                if (gameMode === 'SOLO') pointer.active = false;
                 const len = Math.hypot(moveX, moveY);
                 moveX /= len;
                 moveY /= len;
@@ -818,8 +1517,8 @@
                 const currentSpeed = this.dashActiveTimer > 0 ? this.speed * 2.4 : this.speed;
                 this.vx += (moveX * currentSpeed - this.vx) * Math.min(1, dt * 14);
                 this.vy += (moveY * currentSpeed - this.vy) * Math.min(1, dt * 14);
-            } else if (pointer.active) {
-                // Smooth pursuit toward mouse/touch coordinates
+            } else if (gameMode === 'SOLO' && pointer.active) {
+                // Smooth pursuit toward mouse/touch coordinates in Solo mode
                 const dx = pointer.x - this.x;
                 const dy = pointer.y - this.y;
                 const dist = Math.hypot(dx, dy);
@@ -861,12 +1560,14 @@
                     life: 0.25,
                     maxLife: 0.25,
                     size: Math.random() * 3.5 + 1.5,
-                    color: this.dashActiveTimer > 0 ? '#ffe600' : '#00f3ff'
+                    color: this.dashActiveTimer > 0 ? '#ffe600' : this.primaryColor
                 });
             }
 
-            // Auto-fire or Spacebar firing
-            const fireRate = this.powerups.rapid > 0 ? 0.095 : 0.19;
+            // Auto-fire cannons (boosted slightly when Co-op Synergy Tether is active)
+            let fireRate = this.powerups.rapid > 0 ? 0.095 : 0.19;
+            if (this.synergyActive) fireRate *= 0.82;
+
             if (this.fireCooldown <= 0) {
                 this.shoot();
                 this.fireCooldown = fireRate;
@@ -874,17 +1575,18 @@
         }
 
         triggerDash() {
+            if (this.downed || this.eliminated) return;
             if (this.dashCooldown <= 0 && gameState === 'PLAYING') {
                 this.dashActiveTimer = 0.22;
                 this.invulnerableTimer = Math.max(this.invulnerableTimer, 0.35);
                 this.dashCooldown = 1.6;
                 sound.playDash();
-                createExplosion(this.x, this.y, '#00f3ff', 16, 180);
+                createExplosion(this.x, this.y, this.primaryColor, 16, 180);
 
                 // EMP Shockwave pushes back & damages nearby enemies
                 enemies.forEach(enemy => {
                     const d = Math.hypot(enemy.x - this.x, enemy.y - this.y);
-                    if (d < 150) {
+                    if (d < 155) {
                         enemy.vy = -180;
                         enemy.hp -= 1;
                     }
@@ -896,44 +1598,124 @@
             const isTriple = this.powerups.triple > 0;
             sound.playLaser(isTriple);
 
+            const mainLaserColor = this.isP1 ? '#00f3ff' : '#ff4da6';
+            const sideLaserColor = this.isP1 ? '#b537f2' : '#ffe600';
+
             if (isTriple) {
-                lasers.push(new Laser(this.x, this.y - 18, 0, -820, '#e29eff'));
-                lasers.push(new Laser(this.x - 12, this.y - 10, -140, -790, '#b537f2'));
-                lasers.push(new Laser(this.x + 12, this.y - 10, 140, -790, '#b537f2'));
+                lasers.push(new Laser(this.x, this.y - 18, 0, -820, mainLaserColor));
+                lasers.push(new Laser(this.x - 12, this.y - 10, -140, -790, sideLaserColor));
+                lasers.push(new Laser(this.x + 12, this.y - 10, 140, -790, sideLaserColor));
             } else {
-                lasers.push(new Laser(this.x, this.y - 18, 0, -820, '#00f3ff'));
+                lasers.push(new Laser(this.x, this.y - 18, 0, -820, mainLaserColor));
             }
         }
 
         takeDamage(amount) {
-            if (this.invulnerableTimer > 0) return;
+            if (this.invulnerableTimer > 0 || this.downed || this.eliminated) return;
 
             if (this.powerups.shield > 0) {
                 this.powerups.shield = 0;
                 this.invulnerableTimer = 1.0;
                 sound.playExplosion('small');
-                createExplosion(this.x, this.y, '#00f3ff', 25, 240);
-                addFloatingText(this.x, this.y - 25, 'SHIELD ABSORBED!', '#00f3ff');
+                createExplosion(this.x, this.y, this.primaryColor, 25, 240);
+                addFloatingText(this.x, this.y - 25, 'SHIELD ABSORBED!', this.primaryColor);
                 screenShake = 8;
                 return;
             }
 
             this.hp = Math.max(0, this.hp - amount);
             this.invulnerableTimer = 1.1;
-            combo = 1.0; // Reset multiplier on hit
+            combo = 1.0;
             sound.playHit();
             screenShake = 14;
             createExplosion(this.x, this.y, '#ff007f', 24, 220);
-            updateHUD();
 
             if (this.hp <= 0) {
-                triggerGameOver();
+                if (gameMode === 'COOP') {
+                    const otherPlayer = players.find(p => p.id !== this.id);
+                    if (otherPlayer && !otherPlayer.downed && !otherPlayer.eliminated) {
+                        // Enter Downed Revive Beacon State
+                        this.downed = true;
+                        this.downedTimer = 10.0;
+                        this.reviveProgress = 0;
+                        this.synergyActive = false;
+                        sound.playExplosion('medium');
+                        createExplosion(this.x, this.y, this.primaryColor, 28, 220);
+                        addFloatingText(this.x, this.y - 20, `${this.label} DOWNED! FLY CLOSE TO REVIVE`, '#ffe600');
+                        updateHUD();
+                        return;
+                    }
+                }
+                this.eliminated = true;
+                checkAllPlayersDown();
             }
+            updateHUD();
+        }
+
+        revive() {
+            this.downed = false;
+            this.downedTimer = 0;
+            this.reviveProgress = 0;
+            this.hp = Math.round(this.maxHp * 0.5);
+            this.invulnerableTimer = 2.2;
+            sound.playRevive();
+            createExplosion(this.x, this.y, '#00ff66', 32, 250);
+            addFloatingText(this.x, this.y - 28, `${this.label} REVIVED!`, '#00ff66');
+            updateHUD();
         }
 
         draw(ctx) {
+            if (this.eliminated) return;
+
             ctx.save();
             ctx.translate(this.x, this.y);
+
+            // Render Downed Emergency Beacon in Co-op
+            if (this.downed) {
+                const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.15;
+                // Outer Revive Zone Ring
+                ctx.beginPath();
+                ctx.arc(0, 0, 56, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 230, 0, 0.45)';
+                ctx.setLineDash([8, 6]);
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Revive Progress Arc
+                if (this.reviveProgress > 0) {
+                    const pct = Math.min(1, this.reviveProgress / 1.5);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+                    ctx.strokeStyle = '#00ff66';
+                    ctx.shadowColor = '#00ff66';
+                    ctx.shadowBlur = 14;
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                }
+
+                // Blinking Beacon Core
+                ctx.scale(pulse, pulse);
+                ctx.shadowColor = this.primaryColor;
+                ctx.shadowBlur = 16;
+                ctx.beginPath();
+                ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = this.primaryColor;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffe600';
+                ctx.font = '900 12px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`SOS ${Math.ceil(this.downedTimer)}`, 0, -28);
+                ctx.fillText(this.label, 0, 1);
+                ctx.restore();
+                return;
+            }
+
             ctx.rotate(this.tilt);
 
             // Blink during invulnerability
@@ -945,17 +1727,17 @@
             if (this.powerups.shield > 0) {
                 ctx.beginPath();
                 ctx.arc(0, 0, this.radius + 11, 0, Math.PI * 2);
-                ctx.strokeStyle = '#00f3ff';
+                ctx.strokeStyle = this.primaryColor;
                 ctx.lineWidth = 2.5;
-                ctx.shadowColor = '#00f3ff';
+                ctx.shadowColor = this.primaryColor;
                 ctx.shadowBlur = 15;
                 ctx.stroke();
-                ctx.fillStyle = 'rgba(0, 243, 255, 0.12)';
+                ctx.fillStyle = this.isP1 ? 'rgba(0, 243, 255, 0.12)' : 'rgba(255, 0, 127, 0.14)';
                 ctx.fill();
             }
 
             // Sleek Neon Interceptor Hull
-            ctx.shadowColor = '#00f3ff';
+            ctx.shadowColor = this.primaryColor;
             ctx.shadowBlur = 14;
             ctx.beginPath();
             ctx.moveTo(0, -22);         // Nose
@@ -966,10 +1748,10 @@
             ctx.lineTo(-18, 14);        // Left Wingtip
             ctx.closePath();
 
-            ctx.fillStyle = '#0a1026';
+            ctx.fillStyle = this.isP1 ? '#0a1026' : '#24091b';
             ctx.fill();
             ctx.lineWidth = 2.2;
-            ctx.strokeStyle = '#00f3ff';
+            ctx.strokeStyle = this.primaryColor;
             ctx.stroke();
 
             // Cockpit Canopy
@@ -978,285 +1760,77 @@
             ctx.lineTo(4.5, 4);
             ctx.lineTo(-4.5, 4);
             ctx.closePath();
-            ctx.fillStyle = '#ff007f';
-            ctx.shadowColor = '#ff007f';
+            ctx.fillStyle = this.accentColor;
+            ctx.shadowColor = this.accentColor;
             ctx.fill();
 
-            ctx.restore();
-        }
-    }
-
-    class Laser {
-        constructor(x, y, vx, vy, color) {
-            this.x = x;
-            this.y = y;
-            this.vx = vx;
-            this.vy = vy;
-            this.color = color;
-            this.radius = 4;
-            this.dead = false;
-        }
-
-        update(dt) {
-            this.x += this.vx * dt;
-            this.y += this.vy * dt;
-            if (this.y < -20 || this.x < -20 || this.x > width + 20) {
-                this.dead = true;
-            }
-        }
-
-        draw(ctx) {
-            ctx.save();
-            ctx.strokeStyle = this.color;
-            ctx.shadowColor = this.color;
-            ctx.shadowBlur = 10;
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(this.x, this.y);
-            ctx.lineTo(this.x - this.vx * 0.02, this.y + 16);
-            ctx.stroke();
-            ctx.restore();
-        }
-    }
-
-    class Enemy {
-        constructor(type) {
-            this.type = type; // 'asteroid', 'drone', 'splitter'
-            this.dead = false;
-            this.rotation = Math.random() * Math.PI * 2;
-            this.rotSpeed = (Math.random() - 0.5) * 3.5;
-
-            if (type === 'drone') {
-                this.radius = 17;
-                this.x = Math.random() * (width - 60) + 30;
-                this.y = -30;
-                this.vy = (170 + Math.random() * 80) * difficultyMultiplier;
-                this.vx = 0;
-                this.hp = 2;
-                this.points = 150;
-                this.color = '#ff007f';
-            } else if (type === 'heavy') {
-                this.radius = 34;
-                this.x = Math.random() * (width - 90) + 45;
-                this.y = -45;
-                this.vy = (85 + Math.random() * 45) * difficultyMultiplier;
-                this.vx = (Math.random() - 0.5) * 50;
-                this.hp = 5;
-                this.points = 300;
-                this.color = '#ffe600';
-                this.vertices = this.generatePolygon(9, this.radius);
-            } else {
-                // Standard Neon Asteroid
-                this.radius = Math.random() * 14 + 16;
-                this.x = Math.random() * (width - 60) + 30;
-                this.y = -35;
-                this.vy = (130 + Math.random() * 110) * difficultyMultiplier;
-                this.vx = (Math.random() - 0.5) * 90;
-                this.hp = Math.ceil(this.radius / 14);
-                this.points = 100;
-                this.color = '#b537f2';
-                this.vertices = this.generatePolygon(7, this.radius);
-            }
-        }
-
-        generatePolygon(sides, radius) {
-            const pts = [];
-            for (let i = 0; i < sides; i++) {
-                const angle = (i / sides) * Math.PI * 2;
-                const r = radius * (0.78 + Math.random() * 0.35);
-                pts.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
-            }
-            return pts;
-        }
-
-        update(dt) {
-            this.rotation += this.rotSpeed * dt;
-
-            if (this.type === 'drone' && player) {
-                // Hunter Drone tracks player horizontally
-                const dx = player.x - this.x;
-                this.vx += Math.sign(dx) * 280 * dt;
-                this.vx = Math.max(-220, Math.min(220, this.vx));
-            }
-
-            this.x += this.vx * dt;
-            this.y += this.vy * dt;
-
-            // Bounce off side walls
-            if (this.x < this.radius) {
-                this.x = this.radius;
-                this.vx = Math.abs(this.vx);
-            } else if (this.x > width - this.radius) {
-                this.x = width - this.radius;
-                this.vx = -Math.abs(this.vx);
-            }
-
-            if (this.y > height + 60) {
-                this.dead = true;
-            }
-        }
-
-        draw(ctx) {
-            ctx.save();
-            ctx.translate(this.x, this.y);
-
-            if (this.type === 'drone') {
-                // Sleek Diamond Hunter Drone
-                ctx.shadowColor = this.color;
-                ctx.shadowBlur = 12;
-                ctx.beginPath();
-                ctx.moveTo(0, 20);
-                ctx.lineTo(16, -6);
-                ctx.lineTo(0, -14);
-                ctx.lineTo(-16, -6);
-                ctx.closePath();
-                ctx.fillStyle = '#1f0818';
-                ctx.fill();
-                ctx.lineWidth = 2.2;
-                ctx.strokeStyle = this.color;
-                ctx.stroke();
-
-                // Glowing Eye Core
-                ctx.beginPath();
-                ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#ffe600';
-                ctx.fill();
-            } else {
-                // Polygon Asteroid / Heavy Meteor
-                ctx.rotate(this.rotation);
-                ctx.shadowColor = this.color;
-                ctx.shadowBlur = 10;
-                ctx.beginPath();
-                this.vertices.forEach((pt, idx) => {
-                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
-                    else ctx.lineTo(pt.x, pt.y);
-                });
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(18, 14, 38, 0.85)';
-                ctx.fill();
-                ctx.lineWidth = 2.2;
-                ctx.strokeStyle = this.color;
-                ctx.stroke();
+            // Co-op Player Tag Badge above ship
+            if (gameMode === 'COOP') {
+                ctx.rotate(-this.tilt);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = this.primaryColor;
+                ctx.font = '700 10px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.label, 0, -28);
             }
 
             ctx.restore();
         }
     }
+    function updatePlayerHUD(player, fillEl, badgeContainer) {
+        if (!player) return;
 
-    class PowerUp {
-        constructor(x, y) {
-            this.x = x;
-            this.y = y;
-            this.vy = 115;
-            this.radius = 15;
-            this.dead = false;
-            this.pulse = 0;
-
-            const types = [
-                { id: 'rapid', label: 'R', color: '#ffe600', name: 'RAPID FIRE' },
-                { id: 'triple', label: 'W', color: '#b537f2', name: 'TRIPLE SHOT' },
-                { id: 'shield', label: 'S', color: '#00f3ff', name: 'ENERGY SHIELD' },
-                { id: 'repair', label: '+', color: '#00ff66', name: 'HULL +30' }
-            ];
-            const chosen = types[Math.floor(Math.random() * types.length)];
-            this.type = chosen.id;
-            this.label = chosen.label;
-            this.color = chosen.color;
-            this.name = chosen.name;
+        if (player.eliminated) {
+            fillEl.style.width = '0%';
+            badgeContainer.innerHTML = `<span class="badge badge-downed">Eliminated</span>`;
+            return;
         }
 
-        update(dt) {
-            this.y += this.vy * dt;
-            this.pulse += dt * 6;
-            if (this.y > height + 30) this.dead = true;
+        if (player.downed) {
+            fillEl.style.width = '0%';
+            badgeContainer.innerHTML = `<span class="badge badge-downed">Downed ${player.downedTimer.toFixed(1)}s</span>`;
+            return;
         }
 
-        draw(ctx) {
-            ctx.save();
-            ctx.translate(this.x, this.y);
-            const scale = 1 + Math.sin(this.pulse) * 0.12;
-            ctx.scale(scale, scale);
+        const pct = (player.hp / player.maxHp) * 100;
+        fillEl.style.width = `${pct}%`;
 
-            ctx.shadowColor = this.color;
-            ctx.shadowBlur = 14;
-            ctx.beginPath();
-            ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(10, 15, 30, 0.9)';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = this.color;
-            ctx.stroke();
-
-            ctx.fillStyle = this.color;
-            ctx.font = '900 15px Orbitron, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(this.label, 0, 1);
-
-            ctx.restore();
+        if (pct <= 30) {
+            fillEl.style.background = '#ff0055';
+            fillEl.style.boxShadow = '0 0 12px #ff0055';
+        } else if (player.isP1) {
+            fillEl.style.background = 'linear-gradient(90deg, #ff007f, #00f3ff)';
+            fillEl.style.boxShadow = '0 0 10px #00f3ff';
+        } else {
+            fillEl.style.background = 'linear-gradient(90deg, #ffe600, #ff007f)';
+            fillEl.style.boxShadow = '0 0 10px #ff007f';
         }
-    }
 
-    // ------------------------------------------------------------------------
-    // 5. VISUAL EFFECTS & HELPERS
-    // ------------------------------------------------------------------------
-    function createExplosion(x, y, color, count = 18, speed = 200) {
-        for (let i = 0; i < count; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const spd = Math.random() * speed + 40;
-            const life = Math.random() * 0.4 + 0.25;
-            particles.push({
-                x,
-                y,
-                vx: Math.cos(angle) * spd,
-                vy: Math.sin(angle) * spd,
-                life,
-                maxLife: life,
-                size: Math.random() * 4 + 1.5,
-                color
-            });
+        let badgesHTML = '';
+        if (player.synergyActive) {
+            badgesHTML += `<span class="badge badge-synergy">Tether</span>`;
         }
-    }
-
-    function addFloatingText(x, y, text, color = '#ffffff') {
-        floatingTexts.push({
-            x,
-            y,
-            text,
-            color,
-            life: 0.95,
-            maxLife: 0.95
-        });
+        if (player.powerups.rapid > 0) {
+            badgesHTML += `<span class="badge badge-rapid">Rapid ${player.powerups.rapid.toFixed(1)}s</span>`;
+        }
+        if (player.powerups.triple > 0) {
+            badgesHTML += `<span class="badge badge-triple">Triple ${player.powerups.triple.toFixed(1)}s</span>`;
+        }
+        if (player.powerups.shield > 0) {
+            badgesHTML += `<span class="badge badge-shield">Shield</span>`;
+        }
+        badgeContainer.innerHTML = badgesHTML;
     }
 
     function updateHUD() {
         hudScore.textContent = Math.floor(score).toLocaleString();
         comboDisplay.textContent = `${combo.toFixed(1)}x`;
-        
-        if (player) {
-            const pct = (player.hp / player.maxHp) * 100;
-            healthFill.style.width = `${pct}%`;
-            if (pct <= 30) {
-                healthFill.style.background = '#ff0055';
-                healthFill.style.boxShadow = '0 0 12px #ff0055';
-            } else {
-                healthFill.style.background = 'linear-gradient(90deg, #ff007f, #00f3ff)';
-                healthFill.style.boxShadow = '0 0 10px #00f3ff';
-            }
 
-            // Render active powerup badges
-            let badgesHTML = '';
-            if (player.powerups.rapid > 0) {
-                badgesHTML += `<span class="badge badge-rapid">Rapid ${player.powerups.rapid.toFixed(1)}s</span>`;
-            }
-            if (player.powerups.triple > 0) {
-                badgesHTML += `<span class="badge badge-triple">Triple ${player.powerups.triple.toFixed(1)}s</span>`;
-            }
-            if (player.powerups.shield > 0) {
-                badgesHTML += `<span class="badge badge-shield">Shield</span>`;
-            }
-            powerupIndicators.innerHTML = badgesHTML;
+        if (players[0]) {
+            updatePlayerHUD(players[0], p1HealthFill, p1PowerupIndicators);
+        }
+        if (gameMode === 'COOP' && players[1]) {
+            updatePlayerHUD(players[1], p2HealthFill, p2PowerupIndicators);
         }
     }
 
@@ -1266,6 +1840,7 @@
     function resetGame() {
         score = 0;
         kills = 0;
+        currentWave = 1;
         combo = 1.0;
         maxCombo = 1.0;
         comboTimer = 0;
@@ -1273,8 +1848,25 @@
         gameTime = 0;
         screenShake = 0;
         spawnTimer = 0.5;
+        tether.active = false;
+        tether.damageTick = 0;
+        pendingScoreSaved = false;
+        lastSavedEntryId = null;
 
-        player = new Player();
+        if (gameMode === 'COOP') {
+            players = [new Player(1), new Player(2)];
+            p1HudLabel.textContent = 'P1 // Cyan Hull';
+            p2HudPanel.classList.remove('hidden');
+            hudModeTag.textContent = '2P CO-OP';
+            hudHighscore.textContent = highScores.coop.toLocaleString();
+        } else {
+            players = [new Player(1)];
+            p1HudLabel.textContent = 'Hull Integrity';
+            p2HudPanel.classList.add('hidden');
+            hudModeTag.textContent = 'SOLO';
+            hudHighscore.textContent = highScores.solo.toLocaleString();
+        }
+
         lasers = [];
         enemies = [];
         particles = [];
@@ -1284,13 +1876,21 @@
         updateHUD();
     }
 
-    function startGame() {
+    function startGame(mode) {
+        if (mode) gameMode = mode;
         sound.init();
         resetGame();
         gameState = 'PLAYING';
         startScreen.classList.add('hidden');
         pauseScreen.classList.add('hidden');
         gameoverScreen.classList.add('hidden');
+    }
+
+    function returnToMenu() {
+        gameState = 'MENU';
+        pauseScreen.classList.add('hidden');
+        gameoverScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
     }
 
     function togglePause() {
@@ -1304,27 +1904,59 @@
         }
     }
 
+    function checkAllPlayersDown() {
+        const anyActive = players.some(p => !p.downed && !p.eliminated);
+        if (!anyActive) {
+            triggerGameOver();
+        }
+    }
+
     function triggerGameOver() {
+        if (gameState === 'GAMEOVER') return;
         gameState = 'GAMEOVER';
         sound.playExplosion('large');
         screenShake = 20;
 
         const finalScoreVal = Math.floor(score);
+        const modeKey = gameMode === 'COOP' ? 'coop' : 'solo';
         let isNewRecord = false;
-        if (finalScoreVal > highScore) {
-            highScore = finalScoreVal;
+
+        if (finalScoreVal > highScores[modeKey]) {
+            highScores[modeKey] = finalScoreVal;
             isNewRecord = true;
-            try {
-                localStorage.setItem('neonDriftHighScore', highScore.toString());
-            } catch (e) {}
-            hudHighscore.textContent = highScore.toLocaleString();
+            hudHighscore.textContent = highScores[modeKey].toLocaleString();
         }
 
+        document.getElementById('gameover-title').textContent = gameMode === 'COOP' ? 'SQUADRON DOWN' : 'HULL BREACHED';
+        document.getElementById('final-best-label').textContent = gameMode === 'COOP' ? 'Best Co-op Score' : 'Best Solo Score';
         document.getElementById('final-score').textContent = finalScoreVal.toLocaleString();
-        document.getElementById('final-highscore').textContent = highScore.toLocaleString();
-        document.getElementById('final-kills').textContent = kills.toString();
+        document.getElementById('final-highscore').textContent = highScores[modeKey].toLocaleString();
+        document.getElementById('final-kills').textContent = `W${currentWave} // ${kills}`;
         document.getElementById('final-combo').textContent = `${maxCombo.toFixed(1)}x`;
         document.getElementById('new-record-banner').style.display = isNewRecord ? 'block' : 'none';
+
+        // Check if score qualifies for Top 10 Leaderboard
+        if (qualifiesForLeaderboard(modeKey, finalScoreVal)) {
+            callsignEntryBox.classList.remove('hidden');
+            callsignPromptText.textContent = isNewRecord
+                ? '★ NEW #1 RECORD! ENTER CALLSIGN ★'
+                : '★ TOP 10 QUALIFIER! ENTER CALLSIGN ★';
+
+            if (gameMode === 'COOP') {
+                soloCallsignForm.classList.add('hidden');
+                coopCallsignForm.classList.remove('hidden');
+                coopP1Input.value = localStorage.getItem('neonDriftLastP1Tag') || '';
+                coopP2Input.value = localStorage.getItem('neonDriftLastP2Tag') || '';
+                setTimeout(() => coopP1Input.focus(), 60);
+            } else {
+                coopCallsignForm.classList.add('hidden');
+                soloCallsignForm.classList.remove('hidden');
+                p1CallsignInput.value = localStorage.getItem('neonDriftLastSoloTag') || '';
+                setTimeout(() => p1CallsignInput.focus(), 60);
+            }
+        } else {
+            callsignEntryBox.classList.add('hidden');
+        }
 
         gameoverScreen.classList.remove('hidden');
     }
@@ -1333,17 +1965,102 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
             const roll = Math.random();
-            if (roll < 0.25 && gameTime > 8) {
+            if (roll < 0.28 && gameTime > 6) {
                 enemies.push(new Enemy('drone'));
-            } else if (roll < 0.42 && gameTime > 15) {
+            } else if (roll < 0.45 && gameTime > 12) {
                 enemies.push(new Enemy('heavy'));
             } else {
                 enemies.push(new Enemy('asteroid'));
             }
 
-            // Spawn faster as difficulty ramps up
-            const baseInterval = Math.max(0.28, 1.05 - (gameTime * 0.012));
+            // Scale spawn rate for 2-Player Co-op so waves stay balanced and intense
+            const coopScale = gameMode === 'COOP' ? 0.68 : 1.0;
+            const baseInterval = Math.max(0.24, (1.05 - (gameTime * 0.012)) * coopScale);
             spawnTimer = baseInterval * (0.75 + Math.random() * 0.5);
+        }
+    }
+
+    // Distance from point (px, py) to line segment (x1, y1)-(x2, y2)
+    function distToSegment(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    function destroyEnemy(enemy) {
+        enemy.dead = true;
+        kills++;
+        combo = Math.min(10.0, combo + 0.2);
+        maxCombo = Math.max(maxCombo, combo);
+        comboTimer = COMBO_DURATION;
+
+        const earned = Math.round(enemy.points * combo);
+        score += earned;
+        sound.playExplosion(enemy.type === 'heavy' ? 'large' : 'medium');
+        screenShake = Math.max(screenShake, enemy.type === 'heavy' ? 10 : 4);
+        createExplosion(enemy.x, enemy.y, enemy.color, enemy.type === 'heavy' ? 32 : 18, 220);
+        addFloatingText(enemy.x, enemy.y, `+${earned}`, '#ffe600');
+
+        // 20% chance to drop a Power-Up
+        if (Math.random() < 0.20) {
+            powerUps.push(new PowerUp(enemy.x, enemy.y));
+        }
+    }
+
+    function updateCoopInteractions(dt) {
+        tether.active = false;
+        players.forEach(p => { p.synergyActive = false; });
+
+        if (gameMode !== 'COOP' || players.length < 2) return;
+        const [p1, p2] = players;
+
+        // 1. Check Revive Proximity
+        if (p1.downed && !p2.downed && !p2.eliminated) {
+            const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            if (d <= 68) {
+                p1.reviveProgress += dt;
+                if (p1.reviveProgress >= 1.5) p1.revive();
+            } else {
+                p1.reviveProgress = Math.max(0, p1.reviveProgress - dt * 0.6);
+            }
+        } else if (p2.downed && !p1.downed && !p1.eliminated) {
+            const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            if (d <= 68) {
+                p2.reviveProgress += dt;
+                if (p2.reviveProgress >= 1.5) p2.revive();
+            } else {
+                p2.reviveProgress = Math.max(0, p2.reviveProgress - dt * 0.6);
+            }
+        }
+
+        // 2. Check Co-op Synergy Plasma Tether when both ships are alive & close
+        if (!p1.downed && !p1.eliminated && !p2.downed && !p2.eliminated) {
+            const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            if (dist <= tether.maxRange) {
+                tether.active = true;
+                p1.synergyActive = true;
+                p2.synergyActive = true;
+
+                // Damage enemies touching the energy tether beam
+                tether.damageTick -= dt;
+                if (tether.damageTick <= 0) {
+                    tether.damageTick = 0.14;
+                    enemies.forEach(enemy => {
+                        if (!enemy.dead) {
+                            const beamDist = distToSegment(enemy.x, enemy.y, p1.x, p1.y, p2.x, p2.y);
+                            if (beamDist < enemy.radius + 8) {
+                                enemy.hp -= 1;
+                                createExplosion(enemy.x, enemy.y, '#00ff66', 4, 90);
+                                if (enemy.hp <= 0) {
+                                    destroyEnemy(enemy);
+                                }
+                            }
+                        }
+                    });
+                }
+            }
         }
     }
 
@@ -1361,6 +2078,7 @@
         if (gameState !== 'PLAYING') return;
 
         gameTime += dt;
+        currentWave = Math.floor(gameTime / 15) + 1;
         difficultyMultiplier = 1 + Math.min(1.6, gameTime / 90);
 
         if (screenShake > 0) {
@@ -1375,8 +2093,9 @@
             }
         }
 
-        // Update Player
-        player.update(dt);
+        // Update Players & Co-op Synergy
+        players.forEach(p => p.update(dt));
+        updateCoopInteractions(dt);
 
         // Spawn Enemies
         spawnEnemies(dt);
@@ -1386,6 +2105,25 @@
 
         // Update Enemies & Check Collisions
         enemies.forEach(enemy => {
+            // Hunter Drones track nearest active player
+            if (enemy.type === 'drone') {
+                const activeTargets = players.filter(p => !p.downed && !p.eliminated);
+                if (activeTargets.length > 0) {
+                    let nearest = activeTargets[0];
+                    let bestDist = Math.hypot(nearest.x - enemy.x, nearest.y - enemy.y);
+                    for (let i = 1; i < activeTargets.length; i++) {
+                        const d = Math.hypot(activeTargets[i].x - enemy.x, activeTargets[i].y - enemy.y);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            nearest = activeTargets[i];
+                        }
+                    }
+                    const dx = nearest.x - enemy.x;
+                    enemy.vx += Math.sign(dx) * 280 * dt;
+                    enemy.vx = Math.max(-220, Math.min(220, enemy.vx));
+                }
+            }
+
             enemy.update(dt);
 
             // Check Laser vs Enemy collision
@@ -1398,23 +2136,7 @@
                         createExplosion(laser.x, laser.y, enemy.color, 6, 110);
 
                         if (enemy.hp <= 0) {
-                            enemy.dead = true;
-                            kills++;
-                            combo = Math.min(10.0, combo + 0.2);
-                            maxCombo = Math.max(maxCombo, combo);
-                            comboTimer = COMBO_DURATION;
-
-                            const earned = Math.round(enemy.points * combo);
-                            score += earned;
-                            sound.playExplosion(enemy.type === 'heavy' ? 'large' : 'medium');
-                            screenShake = Math.max(screenShake, enemy.type === 'heavy' ? 10 : 4);
-                            createExplosion(enemy.x, enemy.y, enemy.color, enemy.type === 'heavy' ? 32 : 18, 220);
-                            addFloatingText(enemy.x, enemy.y, `+${earned}`, '#ffe600');
-
-                            // 18% chance to drop a Power-Up
-                            if (Math.random() < 0.18) {
-                                powerUps.push(new PowerUp(enemy.x, enemy.y));
-                            }
+                            destroyEnemy(enemy);
                         } else {
                             sound.playHit();
                         }
@@ -1422,35 +2144,40 @@
                 }
             });
 
-            // Check Enemy vs Player collision
-            if (!enemy.dead && player) {
-                const dist = Math.hypot(player.x - enemy.x, player.y - enemy.y);
-                if (dist < player.radius + enemy.radius - 4) {
-                    enemy.dead = true;
-                    createExplosion(enemy.x, enemy.y, enemy.color, 20, 200);
-                    player.takeDamage(enemy.type === 'heavy' ? 35 : 25);
+            // Check Enemy vs Active Players collision
+            players.forEach(p => {
+                if (!enemy.dead && !p.downed && !p.eliminated) {
+                    const dist = Math.hypot(p.x - enemy.x, p.y - enemy.y);
+                    if (dist < p.radius + enemy.radius - 4) {
+                        enemy.dead = true;
+                        createExplosion(enemy.x, enemy.y, enemy.color, 20, 200);
+                        p.takeDamage(enemy.type === 'heavy' ? 35 : 25);
+                    }
                 }
-            }
+            });
         });
 
-        // Update PowerUps & Check Collection
+        // Update PowerUps & Check Collection by either player
         powerUps.forEach(pu => {
             pu.update(dt);
-            if (!pu.dead && player) {
-                const dist = Math.hypot(player.x - pu.x, player.y - pu.y);
-                if (dist < player.radius + pu.radius + 6) {
-                    pu.dead = true;
-                    sound.playPowerUp();
-                    score += 250;
-                    addFloatingText(pu.x, pu.y - 10, pu.name, pu.color);
-                    createExplosion(pu.x, pu.y, pu.color, 16, 160);
+            players.forEach(p => {
+                if (!pu.dead && !p.downed && !p.eliminated) {
+                    const dist = Math.hypot(p.x - pu.x, p.y - pu.y);
+                    if (dist < p.radius + pu.radius + 6) {
+                        pu.dead = true;
+                        sound.playPowerUp();
+                        score += 250;
+                        const prefix = gameMode === 'COOP' ? `${p.label}: ` : '';
+                        addFloatingText(pu.x, pu.y - 10, `${prefix}${pu.name}`, pu.color);
+                        createExplosion(pu.x, pu.y, pu.color, 16, 160);
 
-                    if (pu.type === 'rapid') player.powerups.rapid = 8.0;
-                    if (pu.type === 'triple') player.powerups.triple = 8.0;
-                    if (pu.type === 'shield') player.powerups.shield = 15.0;
-                    if (pu.type === 'repair') player.hp = Math.min(player.maxHp, player.hp + 30);
+                        if (pu.type === 'rapid') p.powerups.rapid = 8.0;
+                        if (pu.type === 'triple') p.powerups.triple = 8.0;
+                        if (pu.type === 'shield') p.powerups.shield = 15.0;
+                        if (pu.type === 'repair') p.hp = Math.min(p.maxHp, p.hp + 30);
+                    }
                 }
-            }
+            });
         });
 
         // Update Particles
@@ -1523,15 +2250,39 @@
         // Draw Power-Ups
         powerUps.forEach(pu => pu.draw(ctx));
 
+        // Draw Co-op Synergy Plasma Tether Beam
+        if (tether.active && players.length >= 2) {
+            const [p1, p2] = players;
+            ctx.save();
+            const grad = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+            grad.addColorStop(0, '#00f3ff');
+            grad.addColorStop(0.5, '#00ff66');
+            grad.addColorStop(1, '#ff007f');
+
+            ctx.strokeStyle = grad;
+            ctx.shadowColor = '#00ff66';
+            ctx.shadowBlur = 16;
+            ctx.lineWidth = 4 + Math.sin(performance.now() * 0.025) * 1.5;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            // Slight electric midpoint jitter
+            const midX = (p1.x + p2.x) / 2 + (Math.random() - 0.5) * 8;
+            const midY = (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 8;
+            ctx.lineTo(midX, midY);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         // Draw Lasers
         lasers.forEach(l => l.draw(ctx));
 
         // Draw Enemies
         enemies.forEach(e => e.draw(ctx));
 
-        // Draw Player
-        if (player && gameState !== 'GAMEOVER') {
-            player.draw(ctx);
+        // Draw Players
+        if (gameState !== 'GAMEOVER') {
+            players.forEach(p => p.draw(ctx));
         }
 
         // Draw Particles
@@ -1578,10 +2329,28 @@
     // 7. INPUT EVENT LISTENERS (KEYBOARD, MOUSE, TOUCH, UI BUTTONS)
     // ------------------------------------------------------------------------
     window.addEventListener('keydown', (e) => {
-        keys[e.code] = true;
-        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-            if (player) player.triggerDash();
+        // Ignore game hotkeys while typing a callsign in an input field
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+            return;
         }
+
+        keys[e.code] = true;
+
+        if (gameMode === 'SOLO') {
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') {
+                if (players[0]) players[0].triggerDash();
+            }
+        } else {
+            // Player 1 Dash: Left Shift or Spacebar
+            if (e.code === 'ShiftLeft' || e.code === 'Space') {
+                if (players[0]) players[0].triggerDash();
+            }
+            // Player 2 Dash: Enter, Right Shift, or Slash (/)
+            if (e.code === 'Enter' || e.code === 'ShiftRight' || e.code === 'Slash') {
+                if (players[1]) players[1].triggerDash();
+            }
+        }
+
         if (e.code === 'KeyP' || e.code === 'Escape') {
             if (gameState === 'PLAYING' || gameState === 'PAUSED') {
                 togglePause();
@@ -1593,9 +2362,9 @@
         keys[e.code] = false;
     });
 
-    // Mouse Controls
+    // Mouse Controls (Solo Mode)
     canvas.addEventListener('mousemove', (e) => {
-        if (gameState === 'PLAYING') {
+        if (gameState === 'PLAYING' && gameMode === 'SOLO') {
             pointer.active = true;
             pointer.x = e.clientX;
             pointer.y = e.clientY;
@@ -1603,31 +2372,31 @@
     });
 
     canvas.addEventListener('mousedown', (e) => {
-        if (gameState === 'PLAYING') {
+        if (gameState === 'PLAYING' && gameMode === 'SOLO') {
             sound.init();
             pointer.active = true;
             pointer.x = e.clientX;
             pointer.y = e.clientY;
-            if (player) player.triggerDash();
+            if (players[0]) players[0].triggerDash();
         }
     });
 
-    // Touch Controls for Mobile / Tablet
+    // Touch Controls for Mobile / Tablet (Solo Mode)
     canvas.addEventListener('touchstart', (e) => {
-        if (gameState === 'PLAYING' && e.touches.length > 0) {
+        if (gameState === 'PLAYING' && gameMode === 'SOLO' && e.touches.length > 0) {
             sound.init();
             const touch = e.touches[0];
             pointer.active = true;
             pointer.x = touch.clientX;
-            pointer.y = touch.clientY - 40; // Offset slightly above finger for visibility
-            if (e.touches.length === 2 && player) {
-                player.triggerDash(); // Two-finger tap triggers EMP Dash
+            pointer.y = touch.clientY - 40;
+            if (e.touches.length === 2 && players[0]) {
+                players[0].triggerDash();
             }
         }
     }, { passive: true });
 
     canvas.addEventListener('touchmove', (e) => {
-        if (gameState === 'PLAYING' && e.touches.length > 0) {
+        if (gameState === 'PLAYING' && gameMode === 'SOLO' && e.touches.length > 0) {
             const touch = e.touches[0];
             pointer.active = true;
             pointer.x = touch.clientX;
@@ -1636,11 +2405,92 @@
     }, { passive: true });
 
     // UI Button Listeners
-    startBtn.addEventListener('click', startGame);
-    restartBtn.addEventListener('click', startGame);
-    restartPauseBtn.addEventListener('click', startGame);
+    startSoloBtn.addEventListener('click', () => startGame('SOLO'));
+    startCoopBtn.addEventListener('click', () => startGame('COOP'));
+    restartBtn.addEventListener('click', () => startGame(gameMode));
+    restartPauseBtn.addEventListener('click', () => startGame(gameMode));
+    menuPauseBtn.addEventListener('click', returnToMenu);
+    menuGameoverBtn.addEventListener('click', returnToMenu);
     resumeBtn.addEventListener('click', togglePause);
     pauseBtn.addEventListener('click', togglePause);
+
+    // Leaderboard & Callsign Entry Listeners
+    function handleSaveSoloScore() {
+        if (pendingScoreSaved) return;
+        const raw = p1CallsignInput.value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
+        const callsign = raw || 'ACE-01';
+        try { localStorage.setItem('neonDriftLastSoloTag', callsign); } catch (e) {}
+        submitScoreToLeaderboard('solo', callsign, Math.floor(score), currentWave);
+        callsignEntryBox.classList.add('hidden');
+        openLeaderboardModal('solo');
+    }
+
+    function handleSaveCoopScore() {
+        if (pendingScoreSaved) return;
+        const raw1 = coopP1Input.value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '') || 'P1';
+        const raw2 = coopP2Input.value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '') || 'P2';
+        try {
+            localStorage.setItem('neonDriftLastP1Tag', raw1);
+            localStorage.setItem('neonDriftLastP2Tag', raw2);
+        } catch (e) {}
+        submitScoreToLeaderboard('coop', `${raw1} & ${raw2}`, Math.floor(score), currentWave);
+        callsignEntryBox.classList.add('hidden');
+        openLeaderboardModal('coop');
+    }
+
+    saveScoreBtn.addEventListener('click', handleSaveSoloScore);
+    saveCoopScoreBtn.addEventListener('click', handleSaveCoopScore);
+
+    p1CallsignInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSaveSoloScore();
+        }
+    });
+
+    coopP1Input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            coopP2Input.focus();
+        }
+    });
+
+    coopP2Input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSaveCoopScore();
+        }
+    });
+
+    openLbStartBtn.addEventListener('click', () => {
+        sound.init();
+        openLeaderboardModal('solo');
+    });
+
+    openLbGameoverBtn.addEventListener('click', () => {
+        openLeaderboardModal(gameMode === 'COOP' ? 'coop' : 'solo');
+    });
+
+    closeLbBtn.addEventListener('click', closeLeaderboardModal);
+    tabSoloLb.addEventListener('click', () => renderLeaderboardTable('solo'));
+    tabCoopLb.addEventListener('click', () => renderLeaderboardTable('coop'));
+
+    resetLbBtn.addEventListener('click', () => {
+        if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            resetLbBtn.textContent = 'Click Again to Confirm';
+            return;
+        }
+        resetConfirmPending = false;
+        resetLbBtn.textContent = 'Reset Board';
+        lastSavedEntryId = null;
+        leaderboards.solo = JSON.parse(JSON.stringify(DEFAULT_LEADERBOARDS.solo));
+        leaderboards.coop = JSON.parse(JSON.stringify(DEFAULT_LEADERBOARDS.coop));
+        saveLeaderboards();
+        syncHighScoresFromLeaderboards();
+        renderLeaderboardTable(activeLeaderboardTab);
+        sound.playHit();
+    });
 
     muteBtn.addEventListener('click', () => {
         sound.init();
