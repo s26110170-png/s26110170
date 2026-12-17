@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NEON DRIFT // Cosmic Arcade Shooter</title>
+    <title>NEON DRIFT // Online Cosmic Arcade Shooter</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap');
 
@@ -14,9 +14,10 @@
             --amber: #ffbb00;
             --green: #00ff88;
             --danger: #ff3355;
-            --glass: rgba(8, 13, 28, 0.84);
+            --glass: rgba(8, 13, 28, 0.86);
             --border-cyan: rgba(0, 243, 255, 0.35);
             --border-magenta: rgba(255, 0, 170, 0.4);
+            --border-green: rgba(0, 255, 136, 0.42);
         }
 
         * {
@@ -61,14 +62,12 @@
                 to bottom,
                 rgba(255, 255, 255, 0) 0px,
                 rgba(255, 255, 255, 0) 2px,
-                rgba(0, 0, 0, 0.16) 3px,
-                rgba(0, 0, 0, 0.16) 4px
+                rgba(0, 0, 0, 0.14) 3px,
+                rgba(0, 0, 0, 0.14) 4px
             );
         }
 
-        .hidden {
-            display: none !important;
-        }
+        .hidden { display: none !important; }
 
         /* ================= HUD ================= */
         #hud {
@@ -76,11 +75,11 @@
             top: 0;
             left: 0;
             width: 100%;
-            padding: 14px 18px;
+            padding: 12px 16px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 10px;
+            gap: 8px;
             pointer-events: none;
             z-index: 10;
         }
@@ -89,10 +88,10 @@
             background: var(--glass);
             border: 1px solid var(--border-cyan);
             border-radius: 12px;
-            padding: 8px 14px;
+            padding: 8px 13px;
             backdrop-filter: blur(8px);
             box-shadow: 0 0 18px rgba(0, 243, 255, 0.12);
-            min-width: 170px;
+            min-width: 162px;
         }
 
         .hud-panel.p2 {
@@ -103,13 +102,13 @@
 
         .hud-center-panel {
             text-align: center;
-            min-width: 190px;
+            min-width: 185px;
         }
 
         .hud-label {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.68rem;
-            letter-spacing: 1.8px;
+            font-size: 0.66rem;
+            letter-spacing: 1.6px;
             color: var(--cyan);
             text-transform: uppercase;
             font-weight: 700;
@@ -119,7 +118,7 @@
 
         .hud-score {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.55rem;
+            font-size: 1.5rem;
             font-weight: 900;
             color: #fff;
             text-shadow: 0 0 12px rgba(0, 243, 255, 0.65);
@@ -127,7 +126,7 @@
         }
 
         .hud-sub {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: #cbd5e1;
             display: flex;
@@ -141,22 +140,33 @@
             text-shadow: 0 0 10px rgba(255, 187, 0, 0.7);
         }
 
-        .bar-row {
-            margin-top: 5px;
+        .net-pill {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 1px 7px;
+            border-radius: 99px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            color: var(--green);
+            border: 1px solid var(--border-green);
+            background: rgba(0, 255, 136, 0.12);
         }
+
+        .bar-row { margin-top: 4px; }
 
         .bar-meta {
             display: flex;
             justify-content: space-between;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: #cbd5e1;
             font-weight: 700;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.7px;
             margin-bottom: 2px;
         }
 
         .bar-track {
-            width: 156px;
+            width: 148px;
             height: 8px;
             background: rgba(255, 255, 255, 0.12);
             border-radius: 99px;
@@ -168,7 +178,7 @@
             height: 100%;
             width: 100%;
             border-radius: 99px;
-            transition: width 0.14s linear;
+            transition: width 0.12s linear;
         }
 
         .hull-p1 { background: linear-gradient(90deg, var(--magenta), var(--cyan)); box-shadow: 0 0 8px var(--cyan); }
@@ -180,18 +190,18 @@
             flex-wrap: wrap;
             gap: 4px;
             margin-top: 5px;
-            min-height: 18px;
+            min-height: 17px;
         }
 
         .badges.right { justify-content: flex-end; }
 
         .badge {
-            font-size: 0.65rem;
+            font-size: 0.62rem;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: 2px 5px;
             border-radius: 5px;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
         }
 
         .badge-rapid { color: var(--amber); border: 1px solid var(--amber); background: rgba(255, 187, 0, 0.15); }
@@ -233,56 +243,110 @@
             transform: translateY(-1px);
         }
 
+        /* Mobile On-Screen Dash Button */
+        #mobile-dash-btn {
+            position: absolute;
+            right: 20px;
+            bottom: 24px;
+            z-index: 12;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid var(--amber);
+            background: radial-gradient(circle, rgba(255, 187, 0, 0.3), rgba(8, 13, 28, 0.82));
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            box-shadow: 0 0 22px rgba(255, 187, 0, 0.38);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        #mobile-dash-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 187, 0, 0.55);
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--cyan);
+            background: rgba(5, 10, 22, 0.94);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            letter-spacing: 1.2px;
+            box-shadow: 0 0 22px rgba(0, 243, 255, 0.35);
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+
         /* ================= OVERLAYS ================= */
         .overlay {
             position: absolute;
             inset: 0;
             z-index: 20;
-            background: rgba(5, 8, 17, 0.78);
+            background: rgba(5, 8, 17, 0.82);
             backdrop-filter: blur(8px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
             text-align: center;
             overflow-y: auto;
         }
 
         .title {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+            font-size: clamp(2.1rem, 6vw, 4.1rem);
             font-weight: 900;
-            letter-spacing: 6px;
+            letter-spacing: 5px;
             background: linear-gradient(90deg, var(--cyan), #ffffff, var(--magenta));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.45));
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .subtitle {
-            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
-            letter-spacing: 3px;
+            font-size: clamp(0.85rem, 2vw, 1.05rem);
+            letter-spacing: 2.8px;
             color: #94a3b8;
             text-transform: uppercase;
-            margin-bottom: 22px;
+            margin-bottom: 16px;
         }
 
         .card {
-            background: rgba(10, 16, 36, 0.88);
+            background: rgba(10, 16, 36, 0.9);
             border: 1px solid rgba(0, 243, 255, 0.28);
             border-radius: 16px;
-            padding: 18px 22px;
+            padding: 16px 20px;
             width: 100%;
-            max-width: 600px;
-            margin-bottom: 20px;
+            max-width: 640px;
+            margin-bottom: 16px;
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .card.online-card {
+            border-color: var(--border-green);
+            background: rgba(6, 22, 24, 0.88);
         }
 
         .ctrl-heading {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             letter-spacing: 2px;
             color: var(--cyan);
             text-align: left;
@@ -294,28 +358,33 @@
         .ctrl-heading.p2 {
             color: var(--magenta);
             border-bottom-color: rgba(255, 0, 170, 0.25);
-            margin-top: 12px;
+            margin-top: 10px;
+        }
+
+        .ctrl-heading.online {
+            color: var(--green);
+            border-bottom-color: rgba(0, 255, 136, 0.25);
         }
 
         .ctrl-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: 7px;
             text-align: left;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             color: #cbd5e1;
         }
 
         .ctrl-item {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
         }
 
         .key {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.68rem;
-            padding: 3px 7px;
+            font-size: 0.64rem;
+            padding: 3px 6px;
             border-radius: 6px;
             color: var(--cyan);
             background: rgba(0, 243, 255, 0.14);
@@ -329,20 +398,60 @@
             border-color: rgba(255, 0, 170, 0.65);
         }
 
+        .online-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .room-input {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-align: center;
+            width: 132px;
+            padding: 10px 10px;
+            border-radius: 10px;
+            border: 2px solid var(--green);
+            background: rgba(4, 12, 18, 0.95);
+            color: #fff;
+            outline: none;
+        }
+
+        .room-code-big {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.4rem, 8vw, 3.6rem);
+            font-weight: 900;
+            letter-spacing: 12px;
+            color: var(--green);
+            text-shadow: 0 0 24px rgba(0, 255, 136, 0.65);
+            margin: 10px 0 14px;
+            padding: 10px 18px 10px 30px;
+            border-radius: 14px;
+            border: 2px dashed rgba(0, 255, 136, 0.6);
+            background: rgba(0, 255, 136, 0.08);
+            display: inline-block;
+        }
+
         .btn-row {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .btn {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             font-weight: 800;
-            letter-spacing: 1.8px;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            padding: 13px 26px;
+            padding: 12px 22px;
             border: none;
             border-radius: 12px;
             cursor: pointer;
@@ -355,19 +464,25 @@
         .btn-cyan {
             background: linear-gradient(90deg, var(--cyan), #67e8f9);
             color: #04101f;
-            box-shadow: 0 0 22px rgba(0, 243, 255, 0.5), 0 4px 0 #0891b2;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.45), 0 4px 0 #0891b2;
         }
 
         .btn-magenta {
             background: linear-gradient(90deg, var(--magenta), #f43f5e);
             color: #fff;
-            box-shadow: 0 0 22px rgba(255, 0, 170, 0.45), 0 4px 0 #9d174d;
+            box-shadow: 0 0 20px rgba(255, 0, 170, 0.4), 0 4px 0 #9d174d;
+        }
+
+        .btn-green {
+            background: linear-gradient(90deg, var(--green), #34d399);
+            color: #022014;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.42), 0 4px 0 #059669;
         }
 
         .btn-amber {
             background: linear-gradient(90deg, var(--amber), #f59e0b);
             color: #140d00;
-            box-shadow: 0 0 20px rgba(255, 187, 0, 0.45), 0 4px 0 #b45309;
+            box-shadow: 0 0 18px rgba(255, 187, 0, 0.42), 0 4px 0 #b45309;
         }
 
         .btn-slate {
@@ -377,9 +492,9 @@
         }
 
         .btn-sm {
-            font-size: 0.78rem;
-            padding: 9px 16px;
-            border-radius: 8px;
+            font-size: 0.74rem;
+            padding: 9px 14px;
+            border-radius: 9px;
         }
 
         .stats-grid {
@@ -398,7 +513,7 @@
 
         .stat-box small {
             display: block;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             color: #94a3b8;
             letter-spacing: 1.2px;
             text-transform: uppercase;
@@ -406,7 +521,7 @@
 
         .stat-box strong {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             color: var(--cyan);
         }
 
@@ -421,7 +536,7 @@
 
         .qualifier-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: var(--amber);
             letter-spacing: 1.5px;
             margin-bottom: 8px;
@@ -437,12 +552,12 @@
 
         .tag-input {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 700;
             text-transform: uppercase;
             text-align: center;
             letter-spacing: 2px;
-            width: 140px;
+            width: 132px;
             padding: 8px 10px;
             border-radius: 8px;
             border: 1px solid var(--cyan);
@@ -462,10 +577,10 @@
 
         .lb-tab {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
-            letter-spacing: 1.5px;
-            padding: 8px 18px;
+            letter-spacing: 1.4px;
+            padding: 8px 16px;
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             background: rgba(5, 8, 17, 0.7);
@@ -486,7 +601,7 @@
         }
 
         .lb-wrap {
-            max-height: 290px;
+            max-height: 270px;
             overflow-y: auto;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -497,12 +612,12 @@
             width: 100%;
             border-collapse: collapse;
             text-align: left;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
 
         table.lb th {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.68rem;
+            font-size: 0.66rem;
             letter-spacing: 1.4px;
             color: #94a3b8;
             padding: 9px 10px;
@@ -527,7 +642,7 @@
             justify-content: space-between;
             align-items: center;
             margin-top: 10px;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: #94a3b8;
         }
 
@@ -542,18 +657,21 @@
             cursor: pointer;
         }
 
-        .reset-btn:hover {
-            background: rgba(255, 51, 85, 0.2);
-            color: #fff;
-        }
+        .reset-btn:hover { background: rgba(255, 51, 85, 0.2); color: #fff; }
 
         @media (max-width: 680px) {
-            #hud { padding: 8px 10px; }
-            .hud-panel { min-width: 120px; padding: 6px 10px; }
-            .bar-track { width: 100px; }
-            .hud-score { font-size: 1.15rem; }
+            #hud { padding: 8px 8px; }
+            .hud-panel { min-width: 112px; padding: 6px 8px; }
+            .hud-center-panel { min-width: 120px; }
+            .bar-track { width: 88px; }
+            .hud-score { font-size: 1.08rem; }
             .ctrl-grid { grid-template-columns: 1fr; }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            #mobile-dash-btn { display: flex; }
+        }
+
+        @media (pointer: coarse) {
+            #mobile-dash-btn { display: flex; }
         }
     </style>
 </head>
@@ -586,6 +704,7 @@
                 <span>WAVE <strong id="hud-wave" style="color:#fff;">1</strong></span>
                 <span>COMBO <strong id="hud-combo" class="combo-val">1.0x</strong></span>
             </div>
+            <div id="hud-net-pill" class="net-pill hidden">ROOM: ----</div>
         </div>
 
         <!-- Top Right Controls + P2 Panel -->
@@ -612,7 +731,7 @@
             </div>
 
             <div class="hud-panel p2 hidden" id="p2-hud">
-                <div class="hud-label p2">P2 // Magenta Wing</div>
+                <div class="hud-label p2" id="p2-label">P2 // Magenta Wing</div>
                 <div class="bar-row">
                     <div class="bar-meta"><span id="p2-hp-txt">100%</span><span>HULL</span></div>
                     <div class="bar-track" style="margin-left:auto;"><div id="p2-hull-bar" class="bar-fill hull-p2"></div></div>
@@ -626,34 +745,73 @@
         </div>
     </div>
 
+    <!-- Mobile Dash Button -->
+    <button id="mobile-dash-btn" aria-label="EMP Dash">DASH</button>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden"></div>
+
     <!-- START SCREEN -->
     <div id="start-screen" class="overlay">
         <h1 class="title">NEON DRIFT</h1>
-        <p class="subtitle">Hyper-Velocity Space Interceptor</p>
+        <p class="subtitle">Hyper-Velocity Space Interceptor // Online Ready</p>
 
         <div class="card">
             <div class="ctrl-heading">PILOT 1 // CYAN INTERCEPTOR</div>
             <div class="ctrl-grid">
-                <div class="ctrl-item"><span class="key">WASD / MOUSE</span><span>Move (Arrows in Solo)</span></div>
-                <div class="ctrl-item"><span class="key">L-SHIFT / E</span><span>EMP Dash (R-Click Solo)</span></div>
-                <div class="ctrl-item"><span class="key">SPACE</span><span>Toggle Auto-Fire (Solo)</span></div>
+                <div class="ctrl-item"><span class="key">WASD / TOUCH</span><span>Move (Arrows in Solo/Online)</span></div>
+                <div class="ctrl-item"><span class="key">L-SHIFT / E</span><span>EMP Dash (R-Click / Dash Btn)</span></div>
+                <div class="ctrl-item"><span class="key">SPACE</span><span>Toggle Auto-Fire</span></div>
                 <div class="ctrl-item"><span class="key">P / ESC</span><span>Pause Mission</span></div>
             </div>
 
-            <div class="ctrl-heading p2">PILOT 2 // 2P CO-OP WINGMAN</div>
+            <div class="ctrl-heading p2">LOCAL 2P CO-OP // SAME DEVICE</div>
             <div class="ctrl-grid">
-                <div class="ctrl-item"><span class="key p2">ARROW KEYS</span><span>Thruster Drift</span></div>
-                <div class="ctrl-item"><span class="key p2">R-SHIFT / M / ENTER</span><span>EMP Dash</span></div>
+                <div class="ctrl-item"><span class="key p2">ARROW KEYS</span><span>Pilot 2 Thruster Drift</span></div>
+                <div class="ctrl-item"><span class="key p2">R-SHIFT / M / ENTER</span><span>Pilot 2 EMP Dash</span></div>
             </div>
-            <p style="font-size:0.82rem; color:#94a3b8; margin-top:10px; text-align:left;">
-                <strong style="color:var(--green);">CO-OP TETHER:</strong> Stay within 200px to ignite a plasma beam that slices enemies. Hover over a downed wingman's beacon for 2s to revive them!
+        </div>
+
+        <!-- Online Cross-Device Co-op Card -->
+        <div class="card online-card">
+            <div class="ctrl-heading online">ONLINE CO-OP // CROSS-DEVICE MULTIPLAYER</div>
+            <p id="online-status" style="font-size:0.84rem; color:#cbd5e1; text-align:left; margin-bottom:8px;">
+                Host a room and share the 4-character code or link so a friend on another phone or computer can join as Pilot 2!
             </p>
+            <div class="online-row">
+                <button id="btn-host-online" class="btn btn-green btn-sm">HOST ONLINE</button>
+                <span style="color:#64748b; font-family:'Orbitron',sans-serif; font-size:0.75rem;">OR</span>
+                <input id="input-room-code" class="room-input" maxlength="4" placeholder="CODE" autocomplete="off">
+                <button id="btn-join-online" class="btn btn-magenta btn-sm">JOIN ONLINE</button>
+            </div>
         </div>
 
         <div class="btn-row">
             <button id="btn-start-solo" class="btn btn-cyan">SOLO MISSION</button>
-            <button id="btn-start-coop" class="btn btn-magenta">2P CO-OP</button>
+            <button id="btn-start-coop" class="btn btn-magenta">LOCAL 2P CO-OP</button>
             <button id="btn-lb-start" class="btn btn-amber">LEADERBOARD</button>
+        </div>
+    </div>
+
+    <!-- ONLINE LOBBY OVERLAY -->
+    <div id="lobby-screen" class="overlay hidden">
+        <h2 class="title" style="font-size:clamp(1.8rem,4.5vw,3rem);">ONLINE LOBBY</h2>
+        <p class="subtitle" id="lobby-subtitle">Waiting for Pilot 2 to connect...</p>
+
+        <div class="card online-card" style="max-width:500px;">
+            <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:#94a3b8; letter-spacing:2px;">ROOM CODE</div>
+            <div id="lobby-room-code" class="room-code-big">----</div>
+
+            <div class="btn-row" style="margin-bottom:14px;">
+                <button id="btn-copy-code" class="btn btn-green btn-sm">COPY ROOM CODE</button>
+                <button id="btn-copy-link" class="btn btn-cyan btn-sm">COPY SHARE LINK</button>
+            </div>
+
+            <p id="lobby-msg" style="font-size:0.9rem; color:#e2e8f0; margin-bottom:12px;">
+                Share the code or link with another device. The mission launches automatically as soon as Pilot 2 joins!
+            </p>
+
+            <button id="btn-cancel-lobby" class="btn btn-slate btn-sm">CANCEL / LEAVE ROOM</button>
         </div>
     </div>
 
@@ -717,7 +875,7 @@
                 <table class="lb">
                     <thead>
                         <tr>
-                            <th style="width:54px;">#</th>
+                            <th style="width:52px;">#</th>
                             <th>Callsign / Squad</th>
                             <th style="text-align:center;">Wave</th>
                             <th style="text-align:center;">Date</th>
@@ -728,7 +886,7 @@
                 </table>
             </div>
             <div class="lb-footer">
-                <span>Saved locally in browser storage</span>
+                <span>Saved locally &amp; synced online when available</span>
                 <button id="btn-reset-lb" class="reset-btn">Reset Board</button>
             </div>
         </div>
@@ -737,9 +895,11 @@
     </div>
 </div>
 
-<script>
-(() => {
-    'use strict';
+<!-- Main Game + Online Multiplayer Module -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
     // 1. DOM REFERENCES
@@ -748,15 +908,18 @@
     const ctx = canvas.getContext('2d');
 
     const startScreen = document.getElementById('start-screen');
+    const lobbyScreen = document.getElementById('lobby-screen');
     const pauseScreen = document.getElementById('pause-screen');
     const gameoverScreen = document.getElementById('gameover-screen');
     const lbScreen = document.getElementById('leaderboard-screen');
+    const toastEl = document.getElementById('toast');
 
     const hudMode = document.getElementById('hud-mode');
     const hudBest = document.getElementById('hud-best');
     const hudScore = document.getElementById('hud-score');
     const hudWave = document.getElementById('hud-wave');
     const hudCombo = document.getElementById('hud-combo');
+    const hudNetPill = document.getElementById('hud-net-pill');
 
     const p1Label = document.getElementById('p1-label');
     const p1HpTxt = document.getElementById('p1-hp-txt');
@@ -766,11 +929,18 @@
     const p1Badges = document.getElementById('p1-badges');
 
     const p2Hud = document.getElementById('p2-hud');
+    const p2Label = document.getElementById('p2-label');
     const p2HpTxt = document.getElementById('p2-hp-txt');
     const p2HullBar = document.getElementById('p2-hull-bar');
     const p2DashTxt = document.getElementById('p2-dash-txt');
     const p2DashBar = document.getElementById('p2-dash-bar');
     const p2Badges = document.getElementById('p2-badges');
+
+    const onlineStatus = document.getElementById('online-status');
+    const inputRoomCode = document.getElementById('input-room-code');
+    const lobbyRoomCode = document.getElementById('lobby-room-code');
+    const lobbySubtitle = document.getElementById('lobby-subtitle');
+    const lobbyMsg = document.getElementById('lobby-msg');
 
     const goTitle = document.getElementById('go-title');
     const goRecord = document.getElementById('go-record');
@@ -789,12 +959,76 @@
     const tabCoop = document.getElementById('tab-coop');
     const lbTbody = document.getElementById('lb-tbody');
     const btnResetLb = document.getElementById('btn-reset-lb');
+    const mobileDashBtn = document.getElementById('mobile-dash-btn');
 
     const iconSndOn = document.getElementById('icon-snd-on');
     const iconSndOff = document.getElementById('icon-snd-off');
 
+    // Toast helper (never uses alert/confirm)
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), duration);
+    }
+
+    function copyText(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showToast(okMsg);
+        } catch (e) {
+            showToast('Copy failed — select manually');
+        }
+        document.body.removeChild(ta);
+    }
+
     // =========================================================================
-    // 2. WEB AUDIO API SYNTHESIZER
+    // 2. FIREBASE INITIALIZATION (Cross-Device Room Sync)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'neon-drift-default';
+    let fbDb = null;
+    let fbAuth = null;
+    let fbUser = null;
+    let fbReady = false;
+
+    async function initFirebase() {
+        try {
+            if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                onlineStatus.textContent = 'Online Co-op requires cloud configuration (Solo & Local 2P ready).';
+                return;
+            }
+            const firebaseConfig = JSON.parse(__firebase_config);
+            const app = initializeApp(firebaseConfig);
+            fbAuth = getAuth(app);
+            fbDb = getFirestore(app);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
+                fbUser = cred.user;
+            } else {
+                const cred = await signInAnonymously(fbAuth);
+                fbUser = cred.user;
+            }
+            fbReady = Boolean(fbUser && fbDb);
+            if (fbReady) {
+                onlineStatus.innerHTML = 'Online relay <strong style="color:#00ff88;">CONNECTED</strong> — Host or enter a 4-char code to play across devices!';
+            }
+        } catch (err) {
+            console.warn('Firebase init error:', err);
+            onlineStatus.textContent = 'Online relay unavailable. Solo & Local 2P modes remain playable.';
+        }
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API SYNTHESIZER
     // =========================================================================
     const Sound = {
         ctx: null,
@@ -831,8 +1065,8 @@
                 osc.stop(now + dur + 0.01);
             } catch (e) {}
         },
-        laser(triple) { this.tone(triple ? 'sawtooth' : 'square', triple ? 920 : 760, 140, 0.09, 0.05); },
-        hit() { this.tone('sawtooth', 190, 60, 0.14, 0.12); },
+        laser(triple) { this.tone(triple ? 'sawtooth' : 'square', triple ? 920 : 760, 140, 0.09, 0.045); },
+        hit() { this.tone('sawtooth', 190, 60, 0.14, 0.11); },
         dash() { this.tone('sine', 240, 880, 0.18, 0.11); },
         bossWarn() { this.tone('sawtooth', 110, 220, 0.32, 0.12); },
         explosion(large) {
@@ -853,7 +1087,7 @@
                 filter.frequency.setValueAtTime(large ? 450 : 900, now);
                 filter.frequency.linearRampToValueAtTime(80, now + dur);
                 const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(large ? 0.22 : 0.12, now);
+                gain.gain.setValueAtTime(large ? 0.2 : 0.11, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
                 src.connect(filter);
                 filter.connect(gain);
@@ -874,13 +1108,9 @@
     };
 
     // =========================================================================
-    // 3. LEADERBOARD STORAGE
+    // 4. LEADERBOARD STORAGE (localStorage + Optional Online Sync)
     // =========================================================================
-    const LB_KEYS = {
-        solo: 'neonDrift_lb_solo_v2',
-        coop: 'neonDrift_lb_coop_v2'
-    };
-
+    const LB_KEYS = { solo: 'neonDrift_lb_solo_v3', coop: 'neonDrift_lb_coop_v3' };
     const DEFAULT_LB = {
         solo: [
             { id: 's1', name: 'NOVA-9', score: 24500, wave: 9, date: '12/01/26' },
@@ -909,11 +1139,9 @@
             try {
                 const raw = localStorage.getItem(LB_KEYS[mode]);
                 const parsed = raw ? JSON.parse(raw) : null;
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    leaderboards[mode] = parsed;
-                } else {
-                    leaderboards[mode] = JSON.parse(JSON.stringify(DEFAULT_LB[mode]));
-                }
+                leaderboards[mode] = (Array.isArray(parsed) && parsed.length > 0)
+                    ? parsed
+                    : JSON.parse(JSON.stringify(DEFAULT_LB[mode]));
             } catch (e) {
                 leaderboards[mode] = JSON.parse(JSON.stringify(DEFAULT_LB[mode]));
             }
@@ -965,9 +1193,9 @@
             return `
                 <tr class="${isNew ? 'row-new' : ''}">
                     <td class="${rankCls}">#${rank}</td>
-                    <td style="font-family:'Orbitron',sans-serif;font-weight:700;color:${nameColor};">${esc(r.name)}${isNew ? ' <span style="color:#00ff88;font-size:0.68rem;">NEW</span>' : ''}</td>
+                    <td style="font-family:'Orbitron',sans-serif;font-weight:700;color:${nameColor};">${esc(r.name)}${isNew ? ' <span style="color:#00ff88;font-size:0.65rem;">NEW</span>' : ''}</td>
                     <td style="text-align:center;color:#94a3b8;">W${r.wave || 1}</td>
-                    <td style="text-align:center;color:#94a3b8;font-size:0.8rem;">${esc(r.date || '--')}</td>
+                    <td style="text-align:center;color:#94a3b8;font-size:0.78rem;">${esc(r.date || '--')}</td>
                     <td style="text-align:right;font-family:'Orbitron',sans-serif;font-weight:700;">${Number(r.score).toLocaleString()}</td>
                 </tr>
             `;
@@ -977,18 +1205,19 @@
     function openLeaderboard(tab) {
         resetArmed = false;
         btnResetLb.textContent = 'Reset Board';
-        renderLeaderboard(tab || (gameMode === 'COOP' ? 'coop' : 'solo'));
+        const isCoopMode = gameMode === 'COOP' || gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT';
+        renderLeaderboard(tab || (isCoopMode ? 'coop' : 'solo'));
         lbScreen.classList.remove('hidden');
     }
 
     // =========================================================================
-    // 4. GAME STATE & DIMENSIONS
+    // 5. GAME STATE & DIMENSIONS
     // =========================================================================
     let width = window.innerWidth;
     let height = window.innerHeight;
 
-    let gameState = 'MENU'; // MENU | PLAYING | PAUSED | GAMEOVER
-    let gameMode = 'SOLO';  // SOLO | COOP
+    let gameState = 'MENU'; // MENU | LOBBY | PLAYING | PAUSED | GAMEOVER
+    let gameMode = 'SOLO';  // SOLO | COOP | ONLINE_HOST | ONLINE_CLIENT
     let score = 0;
     let kills = 0;
     let wave = 1;
@@ -1015,6 +1244,51 @@
     let popups = [];
 
     const tether = { active: false, tick: 0, range: 200 };
+
+    // Online Networking State
+    const net = {
+        roomCode: null,
+        role: null, // 'host' | 'client'
+        unsub: null,
+        syncTimer: 0,
+        lastSyncInterval: 0.05, // ~20Hz
+        guestInput: { x: 0.65, y: 0.78, vx: 0, vy: 0, dashSeq: 0, autoFire: true },
+        lastDashSeq: 0,
+        lastEventId: 0
+    };
+
+    function isCoopLike() {
+        return gameMode === 'COOP' || gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT';
+    }
+
+    function roomDocRef(code) {
+        return doc(fbDb, 'artifacts', appId, 'public', 'data', 'neon_drift_rooms', code);
+    }
+
+    function genRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+    }
+
+    function cleanupNetwork(notifyDisconnect = false) {
+        if (net.unsub) {
+            try { net.unsub(); } catch (e) {}
+            net.unsub = null;
+        }
+        if (notifyDisconnect && fbReady && net.roomCode) {
+            const ref = roomDocRef(net.roomCode);
+            if (net.role === 'host') {
+                deleteDoc(ref).catch(() => {});
+            } else if (net.role === 'client') {
+                updateDoc(ref, { guestConnected: false, guestUid: null }).catch(() => {});
+            }
+        }
+        net.roomCode = null;
+        net.role = null;
+        hudNetPill.classList.add('hidden');
+    }
 
     function resize() {
         width = window.innerWidth;
@@ -1066,7 +1340,7 @@
     }
 
     // =========================================================================
-    // 5. ENTITIES
+    // 6. ENTITIES
     // =========================================================================
     class Player {
         constructor(id) {
@@ -1075,7 +1349,7 @@
             this.color = this.isP1 ? '#00f3ff' : '#ff00aa';
             this.accent = this.isP1 ? '#ff00aa' : '#ffbb00';
             this.tag = this.isP1 ? 'P1' : 'P2';
-            this.x = gameMode === 'COOP' ? (this.isP1 ? width * 0.35 : width * 0.65) : width * 0.5;
+            this.x = isCoopLike() ? (this.isP1 ? width * 0.35 : width * 0.65) : width * 0.5;
             this.y = height * 0.78;
             this.vx = 0;
             this.vy = 0;
@@ -1094,6 +1368,55 @@
             this.reviveTimer = 0;
             this.eliminated = false;
             this.power = { rapid: 0, triple: 0, shield: 0 };
+        }
+
+        updateLocalMovement(dt) {
+            let mx = 0, my = 0;
+            if (gameMode === 'SOLO' || gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT') {
+                if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+                if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+                if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+                if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+            } else if (this.isP1) {
+                if (keys['KeyA']) mx -= 1;
+                if (keys['KeyD']) mx += 1;
+                if (keys['KeyW']) my -= 1;
+                if (keys['KeyS']) my += 1;
+            } else {
+                if (keys['ArrowLeft']) mx -= 1;
+                if (keys['ArrowRight']) mx += 1;
+                if (keys['ArrowUp']) my -= 1;
+                if (keys['ArrowDown']) my += 1;
+            }
+
+            if (mx !== 0 || my !== 0) {
+                if (gameMode !== 'COOP') pointer.active = false;
+                const len = Math.hypot(mx, my);
+                mx /= len;
+                my /= len;
+                const spd = this.dashActive > 0 ? this.speed * 2.3 : this.speed;
+                this.vx += (mx * spd - this.vx) * Math.min(1, dt * 14);
+                this.vy += (my * spd - this.vy) * Math.min(1, dt * 14);
+            } else if (gameMode !== 'COOP' && pointer.active) {
+                const dx = pointer.x - this.x;
+                const dy = pointer.y - this.y;
+                if (Math.hypot(dx, dy) > 4) {
+                    const k = this.dashActive > 0 ? 18 : 11;
+                    this.vx = dx * k;
+                    this.vy = dy * k;
+                } else {
+                    this.vx *= 0.65;
+                    this.vy *= 0.65;
+                }
+            } else {
+                const damp = Math.pow(0.03, dt);
+                this.vx *= damp;
+                this.vy *= damp;
+            }
+
+            this.x = Math.max(this.r + 8, Math.min(width - this.r - 8, this.x + this.vx * dt));
+            this.y = Math.max(this.r + 8, Math.min(height - this.r - 8, this.y + this.vy * dt));
+            this.tilt += (Math.max(-0.45, Math.min(0.45, this.vx / 650)) - this.tilt) * Math.min(1, dt * 12);
         }
 
         update(dt) {
@@ -1115,73 +1438,47 @@
             if (this.power.triple > 0) this.power.triple = Math.max(0, this.power.triple - dt);
             if (this.power.shield > 0) this.power.shield = Math.max(0, this.power.shield - dt);
 
-            let mx = 0, my = 0;
-            if (gameMode === 'SOLO') {
-                if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-                if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-                if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-                if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-            } else if (this.isP1) {
-                if (keys['KeyA']) mx -= 1;
-                if (keys['KeyD']) mx += 1;
-                if (keys['KeyW']) my -= 1;
-                if (keys['KeyS']) my += 1;
-            } else {
-                if (keys['ArrowLeft']) mx -= 1;
-                if (keys['ArrowRight']) mx += 1;
-                if (keys['ArrowUp']) my -= 1;
-                if (keys['ArrowDown']) my += 1;
-            }
-
-            if (mx !== 0 || my !== 0) {
-                if (gameMode === 'SOLO') pointer.active = false;
-                const len = Math.hypot(mx, my);
-                mx /= len;
-                my /= len;
-                const spd = this.dashActive > 0 ? this.speed * 2.3 : this.speed;
-                this.vx += (mx * spd - this.vx) * Math.min(1, dt * 14);
-                this.vy += (my * spd - this.vy) * Math.min(1, dt * 14);
-            } else if (gameMode === 'SOLO' && pointer.active) {
-                const dx = pointer.x - this.x;
-                const dy = pointer.y - this.y;
-                if (Math.hypot(dx, dy) > 4) {
-                    const k = this.dashActive > 0 ? 18 : 11;
-                    this.vx = dx * k;
-                    this.vy = dy * k;
-                } else {
-                    this.vx *= 0.65;
-                    this.vy *= 0.65;
+            if (gameMode === 'ONLINE_HOST' && !this.isP1) {
+                // Smoothly interpolate P2 from remote device normalized coords
+                const targetX = net.guestInput.x * width;
+                const targetY = net.guestInput.y * height;
+                this.x += (targetX - this.x) * Math.min(1, dt * 16);
+                this.y += (targetY - this.y) * Math.min(1, dt * 16);
+                this.vx = net.guestInput.vx || 0;
+                this.vy = net.guestInput.vy || 0;
+                this.tilt += (Math.max(-0.45, Math.min(0.45, this.vx / 650)) - this.tilt) * Math.min(1, dt * 12);
+                if (net.guestInput.dashSeq > net.lastDashSeq) {
+                    net.lastDashSeq = net.guestInput.dashSeq;
+                    this.dash();
                 }
             } else {
-                const damp = Math.pow(0.03, dt);
-                this.vx *= damp;
-                this.vy *= damp;
+                this.updateLocalMovement(dt);
             }
 
-            this.x = Math.max(this.r + 8, Math.min(width - this.r - 8, this.x + this.vx * dt));
-            this.y = Math.max(this.r + 8, Math.min(height - this.r - 8, this.y + this.vy * dt));
-            this.tilt += (Math.max(-0.45, Math.min(0.45, this.vx / 650)) - this.tilt) * Math.min(1, dt * 12);
-
             // Exhaust particles
-            if (Math.random() < 0.8) {
+            if (Math.random() < 0.78) {
                 particles.push({
                     x: this.x + (Math.random() - 0.5) * 8,
                     y: this.y + 15,
                     vx: (Math.random() - 0.5) * 35,
                     vy: 120 + Math.random() * 140,
                     life: 0.22, maxLife: 0.22,
-                    size: 1.8 + Math.random() * 2.6,
+                    size: 1.8 + Math.random() * 2.5,
                     color: this.dashActive > 0 ? '#ffbb00' : this.color
                 });
             }
 
-            // Firing
-            const canFire = gameMode === 'COOP' ? true : autoFire;
-            let rate = this.power.rapid > 0 ? 0.09 : 0.185;
-            if (this.tethered) rate *= 0.8;
-            if (canFire && this.fireCd <= 0) {
-                this.shoot();
-                this.fireCd = rate;
+            // Firing (Authoritative on Host/Local)
+            if (gameMode !== 'ONLINE_CLIENT') {
+                const canFire = gameMode === 'COOP'
+                    ? true
+                    : (this.isP1 ? autoFire : net.guestInput.autoFire !== false);
+                let rate = this.power.rapid > 0 ? 0.09 : 0.185;
+                if (this.tethered) rate *= 0.8;
+                if (canFire && this.fireCd <= 0) {
+                    this.shoot();
+                    this.fireCd = rate;
+                }
             }
         }
 
@@ -1206,16 +1503,19 @@
             this.dashCd = this.dashMaxCd;
             Sound.dash();
             spawnExplosion(this.x, this.y, this.color, 18, 190);
-            enemies.forEach(e => {
-                if (!e.dead && Math.hypot(e.x - this.x, e.y - this.y) < 160) {
-                    e.vy = -160;
-                    e.hp -= 1;
-                    if (e.hp <= 0) destroyEnemy(e);
-                }
-            });
+            if (gameMode !== 'ONLINE_CLIENT') {
+                enemies.forEach(e => {
+                    if (!e.dead && Math.hypot(e.x - this.x, e.y - this.y) < 165) {
+                        e.vy = -160;
+                        e.hp -= 1;
+                        if (e.hp <= 0) destroyEnemy(e);
+                    }
+                });
+            }
         }
 
         damage(amount) {
+            if (gameMode === 'ONLINE_CLIENT') return;
             if (this.invuln > 0 || this.downed || this.eliminated) return;
             if (this.power.shield > 0) {
                 this.power.shield = 0;
@@ -1234,7 +1534,7 @@
             spawnExplosion(this.x, this.y, '#ff3355', 22, 210);
 
             if (this.hp <= 0) {
-                if (gameMode === 'COOP') {
+                if (isCoopLike()) {
                     const mate = players.find(p => p.id !== this.id);
                     if (mate && !mate.downed && !mate.eliminated) {
                         this.downed = true;
@@ -1344,7 +1644,7 @@
             ctx.fillStyle = this.accent;
             ctx.fill();
 
-            if (gameMode === 'COOP') {
+            if (isCoopLike()) {
                 ctx.rotate(-this.tilt);
                 ctx.shadowBlur = 0;
                 ctx.fillStyle = this.color;
@@ -1358,7 +1658,7 @@
 
     function createEnemy(type) {
         const diff = 1 + Math.min(1.5, gameTime / 90);
-        const coopHp = gameMode === 'COOP' ? 1.35 : 1.0;
+        const coopHp = isCoopLike() ? 1.35 : 1.0;
         const e = {
             type, dead: false, angle: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 3, fireCd: 1.1 + Math.random() * 1.1,
@@ -1422,7 +1722,7 @@
         score += gained;
         Sound.explosion(e.type === 'boss');
         shake = Math.max(shake, e.type === 'boss' ? 16 : 4);
-        spawnExplosion(e.x, e.y, e.color, e.type === 'boss' ? 40 : 18, e.type === 'boss' ? 280 : 200);
+        spawnExplosion(e.x, e.y, e.color, e.type === 'boss' ? 38 : 16, e.type === 'boss' ? 280 : 200);
         addPopup(e.x, e.y, `+${gained}`, '#ffbb00');
 
         if (e.type === 'boss' || Math.random() < 0.2) spawnPowerUp(e.x, e.y);
@@ -1436,19 +1736,269 @@
     }
 
     // =========================================================================
-    // 6. HUD & GAME FLOW
+    // 7. ONLINE ROOM HOSTING / JOINING / SYNC
+    // =========================================================================
+    async function hostOnlineRoom() {
+        Sound.init();
+        if (!fbReady) {
+            showToast('Online relay not connected yet — try again in a second');
+            return;
+        }
+        cleanupNetwork(true);
+        const code = genRoomCode();
+        net.roomCode = code;
+        net.role = 'host';
+        net.lastDashSeq = 0;
+
+        try {
+            await setDoc(roomDocRef(code), {
+                code,
+                hostUid: fbUser.uid,
+                guestUid: null,
+                guestConnected: false,
+                status: 'waiting',
+                createdAt: Date.now(),
+                guestInput: { x: 0.65, y: 0.78, vx: 0, vy: 0, dashSeq: 0, autoFire: true },
+                state: null
+            });
+
+            lobbyRoomCode.textContent = code;
+            lobbySubtitle.textContent = 'Waiting for Pilot 2 to join...';
+            lobbyMsg.textContent = 'Share the code or link with another device. The mission launches automatically when Pilot 2 connects!';
+            startScreen.classList.add('hidden');
+            lobbyScreen.classList.remove('hidden');
+            gameState = 'LOBBY';
+
+            net.unsub = onSnapshot(roomDocRef(code), (snap) => {
+                if (!snap.exists()) {
+                    if (gameState !== 'MENU') {
+                        showToast('Room closed');
+                        cleanupNetwork(false);
+                        goToMenu();
+                    }
+                    return;
+                }
+                const data = snap.data();
+                if (data.guestInput) {
+                    net.guestInput = data.guestInput;
+                }
+                if (gameState === 'LOBBY' && data.guestConnected) {
+                    showToast('Pilot 2 connected! Launching...');
+                    startGame('ONLINE_HOST');
+                    updateDoc(roomDocRef(code), { status: 'playing' }).catch(() => {});
+                } else if (gameState === 'PLAYING' && gameMode === 'ONLINE_HOST' && data.guestConnected === false) {
+                    showToast('Pilot 2 disconnected');
+                    if (players[1]) players[1].eliminated = true;
+                }
+            }, (err) => {
+                console.warn('Host snapshot error:', err);
+                showToast('Connection error — returning to menu');
+                cleanupNetwork(false);
+                goToMenu();
+            });
+        } catch (err) {
+            console.warn('Failed to host room:', err);
+            showToast('Could not create room');
+            cleanupNetwork(false);
+        }
+    }
+
+    async function joinOnlineRoom(rawCode) {
+        Sound.init();
+        if (!fbReady) {
+            showToast('Online relay not connected yet');
+            return;
+        }
+        const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== 4) {
+            showToast('Enter a valid 4-character room code');
+            return;
+        }
+        cleanupNetwork(true);
+
+        try {
+            const ref = roomDocRef(code);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+                showToast(`Room ${code} not found`);
+                return;
+            }
+            const data = snap.data();
+            if (data.guestConnected && data.guestUid && data.guestUid !== fbUser.uid) {
+                showToast(`Room ${code} is already full`);
+                return;
+            }
+
+            net.roomCode = code;
+            net.role = 'client';
+            net.lastDashSeq = 0;
+
+            await updateDoc(ref, {
+                guestUid: fbUser.uid,
+                guestConnected: true,
+                guestInput: { x: 0.65, y: 0.78, vx: 0, vy: 0, dashSeq: 0, autoFire: true }
+            });
+
+            startGame('ONLINE_CLIENT');
+            showToast(`Joined Room ${code} as Pilot 2!`);
+
+            net.unsub = onSnapshot(ref, (roomSnap) => {
+                if (!roomSnap.exists()) {
+                    showToast('Host left the room');
+                    cleanupNetwork(false);
+                    goToMenu();
+                    return;
+                }
+                const d = roomSnap.data();
+                if (d.state && gameMode === 'ONLINE_CLIENT') {
+                    applyHostState(d.state);
+                }
+            }, (err) => {
+                console.warn('Client snapshot error:', err);
+                showToast('Lost connection to host');
+                cleanupNetwork(false);
+                goToMenu();
+            });
+        } catch (err) {
+            console.warn('Join error:', err);
+            showToast('Could not join room');
+            cleanupNetwork(false);
+        }
+    }
+
+    function serializeHostState() {
+        const nx = v => Number((v / width).toFixed(3));
+        const ny = v => Number((v / height).toFixed(3));
+        return {
+            st: gameState,
+            sc: Math.floor(score),
+            kl: kills,
+            wv: wave,
+            cb: Number(combo.toFixed(1)),
+            mcb: Number(maxCombo.toFixed(1)),
+            tether: tether.active,
+            p: players.map(p => ({
+                id: p.id, x: nx(p.x), y: ny(p.y), hp: p.hp,
+                dCd: Number(p.dashCd.toFixed(2)),
+                down: p.downed, elim: p.eliminated, rev: Number(p.reviveTimer.toFixed(2)),
+                inv: p.invuln > 0, teth: p.tethered,
+                pow: {
+                    r: Math.ceil(p.power.rapid),
+                    t: Math.ceil(p.power.triple),
+                    s: Math.ceil(p.power.shield)
+                }
+            })),
+            e: enemies.slice(0, 26).map(e => ({
+                tp: e.type, x: nx(e.x), y: ny(e.y), r: Math.round(e.r),
+                hp: e.hp, mhp: e.maxHp, c: e.color, a: Number(e.angle.toFixed(2))
+            })),
+            l: lasers.slice(0, 32).map(l => ({ x: nx(l.x), y: ny(l.y), c: l.color })),
+            b: enemyBullets.slice(0, 24).map(b => ({ x: nx(b.x), y: ny(b.y), r: b.r, c: b.color })),
+            pu: powerUps.slice(0, 8).map(pu => ({ x: nx(pu.x), y: ny(pu.y), r: pu.r, c: pu.color, ic: pu.icon }))
+        };
+    }
+
+    function applyHostState(s) {
+        score = s.sc || 0;
+        kills = s.kl || 0;
+        wave = s.wv || 1;
+        combo = s.cb || 1.0;
+        maxCombo = s.mcb || 1.0;
+        tether.active = Boolean(s.tether);
+
+        if (Array.isArray(s.p)) {
+            s.p.forEach(sp => {
+                const lp = players.find(p => p.id === sp.id);
+                if (!lp) return;
+                // Only snap P1 from host; P2 moves locally with zero latency
+                if (lp.isP1) {
+                    lp.x += (sp.x * width - lp.x) * 0.55;
+                    lp.y += (sp.y * height - lp.y) * 0.55;
+                }
+                lp.hp = sp.hp;
+                lp.dashCd = sp.dCd || 0;
+                lp.downed = Boolean(sp.down);
+                lp.eliminated = Boolean(sp.elim);
+                lp.reviveTimer = sp.rev || 0;
+                lp.invuln = sp.inv ? 0.2 : 0;
+                lp.tethered = Boolean(sp.teth);
+                if (sp.pow) {
+                    lp.power.rapid = sp.pow.r || 0;
+                    lp.power.triple = sp.pow.t || 0;
+                    lp.power.shield = sp.pow.s || 0;
+                }
+            });
+        }
+
+        if (Array.isArray(s.e)) {
+            enemies = s.e.map(se => ({
+                type: se.tp, x: se.x * width, y: se.y * height, r: se.r,
+                hp: se.hp, maxHp: se.mhp, color: se.c, angle: se.a || 0, dead: false,
+                verts: se.tp === 'asteroid'
+                    ? Array.from({ length: 7 }, (_, i) => {
+                        const a = (i / 7) * Math.PI * 2;
+                        const rr = se.r * (i % 2 === 0 ? 0.95 : 0.78);
+                        return { x: Math.cos(a) * rr, y: Math.sin(a) * rr };
+                    })
+                    : []
+            }));
+        }
+
+        if (Array.isArray(s.l)) {
+            lasers = s.l.map(sl => ({ x: sl.x * width, y: sl.y * height, vx: 0, vy: -800, color: sl.c, dead: false }));
+        }
+        if (Array.isArray(s.b)) {
+            enemyBullets = s.b.map(sb => ({ x: sb.x * width, y: sb.y * height, r: sb.r || 5, color: sb.c || '#ff3355', dead: false }));
+        }
+        if (Array.isArray(s.pu)) {
+            powerUps = s.pu.map(spu => ({ x: spu.x * width, y: spu.y * height, r: spu.r || 14, color: spu.c, icon: spu.ic, pulse: performance.now() * 0.005, dead: false }));
+        }
+
+        if (s.st === 'GAMEOVER' && gameState !== 'GAMEOVER') {
+            showGameOverScreen();
+        }
+        updateHUD();
+    }
+
+    function pushNetworkSync(dt) {
+        if (!fbReady || !net.roomCode) return;
+        net.syncTimer += dt;
+        if (net.syncTimer < net.lastSyncInterval) return;
+        net.syncTimer = 0;
+
+        const ref = roomDocRef(net.roomCode);
+        if (gameMode === 'ONLINE_HOST') {
+            updateDoc(ref, { state: serializeHostState() }).catch(() => {});
+        } else if (gameMode === 'ONLINE_CLIENT' && players[1]) {
+            const p2 = players[1];
+            updateDoc(ref, {
+                guestInput: {
+                    x: Number((p2.x / width).toFixed(3)),
+                    y: Number((p2.y / height).toFixed(3)),
+                    vx: Math.round(p2.vx),
+                    vy: Math.round(p2.vy),
+                    dashSeq: net.lastDashSeq,
+                    autoFire
+                }
+            }).catch(() => {});
+        }
+    }
+
+    // =========================================================================
+    // 8. HUD & GAME FLOW
     // =========================================================================
     function updateHudForPlayer(p, hpTxt, hullBar, dashTxt, dashBar, badgeEl) {
         if (!p) return;
         if (p.eliminated) {
             hpTxt.textContent = '0%'; hullBar.style.width = '0%';
             dashTxt.textContent = 'OFF'; dashBar.style.width = '0%';
-            badgeEl.innerHTML = '<span class="badge badge-down">Eliminated</span>';
+            badgeEl.innerHTML = '<span class="badge badge-down">Offline</span>';
             return;
         }
         if (p.downed) {
             hpTxt.textContent = 'SOS'; hullBar.style.width = '0%';
-            dashTxt.textContent = `${Math.round((p.reviveTimer / 2) * 100)}%`; dashBar.style.width = `${(p.reviveTimer / 2) * 100}%`;
+            dashTxt.textContent = `${Math.round((p.reviveTimer / 2) * 100)}%`;
+            dashBar.style.width = `${(p.reviveTimer / 2) * 100}%`;
             badgeEl.innerHTML = '<span class="badge badge-down">Downed</span>';
             return;
         }
@@ -1469,22 +2019,33 @@
     }
 
     function updateHUD() {
-        const modeKey = gameMode === 'COOP' ? 'coop' : 'solo';
-        hudMode.textContent = gameMode === 'COOP' ? '2P CO-OP' : 'SOLO';
+        const modeKey = isCoopLike() ? 'coop' : 'solo';
+        hudMode.textContent = gameMode === 'ONLINE_HOST' ? 'ONLINE HOST'
+            : gameMode === 'ONLINE_CLIENT' ? 'ONLINE P2'
+            : gameMode === 'COOP' ? 'LOCAL 2P' : 'SOLO';
         hudBest.textContent = Math.max(getBestScore(modeKey), Math.floor(score)).toLocaleString();
         hudScore.textContent = Math.floor(score).toLocaleString();
         hudWave.textContent = wave;
         hudCombo.textContent = `${combo.toFixed(1)}x`;
 
+        if (net.roomCode && (gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT')) {
+            hudNetPill.textContent = `ROOM: ${net.roomCode}`;
+            hudNetPill.classList.remove('hidden');
+        } else {
+            hudNetPill.classList.add('hidden');
+        }
+
         updateHudForPlayer(players[0], p1HpTxt, p1HullBar, p1DashTxt, p1DashBar, p1Badges);
-        if (gameMode === 'COOP') {
+        if (isCoopLike()) {
             updateHudForPlayer(players[1], p2HpTxt, p2HullBar, p2DashTxt, p2DashBar, p2Badges);
         }
     }
 
     function startGame(mode) {
         Sound.init();
-        gameMode = mode === 'COOP' ? 'COOP' : 'SOLO';
+        if (mode === 'SOLO' || mode === 'COOP') cleanupNetwork(true);
+
+        gameMode = mode;
         score = 0;
         kills = 0;
         wave = 1;
@@ -1509,9 +2070,10 @@
         tether.tick = 0;
         pointer.active = false;
 
-        if (gameMode === 'COOP') {
+        if (isCoopLike()) {
             players = [new Player(1), new Player(2)];
-            p1Label.textContent = 'P1 // Cyan Hull';
+            p1Label.textContent = gameMode === 'ONLINE_HOST' ? 'P1 // YOU (HOST)' : 'P1 // Cyan Hull';
+            p2Label.textContent = gameMode === 'ONLINE_CLIENT' ? 'P2 // YOU' : 'P2 // Magenta Wing';
             p2Hud.classList.remove('hidden');
         } else {
             players = [new Player(1)];
@@ -1521,6 +2083,7 @@
 
         gameState = 'PLAYING';
         startScreen.classList.add('hidden');
+        lobbyScreen.classList.add('hidden');
         pauseScreen.classList.add('hidden');
         gameoverScreen.classList.add('hidden');
         lbScreen.classList.add('hidden');
@@ -1528,6 +2091,10 @@
     }
 
     function togglePause() {
+        if (gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT') {
+            showToast('Pause disabled during Online Co-op');
+            return;
+        }
         if (gameState === 'PLAYING') {
             gameState = 'PAUSED';
             pauseScreen.classList.remove('hidden');
@@ -1539,51 +2106,61 @@
     }
 
     function goToMenu() {
+        cleanupNetwork(true);
         gameState = 'MENU';
+        gameMode = 'SOLO';
+        lobbyScreen.classList.add('hidden');
         pauseScreen.classList.add('hidden');
         gameoverScreen.classList.add('hidden');
         lbScreen.classList.add('hidden');
         startScreen.classList.remove('hidden');
     }
 
+    function showGameOverScreen() {
+        gameState = 'GAMEOVER';
+        Sound.explosion(true);
+        const finalScore = Math.floor(score);
+        const modeKey = isCoopLike() ? 'coop' : 'solo';
+        const prevBest = getBestScore(modeKey);
+        const isRecord = finalScore > prevBest;
+
+        goTitle.textContent = isCoopLike() ? 'SQUADRON DOWN' : 'HULL BREACHED';
+        goRecord.style.display = isRecord ? 'block' : 'none';
+        goScore.textContent = finalScore.toLocaleString();
+        goBest.textContent = Math.max(prevBest, finalScore).toLocaleString();
+        goWave.textContent = `W${wave} / ${kills}`;
+        goCombo.textContent = `${maxCombo.toFixed(1)}x`;
+
+        if (qualifiesTop10(modeKey, finalScore)) {
+            qualifierBox.classList.remove('hidden');
+            if (isCoopLike()) {
+                soloTagForm.classList.add('hidden');
+                coopTagForm.classList.remove('hidden');
+                inputP1Tag.value = '';
+                inputP2Tag.value = '';
+            } else {
+                coopTagForm.classList.add('hidden');
+                soloTagForm.classList.remove('hidden');
+                inputSoloTag.value = '';
+            }
+        } else {
+            qualifierBox.classList.add('hidden');
+        }
+        gameoverScreen.classList.remove('hidden');
+    }
+
     function checkGameOver() {
         if (players.every(p => p.downed || p.eliminated)) {
             if (gameState === 'GAMEOVER') return;
-            gameState = 'GAMEOVER';
-            Sound.explosion(true);
-            const finalScore = Math.floor(score);
-            const modeKey = gameMode === 'COOP' ? 'coop' : 'solo';
-            const prevBest = getBestScore(modeKey);
-            const isRecord = finalScore > prevBest;
-
-            goTitle.textContent = gameMode === 'COOP' ? 'SQUADRON DOWN' : 'HULL BREACHED';
-            goRecord.style.display = isRecord ? 'block' : 'none';
-            goScore.textContent = finalScore.toLocaleString();
-            goBest.textContent = Math.max(prevBest, finalScore).toLocaleString();
-            goWave.textContent = `W${wave} / ${kills}`;
-            goCombo.textContent = `${maxCombo.toFixed(1)}x`;
-
-            if (qualifiesTop10(modeKey, finalScore)) {
-                qualifierBox.classList.remove('hidden');
-                if (gameMode === 'COOP') {
-                    soloTagForm.classList.add('hidden');
-                    coopTagForm.classList.remove('hidden');
-                    inputP1Tag.value = '';
-                    inputP2Tag.value = '';
-                } else {
-                    coopTagForm.classList.add('hidden');
-                    soloTagForm.classList.remove('hidden');
-                    inputSoloTag.value = '';
-                }
-            } else {
-                qualifierBox.classList.add('hidden');
+            showGameOverScreen();
+            if (gameMode === 'ONLINE_HOST' && fbReady && net.roomCode) {
+                updateDoc(roomDocRef(net.roomCode), { state: serializeHostState() }).catch(() => {});
             }
-            gameoverScreen.classList.remove('hidden');
         }
     }
 
     // =========================================================================
-    // 7. UPDATE & RENDER LOOP
+    // 9. UPDATE & RENDER LOOP
     // =========================================================================
     function update(dt) {
         gridOffset = (gridOffset + 110 * dt) % 60;
@@ -1595,6 +2172,15 @@
 
         if (gameState !== 'PLAYING') return;
 
+        // Online Client runs local P2 movement + sends inputs to Host
+        if (gameMode === 'ONLINE_CLIENT') {
+            if (players[1]) players[1].update(dt);
+            particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
+            particles = particles.filter(p => p.life > 0);
+            pushNetworkSync(dt);
+            return;
+        }
+
         gameTime += dt;
         wave = Math.floor(gameTime / 15) + 1;
         if (shake > 0) shake = Math.max(0, shake - dt * 42);
@@ -1604,13 +2190,12 @@
             if (comboTimer <= 0) combo = 1.0;
         }
 
-        // Players
         players.forEach(p => p.update(dt));
 
-        // Co-op Tether & Revive
+        // Co-op Tether & Revive Beacon
         tether.active = false;
         players.forEach(p => { p.tethered = false; });
-        if (gameMode === 'COOP' && players.length === 2) {
+        if (isCoopLike() && players.length === 2) {
             const [p1, p2] = players;
             if (p1.downed && !p2.downed && !p2.eliminated) {
                 if (Math.hypot(p1.x - p2.x, p1.y - p2.y) <= 68) {
@@ -1646,7 +2231,7 @@
             }
         }
 
-        // Boss spawn every 5 waves
+        // Hex-Boss every 5 waves
         if (wave % 5 === 0 && wave !== lastBossWave) {
             lastBossWave = wave;
             enemies.push(createEnemy('boss'));
@@ -1662,18 +2247,16 @@
             else if (r < 0.38 && gameTime > 9) enemies.push(createEnemy('shooter'));
             else if (r < 0.52 && gameTime > 12) enemies.push(createEnemy('dasher'));
             else enemies.push(createEnemy('asteroid'));
-            const coopScale = gameMode === 'COOP' ? 0.68 : 1.0;
+            const coopScale = isCoopLike() ? 0.68 : 1.0;
             spawnTimer = Math.max(0.24, (1.05 - gameTime * 0.01) * coopScale) * (0.75 + Math.random() * 0.5);
         }
 
-        // Lasers
         lasers.forEach(l => {
             l.x += l.vx * dt;
             l.y += l.vy * dt;
             if (l.y < -30 || l.y > height + 30 || l.x < -30 || l.x > width + 30) l.dead = true;
         });
 
-        // Enemy bullets
         enemyBullets.forEach(b => {
             b.x += b.vx * dt;
             b.y += b.vy * dt;
@@ -1686,7 +2269,6 @@
             });
         });
 
-        // Enemies
         enemies.forEach(e => {
             e.angle += e.spin * dt;
             if (e.type === 'boss') {
@@ -1753,7 +2335,6 @@
             });
         });
 
-        // Power-ups
         powerUps.forEach(pu => {
             pu.y += pu.vy * dt;
             pu.pulse += dt * 5;
@@ -1763,7 +2344,7 @@
                     pu.dead = true;
                     score += 250;
                     Sound.powerup();
-                    addPopup(pu.x, pu.y - 10, `${gameMode === 'COOP' ? p.tag + ': ' : ''}${pu.label}`, pu.color);
+                    addPopup(pu.x, pu.y - 10, `${isCoopLike() ? p.tag + ': ' : ''}${pu.label}`, pu.color);
                     spawnExplosion(pu.x, pu.y, pu.color, 14, 150);
                     if (pu.kind === 'rapid') p.power.rapid = 8;
                     if (pu.kind === 'triple') p.power.triple = 8;
@@ -1784,6 +2365,7 @@
         popups = popups.filter(ft => ft.life > 0);
 
         updateHUD();
+        if (gameMode === 'ONLINE_HOST') pushNetworkSync(dt);
     }
 
     function draw() {
@@ -1832,7 +2414,7 @@
             ctx.restore();
         });
 
-        // Co-op tether beam
+        // Co-op plasma tether beam
         if (tether.active && players.length === 2) {
             const [p1, p2] = players;
             ctx.save();
@@ -1862,7 +2444,7 @@
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(l.x, l.y);
-            ctx.lineTo(l.x - l.vx * 0.02, l.y - l.vy * 0.02);
+            ctx.lineTo(l.x - (l.vx || 0) * 0.02, l.y + 16);
             ctx.stroke();
             ctx.restore();
         });
@@ -1978,8 +2560,18 @@
     }
 
     // =========================================================================
-    // 8. EVENT LISTENERS
+    // 10. EVENT LISTENERS
     // =========================================================================
+    function triggerLocalDash() {
+        if (gameState !== 'PLAYING') return;
+        if (gameMode === 'ONLINE_CLIENT' && players[1]) {
+            net.lastDashSeq += 1;
+            players[1].dash();
+        } else if (players[0]) {
+            players[0].dash();
+        }
+    }
+
     window.addEventListener('resize', resize);
 
     window.addEventListener('keydown', e => {
@@ -1988,15 +2580,18 @@
         keys[e.code] = true;
 
         if (gameState === 'PLAYING') {
-            if (gameMode === 'SOLO') {
-                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') players[0] && players[0].dash();
-                if (e.code === 'Space') {
-                    autoFire = !autoFire;
-                    if (players[0]) addPopup(players[0].x, players[0].y - 30, autoFire ? 'AUTO-FIRE ON' : 'AUTO-FIRE OFF', '#00f3ff');
-                }
-            } else {
+            if (gameMode === 'COOP') {
                 if (e.code === 'ShiftLeft' || e.code === 'KeyE') players[0] && players[0].dash();
                 if (e.code === 'ShiftRight' || e.code === 'KeyM' || e.code === 'Enter') players[1] && players[1].dash();
+            } else {
+                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE' || e.code === 'KeyM') {
+                    triggerLocalDash();
+                }
+                if (e.code === 'Space') {
+                    autoFire = !autoFire;
+                    const p = gameMode === 'ONLINE_CLIENT' ? players[1] : players[0];
+                    if (p) addPopup(p.x, p.y - 30, autoFire ? 'AUTO-FIRE ON' : 'AUTO-FIRE OFF', '#00f3ff');
+                }
             }
         }
         if (e.code === 'KeyP' || e.code === 'Escape') {
@@ -2007,7 +2602,7 @@
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
     canvas.addEventListener('mousemove', e => {
-        if (gameState === 'PLAYING' && gameMode === 'SOLO') {
+        if (gameState === 'PLAYING' && gameMode !== 'COOP') {
             pointer.active = true;
             pointer.x = e.clientX;
             pointer.y = e.clientY;
@@ -2016,33 +2611,65 @@
 
     canvas.addEventListener('contextmenu', e => {
         e.preventDefault();
-        if (gameState === 'PLAYING' && gameMode === 'SOLO' && players[0]) players[0].dash();
+        if (gameState === 'PLAYING' && gameMode !== 'COOP') triggerLocalDash();
     });
 
+    let lastTap = 0;
     canvas.addEventListener('touchstart', e => {
-        if (gameState === 'PLAYING' && gameMode === 'SOLO' && e.touches.length > 0) {
+        if (gameState === 'PLAYING' && gameMode !== 'COOP' && e.touches.length > 0) {
             Sound.init();
             pointer.active = true;
             pointer.x = e.touches[0].clientX;
-            pointer.y = e.touches[0].clientY - 36;
-            if (e.touches.length >= 2 && players[0]) players[0].dash();
+            pointer.y = e.touches[0].clientY - 38;
+            const now = Date.now();
+            if (e.touches.length >= 2 || now - lastTap < 260) triggerLocalDash();
+            lastTap = now;
         }
     }, { passive: true });
 
     canvas.addEventListener('touchmove', e => {
-        if (gameState === 'PLAYING' && gameMode === 'SOLO' && e.touches.length > 0) {
+        if (gameState === 'PLAYING' && gameMode !== 'COOP' && e.touches.length > 0) {
             pointer.active = true;
             pointer.x = e.touches[0].clientX;
-            pointer.y = e.touches[0].clientY - 36;
+            pointer.y = e.touches[0].clientY - 38;
         }
     }, { passive: true });
 
+    mobileDashBtn.addEventListener('touchstart', e => {
+        e.preventDefault();
+        Sound.init();
+        triggerLocalDash();
+    }, { passive: false });
+    mobileDashBtn.addEventListener('click', () => { Sound.init(); triggerLocalDash(); });
+
     document.getElementById('btn-start-solo').addEventListener('click', () => startGame('SOLO'));
     document.getElementById('btn-start-coop').addEventListener('click', () => startGame('COOP'));
+    document.getElementById('btn-host-online').addEventListener('click', hostOnlineRoom);
+    document.getElementById('btn-join-online').addEventListener('click', () => joinOnlineRoom(inputRoomCode.value));
+    inputRoomCode.addEventListener('keydown', e => {
+        if (e.key === 'Enter') joinOnlineRoom(inputRoomCode.value);
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+        if (net.roomCode) copyText(net.roomCode, `Copied Room Code: ${net.roomCode}`);
+    });
+    document.getElementById('btn-copy-link').addEventListener('click', () => {
+        if (!net.roomCode) return;
+        const url = `${window.location.origin}${window.location.pathname}?room=${net.roomCode}`;
+        copyText(url, 'Share link copied!');
+    });
+    document.getElementById('btn-cancel-lobby').addEventListener('click', goToMenu);
+
     document.getElementById('btn-resume').addEventListener('click', togglePause);
     document.getElementById('btn-restart-pause').addEventListener('click', () => startGame(gameMode));
     document.getElementById('btn-menu-pause').addEventListener('click', goToMenu);
-    document.getElementById('btn-restart-go').addEventListener('click', () => startGame(gameMode));
+    document.getElementById('btn-restart-go').addEventListener('click', () => {
+        if (gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT') {
+            startGame(gameMode);
+        } else {
+            startGame(gameMode);
+        }
+    });
     document.getElementById('btn-menu-go').addEventListener('click', goToMenu);
     document.getElementById('btn-pause').addEventListener('click', togglePause);
 
@@ -2054,7 +2681,7 @@
     });
 
     document.getElementById('btn-lb-start').addEventListener('click', () => { Sound.init(); openLeaderboard('solo'); });
-    document.getElementById('btn-lb-go').addEventListener('click', () => openLeaderboard(gameMode === 'COOP' ? 'coop' : 'solo'));
+    document.getElementById('btn-lb-go').addEventListener('click', () => openLeaderboard(isCoopLike() ? 'coop' : 'solo'));
     document.getElementById('btn-close-lb').addEventListener('click', () => lbScreen.classList.add('hidden'));
     tabSolo.addEventListener('click', () => renderLeaderboard('solo'));
     tabCoop.addEventListener('click', () => renderLeaderboard('coop'));
@@ -2100,14 +2727,24 @@
         commitScore('coop', `${t1} & ${t2}`);
     });
 
+    // Clean up room on tab close
+    window.addEventListener('beforeunload', () => cleanupNetwork(true));
+
+    // Auto-fill ?room=CODE from URL
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = params.get('room');
+    if (roomParam) {
+        inputRoomCode.value = roomParam.trim().toUpperCase().slice(0, 4);
+    }
+
     // Boot
     loadLeaderboards();
     resize();
     initStars();
     updateHUD();
+    initFirebase();
     lastTime = performance.now();
     requestAnimationFrame(loop);
-})();
 </script>
 </body>
 </html>
