@@ -239,7 +239,7 @@
   <div class="card">
     <h2 style="text-align:center;margin-bottom:6px;letter-spacing:1px;">ONLINE ROOM CO-OP</h2>
     <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px;">
-      Host a room code to share, or join an existing code.
+      Relay connected via Google Apps Script.
     </p>
 
     <div id="onlineMenuView">
@@ -259,7 +259,7 @@
         <div class="room-code" id="lobbyRoomCode">----</div>
         <div style="font-size:11px;color:var(--muted);">
           <span class="status-dot" id="lobbyDot"></span>
-          <span id="lobbyStatus">Local Preview Mode · Ready to launch</span>
+          <span id="lobbyStatus">Connecting to relay...</span>
         </div>
       </div>
       <div class="btn-stack">
@@ -339,6 +339,40 @@
 
 <script>
 (() => {
+  // ===== ONLINE RELAY (Google Apps Script) =====
+  const RELAY_URL = 'https://script.google.com/macros/s/AKfycbyhg9Fd2IVGDjewITJmOY933XJxYOngJDozmobKJLHgcpJZnTlj_eAMhTDRPMiZ5OLXfw/exec';
+  let netRole = null; // 'host' | 'guest' | null
+  let netRoom = '';
+  let netTimer = null;
+  let remoteState = null;
+
+  async function relayPost(role, data) {
+    if (!netRoom) return;
+    try {
+      await fetch(RELAY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ code: netRoom, role, data })
+      });
+    } catch (e) {
+      console.warn('Relay POST error:', e);
+    }
+  }
+
+  async function relayGet(code) {
+    try {
+      const res = await fetch(`${RELAY_URL}?action=get&code=${encodeURIComponent(code)}`);
+      return await res.json();
+    } catch (e) {
+      console.warn('Relay GET error:', e);
+      return { ok: false };
+    }
+  }
+
+  function stopNetSync() {
+    if (netTimer) { clearInterval(netTimer); netTimer = null; }
+  }
+
   // ===== CANVAS =====
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -500,6 +534,7 @@
     combo = 1.0; comboTimer = 0; spawnTimer = 0.6; shake = 0;
     lasers = []; enemies = []; eBullets = []; particles = []; powerUps = []; floats = [];
     players = [];
+    remoteState = null;
 
     if (mode === 'solo') {
       players.push(makePlayer(1, W / 2, H * 0.72, '#38bdf8'));
@@ -515,8 +550,40 @@
     document.getElementById('touchDashBtn').classList.add('active');
     updateHUD();
     updateQuestMini();
+
+    if (mode === 'online' && netRoom && netRole) {
+      startInGameSync();
+    }
+
     lastTime = performance.now();
     requestAnimationFrame(loop);
+  }
+
+  function startInGameSync() {
+    stopNetSync();
+    netTimer = setInterval(async () => {
+      if (!running || mode !== 'online') return;
+      const me = netRole === 'host' ? players[0] : players[1];
+      if (!me) return;
+
+      await relayPost(netRole, {
+        status: 'playing',
+        nx: +(me.x / W).toFixed(3),
+        ny: +(me.y / H).toFixed(3),
+        hp: Math.ceil(me.hp),
+        alive: me.alive,
+        score: netRole === 'host' ? score : undefined,
+        wave: netRole === 'host' ? wave : undefined
+      });
+
+      const res = await relayGet(netRoom);
+      if (!res || !res.ok) return;
+      const raw = netRole === 'host' ? res.guestData : res.hostData;
+      if (!raw) return;
+      try {
+        remoteState = JSON.parse(raw);
+      } catch {}
+    }, 900);
   }
 
   // ===== HELPERS =====
@@ -541,7 +608,6 @@
     p.invuln = Math.max(p.invuln, 0.35);
     sfx.dash();
     boom(p.x, p.y, '#a855f7', 18, 220);
-    // EMP shockwave clears nearby bullets and damages enemies
     eBullets = eBullets.filter(b => Math.hypot(b.x - p.x, b.y - p.y) > 150);
     for (const e of enemies) {
       if (Math.hypot(e.x - p.x, e.y - p.y) < 160) e.hp -= 22;
@@ -587,13 +653,11 @@
       if (comboTimer <= 0) combo = 1.0;
     }
 
-    // Stars
     for (const s of stars) {
       s.y += s.s * dt;
       if (s.y > H) { s.y = -4; s.x = Math.random() * W; }
     }
 
-    // Players
     const speed = 340;
     for (const p of players) {
       if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
@@ -603,15 +667,36 @@
       if (p.triple > 0) p.triple = Math.max(0, p.triple - dt);
       if (p.shield > 0) p.shield = Math.max(0, p.shield - dt);
 
+      const isRemote = mode === 'online' && ((netRole === 'host' && p.id === 2) || (netRole === 'guest' && p.id === 1));
+      if (isRemote) {
+        if (remoteState && typeof remoteState.nx === 'number') {
+          const tx = remoteState.nx * W, ty = remoteState.ny * H;
+          p.x += (tx - p.x) * Math.min(1, dt * 6);
+          p.y += (ty - p.y) * Math.min(1, dt * 6);
+          if (typeof remoteState.hp === 'number') p.hp = remoteState.hp;
+          if (typeof remoteState.alive === 'boolean') p.alive = remoteState.alive;
+        }
+        if (p.alive) {
+          p.fireCd -= dt;
+          if (p.fireCd <= 0) {
+            p.fireCd = 0.16;
+            lasers.push({ x: p.x, y: p.y - p.r, vx: 0, vy: -620, color: p.color, dmg: 12 });
+          }
+        }
+        continue;
+      }
+
       if (!p.alive) continue;
 
       let mx = 0, my = 0;
-      if (p.id === 1) {
+      const useLocalP1 = (mode === 'solo') || (mode === 'coop' && p.id === 1) || (mode === 'online' && netRole === 'host' && p.id === 1) || (mode === 'online' && netRole === 'guest' && p.id === 2);
+
+      if (useLocalP1) {
         if (keys['KeyW']) my -= 1;
         if (keys['KeyS']) my += 1;
         if (keys['KeyA']) mx -= 1;
         if (keys['KeyD']) mx += 1;
-        if (mode === 'solo') {
+        if (mode === 'solo' || mode === 'online') {
           if (keys['ArrowUp']) my -= 1;
           if (keys['ArrowDown']) my += 1;
           if (keys['ArrowLeft']) mx -= 1;
@@ -668,21 +753,18 @@
       }
     }
 
-    // Spawner
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
       spawnEnemy();
       spawnTimer = Math.max(0.32, 1.15 - wave * 0.06);
     }
 
-    // Lasers
     for (let i = lasers.length - 1; i >= 0; i--) {
       const l = lasers[i];
       l.x += l.vx * dt; l.y += l.vy * dt;
       if (l.y < -20 || l.x < -20 || l.x > W + 20) lasers.splice(i, 1);
     }
 
-    // Enemy bullets
     for (let i = eBullets.length - 1; i >= 0; i--) {
       const b = eBullets[i];
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -696,20 +778,16 @@
       }
     }
 
-    // Synergy tether damage
     let tetherOn = false;
     if (players.length === 2 && players[0].alive && players[1].alive) {
-      const d = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y);
-      tetherOn = d < 260;
+      tetherOn = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y) < 260;
     }
 
-    // Enemies
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       const target = players.find(p => p.alive);
       if (e.type === 'chaser' && target) {
-        const dx = target.x - e.x;
-        e.vx += Math.sign(dx) * 90 * dt;
+        e.vx += Math.sign(target.x - e.x) * 90 * dt;
         e.vx = Math.max(-140, Math.min(140, e.vx));
       } else if (e.type === 'boss') {
         if (e.y > 110) e.vy = 0;
@@ -731,12 +809,10 @@
       }
       e.x += e.vx * dt; e.y += e.vy * dt;
 
-      // Tether burn
       if (tetherOn && distToSeg(e.x, e.y, players[0].x, players[0].y, players[1].x, players[1].y) < e.r + 6) {
         e.hp -= 55 * dt;
       }
 
-      // Laser hits
       for (let j = lasers.length - 1; j >= 0; j--) {
         const l = lasers[j];
         if (Math.hypot(l.x - e.x, l.y - e.y) < e.r + 6) {
@@ -747,7 +823,6 @@
         }
       }
 
-      // Player collisions
       for (const p of players) {
         if (p.alive && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r - 4) {
           damagePlayer(p, e.type === 'boss' ? 30 : 22);
@@ -782,7 +857,6 @@
       if (e.y > H + 80) enemies.splice(i, 1);
     }
 
-    // Power-ups
     for (let i = powerUps.length - 1; i >= 0; i--) {
       const pu = powerUps[i];
       pu.y += pu.vy * dt; pu.life -= dt;
@@ -802,7 +876,6 @@
       if (picked || pu.life <= 0 || pu.y > H + 30) powerUps.splice(i, 1);
     }
 
-    // Particles & floating text
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
@@ -841,7 +914,6 @@
     ctx.fillStyle = '#050814';
     ctx.fillRect(0, 0, W, H);
 
-    // Stars
     for (const s of stars) {
       ctx.globalAlpha = s.a;
       ctx.fillStyle = '#e2e8f0';
@@ -849,29 +921,24 @@
     }
     ctx.globalAlpha = 1;
 
-    // Tether
     if (players.length === 2 && players[0].alive && players[1].alive) {
-      const d = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y);
-      if (d < 260) {
+      if (Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y) < 260) {
         ctx.strokeStyle = 'rgba(168,85,247,0.75)';
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(players[0].x, players[0].y); ctx.lineTo(players[1].x, players[1].y); ctx.stroke();
       }
     }
 
-    // Lasers
     for (const l of lasers) {
       ctx.fillStyle = l.color;
       ctx.fillRect(l.x - 2, l.y - 8, 4, 14);
     }
 
-    // Enemy bullets
     ctx.fillStyle = '#fb7185';
     for (const b of eBullets) {
       ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Power-ups
     for (const pu of powerUps) {
       ctx.strokeStyle = pu.color; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, Math.PI * 2); ctx.stroke();
@@ -879,7 +946,6 @@
       ctx.fillText(pu.type[0].toUpperCase(), pu.x, pu.y + 3.5);
     }
 
-    // Enemies
     for (const e of enemies) {
       ctx.fillStyle = e.color;
       ctx.beginPath();
@@ -897,7 +963,6 @@
       }
     }
 
-    // Players
     for (const p of players) {
       if (!p.alive) {
         ctx.strokeStyle = p.color; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
@@ -922,7 +987,6 @@
       ctx.restore();
     }
 
-    // Particles
     for (const pt of particles) {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
       ctx.fillStyle = pt.color;
@@ -930,7 +994,6 @@
     }
     ctx.globalAlpha = 1;
 
-    // Floating text
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
     for (const f of floats) {
       ctx.globalAlpha = Math.max(0, f.life / 0.8);
@@ -970,10 +1033,11 @@
 
   function endGame() {
     running = false;
+    stopNetSync();
     document.getElementById('touchDashBtn').classList.remove('active');
     document.getElementById('finalScore').textContent = score.toLocaleString();
     document.getElementById('finalWave').textContent = wave;
-    document.getElementById('finalMode').textContent = mode === 'solo' ? 'Solo' : 'Co-op';
+    document.getElementById('finalMode').textContent = mode === 'solo' ? 'Solo' : (mode === 'online' ? 'Online Co-op' : 'Local Co-op');
     const board = mode === 'solo' ? boardSolo : boardCoop;
     const qualifies = score > 0 && (board.length < 10 || score > board[board.length - 1].score);
     document.getElementById('entryBox').classList.toggle('hidden', !qualifies);
@@ -1030,12 +1094,12 @@
   document.getElementById('btnLocalCoop').onclick = () => startGame('coop');
   document.getElementById('btnRetry').onclick = () => startGame(mode);
   document.getElementById('btnOverMenu').onclick = () => {
+    stopNetSync();
     document.getElementById('gameOverModal').classList.add('hidden');
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('startScreen').classList.remove('hidden');
   };
 
-  // Leaderboard modal
   document.getElementById('btnOpenBoard').onclick = () => { renderBoard(); document.getElementById('boardModal').classList.remove('hidden'); };
   document.getElementById('btnOverBoard').onclick = () => { activeBoardTab = mode === 'solo' ? 'solo' : 'coop'; renderBoard(); document.getElementById('boardModal').classList.remove('hidden'); };
   document.getElementById('btnCloseBoard').onclick = () => document.getElementById('boardModal').classList.add('hidden');
@@ -1068,7 +1132,6 @@
   document.getElementById('btnSaveScore').onclick = saveScore;
   document.getElementById('callsignInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveScore(); });
 
-  // Quests modal
   document.getElementById('btnOpenQuests').onclick = () => { renderQuests(); document.getElementById('questsModal').classList.remove('hidden'); };
   document.getElementById('btnCloseQuests').onclick = () => document.getElementById('questsModal').classList.add('hidden');
   document.getElementById('btnResetQuests').onclick = () => {
@@ -1077,46 +1140,82 @@
     renderQuests(); updateQuestMini();
   };
 
-  // Online lobby (local preview fallback included)
-  let currentRoom = '';
+  // ===== ONLINE LOBBY =====
   function randomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
   }
-  function openLobby(code) {
-    currentRoom = code;
+  async function openLobby(code, role) {
+    netRoom = code;
+    netRole = role;
     document.getElementById('lobbyRoomCode').textContent = code;
     document.getElementById('onlineMenuView').classList.add('hidden');
     document.getElementById('onlineLobbyView').classList.remove('hidden');
+    document.getElementById('lobbyDot').classList.remove('ok');
+    document.getElementById('lobbyStatus').textContent = 'Connecting to relay...';
+
+    await relayPost(role, { status: 'waiting', joined: true, t: Date.now() });
+    document.getElementById('lobbyDot').classList.add('ok');
+    document.getElementById('lobbyStatus').textContent = role === 'host'
+      ? 'Connected to relay · Waiting for P2...'
+      : 'Connected to relay · Joined room!';
+
+    stopNetSync();
+    netTimer = setInterval(async () => {
+      const res = await relayGet(netRoom);
+      if (!res || !res.ok) return;
+      const otherRaw = netRole === 'host' ? res.guestData : res.hostData;
+      if (!otherRaw) return;
+      try {
+        const other = JSON.parse(otherRaw);
+        if (netRole === 'host' && other.joined) {
+          document.getElementById('lobbyStatus').textContent = 'P2 joined! Ready to start match.';
+        }
+        if (netRole === 'guest' && other.status === 'playing' && !running) {
+          startGame('online');
+        }
+      } catch {}
+    }, 1500);
   }
+
   document.getElementById('btnOpenOnline').onclick = () => {
+    stopNetSync();
     document.getElementById('onlineMenuView').classList.remove('hidden');
     document.getElementById('onlineLobbyView').classList.add('hidden');
     document.getElementById('onlineModal').classList.remove('hidden');
   };
-  document.getElementById('btnCloseOnline').onclick = () => document.getElementById('onlineModal').classList.add('hidden');
-  document.getElementById('btnHostRoom').onclick = () => openLobby(randomCode());
+  document.getElementById('btnCloseOnline').onclick = () => {
+    stopNetSync();
+    document.getElementById('onlineModal').classList.add('hidden');
+  };
+  document.getElementById('btnHostRoom').onclick = () => openLobby(randomCode(), 'host');
   document.getElementById('btnJoinRoom').onclick = () => {
     const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
     if (code.length < 4) return showBanner('Enter a 4-character room code');
-    openLobby(code);
+    openLobby(code, 'guest');
   };
   document.getElementById('btnCopyCode').onclick = () => {
-    navigator.clipboard?.writeText(currentRoom);
-    showBanner(`Copied code: ${currentRoom}`);
+    navigator.clipboard?.writeText(netRoom);
+    showBanner(`Copied code: ${netRoom}`);
   };
   document.getElementById('btnCopyLink').onclick = () => {
-    const url = `${location.origin}${location.pathname}?room=${currentRoom}`;
+    const url = `${location.origin}${location.pathname}?room=${netRoom}`;
     navigator.clipboard?.writeText(url);
     showBanner('Copied share link!');
   };
   document.getElementById('btnCancelLobby').onclick = () => {
+    stopNetSync();
+    netRoom = ''; netRole = null;
     document.getElementById('onlineLobbyView').classList.add('hidden');
     document.getElementById('onlineMenuView').classList.remove('hidden');
   };
-  document.getElementById('btnLaunchOnline').onclick = () => startGame('coop');
+  document.getElementById('btnLaunchOnline').onclick = async () => {
+    if (netRoom && netRole) {
+      await relayPost(netRole, { status: 'playing', joined: true, t: Date.now() });
+    }
+    startGame('online');
+  };
 
-  // Auto-fill ?room=CODE
   const urlRoom = new URLSearchParams(location.search).get('room');
   if (urlRoom) {
     document.getElementById('joinCodeInput').value = urlRoom.toUpperCase().slice(0, 4);
@@ -1128,22 +1227,26 @@
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && running) e.preventDefault();
     keys[e.code] = true;
     if (!running) return;
+    const localP = (mode === 'online' && netRole === 'guest') ? players[1] : players[0];
     if (e.code === 'Space' && mode === 'solo') autoFire = !autoFire;
-    if (e.code === 'ShiftLeft' || e.code === 'KeyE') triggerDash(players[0]);
-    if (e.code === 'ShiftRight' || e.code === 'KeyM' || e.code === 'Enter') triggerDash(players[1]);
+    if (e.code === 'ShiftLeft' || e.code === 'KeyE') triggerDash(localP);
+    if (e.code === 'ShiftRight' || e.code === 'KeyM' || e.code === 'Enter') triggerDash(mode === 'coop' ? players[1] : localP);
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
   canvas.addEventListener('pointerdown', e => {
     pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY;
-    if (running && e.button === 0) triggerDash(players[0]);
+    const localP = (mode === 'online' && netRole === 'guest') ? players[1] : players[0];
+    if (running && e.button === 0) triggerDash(localP);
   });
   canvas.addEventListener('pointermove', e => {
     if (pointer.active || mode === 'solo') { pointer.x = e.clientX; pointer.y = e.clientY; }
   });
   canvas.addEventListener('pointerup', () => { pointer.active = false; });
   document.getElementById('touchDashBtn').addEventListener('pointerdown', e => {
-    e.stopPropagation(); triggerDash(players[0]);
+    e.stopPropagation();
+    const localP = (mode === 'online' && netRole === 'guest') ? players[1] : players[0];
+    triggerDash(localP);
   });
 })();
 </script>
