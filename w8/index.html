@@ -107,7 +107,6 @@
       box-shadow: 0 0 10px rgba(0, 243, 255, 0.45);
     }
 
-    /* Color Picker */
     .color-picker-wrap {
       margin: 6px 0 14px;
       text-align: center;
@@ -198,7 +197,6 @@
       min-height: 16px;
     }
 
-    /* Lobby Screen */
     #lobbyScreen { display: none; }
     #timerDisplay {
       font-size: 52px;
@@ -233,7 +231,6 @@
     }
     .lobby-player:last-child { border-bottom: none; }
 
-    /* Fullscreen Game View */
     #gameScreen {
       display: none;
       position: fixed;
@@ -254,7 +251,6 @@
       touch-action: none;
     }
 
-    /* Floating Top HUD */
     #topBar {
       position: absolute;
       top: max(8px, env(safe-area-inset-top));
@@ -324,7 +320,6 @@
       z-index: 12;
     }
 
-    /* Mobile Touch Controls (Floating over fullscreen canvas) */
     #mobileControls {
       position: absolute;
       left: 16px;
@@ -496,7 +491,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyJYnSH3k0jMdkt7TZIRIvPqV0hXg532PFN1ILX9R6mn0tyYC7pHC7ySHVowfk2WqQUxA/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxuvZherh7WPIF5NErTyWmmjg96oKn9KIR4LyT6AtZF3Fo6XYqZTEfF0PlTHVtIFvVD/exec';
 
     // --- DEVICE DETECTION ---
     const isMobileDevice = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
@@ -515,7 +510,6 @@
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
 
-    // Logical world size scaled smoothly to fill the screen
     let viewW = window.innerWidth;
     let viewH = window.innerHeight;
     function resizeCanvas() {
@@ -527,7 +521,6 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Fullscreen toggle
     document.getElementById('fsBtn').addEventListener('click', () => {
       if (!document.fullscreenElement) {
         (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)?.call(document.documentElement);
@@ -558,7 +551,7 @@
     });
 
     // --- GAME STATE ---
-    let mode = null; // 'single' or 'multi'
+    let mode = null;
     let running = false;
     let inLobby = false;
     let roomCode = '';
@@ -643,7 +636,7 @@
       document.getElementById('roomInput').value = generateRoomCode();
     });
 
-    // --- MENU BUTTONS (CREATE vs JOIN ROOM) ---
+    // --- MENU BUTTONS ---
     document.getElementById('singleBtn').addEventListener('click', () => {
       playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
       mode = 'single';
@@ -752,7 +745,7 @@
       const list = document.getElementById('playerList');
       const all = [
         { name: `${playerName} (You)`, color: selectedColor, device: deviceLabel },
-        ...allies.map(a => ({ name: a.name, color: '#39ff14', device: 'ALLY' }))
+        ...allies.map(a => ({ name: a.name, color: a.color || '#39ff14', device: 'ALLY' }))
       ];
       list.innerHTML = all.map(p => `
         <div class="lobby-player">
@@ -760,7 +753,7 @@
             <span style="width:10px; height:10px; border-radius:50%; background:${p.color}; display:inline-block; box-shadow:0 0 8px ${p.color};"></span>
             <span style="color:#e8f7ff; font-weight:700;">${p.name}</span>
           </span>
-          <span style="color:#39ff14; font-size:11px;">[${p.device}]</span>
+          <span style="color:${p.color}; font-size:11px;">[${p.device}]</span>
         </div>
       `).join('');
     }
@@ -1051,6 +1044,7 @@
             action: 'update',
             room_code: roomCode,
             player_name: playerName,
+            color: selectedColor,
             status: statusOverride || me.status,
             hp: me.hp,
             ammo: me.ammo,
@@ -1078,6 +1072,7 @@
             .filter(p => String(p.player_name) !== String(playerName))
             .map(p => ({
               name: p.player_name,
+              color: p.color || '#39ff14',
               x: Number(p.current_x) || viewW / 2,
               y: Number(p.current_y) || viewH / 2,
               angle: Number(p.aim_angle) || 0,
@@ -1241,7 +1236,7 @@
 
         if (mode === 'multi') {
           allies.forEach(a => {
-            if (a.status !== 'dead') drawPlayerChar(a.x, a.y, a.angle, a.name, a.hp, '#39ff14', false, a.isShooting);
+            if (a.status !== 'dead') drawPlayerChar(a.x, a.y, a.angle, a.name, a.hp, a.color || '#39ff14', false, a.isShooting);
           });
         }
 
