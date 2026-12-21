@@ -1,1254 +1,337 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Neon Drift</title>
-<style>
-  :root {
-    --bg: #050814;
-    --panel: rgba(10, 16, 36, 0.82);
-    --border: rgba(56, 189, 248, 0.25);
-    --p1: #38bdf8;
-    --p2: #f472b6;
-    --accent: #a855f7;
-    --gold: #fbbf24;
-    --ok: #34d399;
-    --danger: #fb7185;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--text);
-    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    user-select: none; touch-action: none;
-  }
-  canvas { display: block; width: 100%; height: 100%; }
-
-  /* HUD */
-  .hud {
-    position: fixed; inset: 0; pointer-events: none;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 12px 16px; z-index: 5;
-  }
-  .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .pill {
-    background: var(--panel); backdrop-filter: blur(10px);
-    border: 1px solid var(--border); border-radius: 12px;
-    padding: 8px 12px; font-size: 12px; line-height: 1.3;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-  }
-  .hud-center { text-align: center; min-width: 140px; }
-  .score { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
-  .sub { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
-  .bar { width: 110px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 4px; }
-  .bar > i { display: block; height: 100%; border-radius: 99px; transition: width 0.12s linear; }
-  .bar-p1 > i { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
-  .bar-p2 > i { background: linear-gradient(90deg, #db2777, #f472b6); }
-  .bar-dash > i { background: linear-gradient(90deg, #a855f7, #38bdf8); }
-  .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-  .quest-mini { max-width: 220px; font-size: 11px; }
-  .quest-mini .q-title { color: var(--gold); font-weight: 700; margin-bottom: 2px; }
-  .hidden { display: none !important; }
-
-  /* Touch controls */
-  .touch-dash {
-    pointer-events: auto;
-    width: 68px; height: 68px; border-radius: 50%;
-    border: 2px solid rgba(56,189,248,0.65);
-    background: rgba(14,165,233,0.18);
-    color: #fff; font-weight: 800; font-size: 12px; letter-spacing: 0.8px;
-    display: none; align-items: center; justify-content: center;
-    backdrop-filter: blur(8px);
-  }
-  @media (pointer: coarse) { .touch-dash.active { display: flex; } }
-
-  /* Banner */
-  .banner {
-    position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-    background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.5);
-    color: #d1fae5; padding: 8px 16px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
-    z-index: 15; pointer-events: none; backdrop-filter: blur(8px);
-    opacity: 0; transition: opacity 0.25s ease;
-  }
-  .banner.show { opacity: 1; }
-
-  /* Overlays / Modals */
-  .overlay {
-    position: fixed; inset: 0; z-index: 20;
-    display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(15,23,42,0.55), rgba(5,8,20,0.88));
-    backdrop-filter: blur(8px); padding: 16px;
-  }
-  .card {
-    width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
-    background: rgba(10, 16, 36, 0.92);
-    border: 1px solid rgba(56,189,248,0.28);
-    border-radius: 20px; padding: 24px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-  }
-  .title {
-    font-size: 32px; font-weight: 900; letter-spacing: 2px; text-align: center;
-    background: linear-gradient(90deg, #38bdf8, #a855f7, #f472b6);
-    -webkit-background-clip: text; color: transparent;
-  }
-  .tagline { text-align: center; font-size: 12px; color: var(--muted); margin: 4px 0 20px; letter-spacing: 0.8px; }
-  .btn-stack { display: flex; flex-direction: column; gap: 10px; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  button {
-    cursor: pointer; border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(30,41,59,0.75); color: #fff;
-    padding: 11px 14px; border-radius: 12px;
-    font-weight: 700; font-size: 13px; letter-spacing: 0.4px;
-    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-  }
-  button:hover { background: rgba(51,65,85,0.9); border-color: rgba(56,189,248,0.5); }
-  button:active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, #0284c7, #7c3aed);
-    border-color: rgba(125,211,252,0.45);
-  }
-  .btn-primary:hover { background: linear-gradient(135deg, #0369a1, #6d28d9); }
-  .btn-coop {
-    background: linear-gradient(135deg, #be185d, #7c3aed);
-    border-color: rgba(244,114,182,0.45);
-  }
-  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
-  .btn-ghost { background: transparent; border-color: rgba(255,255,255,0.15); color: var(--muted); }
-  .btn-danger { border-color: rgba(251,113,133,0.45); color: #fda4af; }
-
-  .controls-hint {
-    margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
-    font-size: 11px; color: var(--muted); line-height: 1.6; text-align: center;
-  }
-  .controls-hint b { color: #e2e8f0; }
-
-  input[type="text"] {
-    width: 100%; background: rgba(15,23,42,0.9);
-    border: 1px solid rgba(56,189,248,0.35); color: #fff;
-    padding: 10px 12px; border-radius: 10px; font-size: 13px;
-    outline: none; text-transform: uppercase; letter-spacing: 1px;
-  }
-  input[type="text"]:focus { border-color: var(--p1); }
-
-  /* Tabs & Tables */
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .tab { flex: 1; background: rgba(15,23,42,0.6); color: var(--muted); font-size: 12px; }
-  .tab.active { background: rgba(56,189,248,0.18); border-color: var(--p1); color: #fff; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
-  th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; }
-  tr.highlight td { background: rgba(56,189,248,0.14); color: #fff; }
-  .badge {
-    display: inline-block; padding: 2px 6px; border-radius: 6px;
-    font-size: 10px; font-weight: 800; background: rgba(52,211,153,0.2); color: var(--ok);
-    margin-left: 6px;
-  }
-
-  /* Quests list */
-  .quest-item {
-    background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .quest-item .q-name { font-size: 13px; font-weight: 700; color: #fff; }
-  .quest-item .q-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .quest-item .q-prog { font-size: 11px; color: var(--p1); margin-top: 4px; font-weight: 600; }
-
-  .room-box {
-    background: rgba(15,23,42,0.75); border: 1px dashed rgba(56,189,248,0.45);
-    border-radius: 12px; padding: 12px; text-align: center; margin: 12px 0;
-  }
-  .room-code { font-size: 28px; font-weight: 900; letter-spacing: 6px; color: var(--p1); margin: 4px 0; }
-  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--gold); }
-  .status-dot.ok { background: var(--ok); }
-</style>
+  <meta charset="UTF-8" />
+  <title>VANGUARD ZERO</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    h1 {
+      letter-spacing: 4px;
+      color: #58a6ff;
+      margin: 10px 0;
+    }
+    #lobby {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    input, button {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #161b22;
+      color: #e6edf3;
+      font-size: 14px;
+    }
+    button {
+      background: #238636;
+      border-color: #2ea043;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #2ea043; }
+    #hud {
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #8b949e;
+      display: flex;
+      gap: 20px;
+    }
+    canvas {
+      background: #161b22;
+      border: 2px solid #30363d;
+      border-radius: 8px;
+      cursor: crosshair;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8b949e;
+    }
+  </style>
 </head>
 <body>
+  <h1>VANGUARD ZERO</h1>
 
-<canvas id="game"></canvas>
-
-<!-- HUD -->
-<div class="hud hidden" id="hud">
-  <div class="hud-top">
-    <div class="pill" id="p1Panel">
-      <div style="display:flex;justify-content:space-between;gap:12px;">
-        <strong style="color:var(--p1)">P1</strong>
-        <span id="p1HpText">100</span>
-      </div>
-      <div class="bar bar-p1"><i id="p1HpBar" style="width:100%"></i></div>
-      <div class="bar bar-dash"><i id="p1DashBar" style="width:100%"></i></div>
-    </div>
-
-    <div class="pill hud-center">
-      <div class="score" id="scoreVal">0</div>
-      <div class="sub">Wave <span id="waveVal">1</span> · <span id="comboVal">1.0x</span></div>
-      <div class="sub" style="margin-top:2px;color:var(--gold)">Best <span id="bestVal">0</span></div>
-    </div>
-
-    <div class="pill hidden" id="p2Panel">
-      <div style="display:flex;justify-content:space-between;gap:12px;">
-        <strong style="color:var(--p2)">P2</strong>
-        <span id="p2HpText">100</span>
-      </div>
-      <div class="bar bar-p2"><i id="p2HpBar" style="width:100%"></i></div>
-      <div class="bar bar-dash"><i id="p2DashBar" style="width:100%"></i></div>
-    </div>
+  <div id="lobby">
+    <input id="roomInput" placeholder="Room Code" value="ZERO-01" />
+    <input id="nameInput" placeholder="Player Name" value="Ghost" />
+    <button id="joinBtn">JOIN MATCH</button>
+    <button id="respawnBtn" style="display:none; background:#1f6feb;">RESPAWN</button>
   </div>
 
-  <div class="hud-bottom">
-    <div class="pill quest-mini" id="questMini">
-      <div class="q-title" id="questMiniTitle">Quest</div>
-      <div id="questMiniDesc" style="color:var(--muted)"></div>
-    </div>
-    <button class="touch-dash" id="touchDashBtn">DASH</button>
+  <div id="hud">
+    <span id="hpText">HP: 100</span>
+    <span id="ammoText">AMMO: 10</span>
+    <span id="killsText">KILLS: 0</span>
+    <span id="statusText">Status: Not Joined</span>
   </div>
-</div>
 
-<div class="banner" id="banner"></div>
+  <canvas id="game" width="700" height="450"></canvas>
+  <div class="hint">Controls: <b>WASD / Arrow Keys</b> to move &bull; <b>Mouse</b> to aim &bull; <b>Click</b> to shoot &bull; <b>R</b> to reload</div>
 
-<!-- START SCREEN -->
-<div class="overlay" id="startScreen">
-  <div class="card">
-    <div class="title">NEON DRIFT</div>
-    <div class="tagline">ARCADE SHOOTER · SOLO &amp; CO-OP</div>
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyJYnSH3k0jMdkt7TZIRIvPqV0hXg532PFN1ILX9R6mn0tyYC7pHC7ySHVowfk2WqQUxA/exec';
 
-    <div class="btn-stack">
-      <button class="btn-primary" id="btnSolo">SOLO MISSION</button>
-      <button class="btn-coop" id="btnLocalCoop">2P LOCAL CO-OP</button>
-      <button id="btnOpenOnline">ONLINE ROOM CO-OP</button>
-      <div class="btn-row">
-        <button style="flex:1" id="btnOpenQuests">QUESTS</button>
-        <button style="flex:1" id="btnOpenBoard">LEADERBOARD</button>
-      </div>
-    </div>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
 
-    <div class="controls-hint">
-      <b>P1:</b> WASD / Mouse / Touch · <b>Dash:</b> Shift / E / Click<br>
-      <b>P2:</b> Arrow Keys · <b>Dash:</b> Enter / M / Right Shift<br>
-      <b>Solo:</b> Space toggles auto-fire
-    </div>
-  </div>
-</div>
+    let joined = false;
+    let roomCode = '';
+    let playerName = '';
+    let me = { x: 150, y: 225, angle: 0, hp: 100, ammo: 10, kills: 0, status: 'playing', isShooting: false };
+    let players = [];
+    let tracers = [];
+    const keys = {};
 
-<!-- ONLINE LOBBY MODAL -->
-<div class="overlay hidden" id="onlineModal">
-  <div class="card">
-    <h2 style="text-align:center;margin-bottom:6px;letter-spacing:1px;">ONLINE ROOM CO-OP</h2>
-    <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px;">
-      Relay connected via Google Apps Script.
-    </p>
-
-    <div id="onlineMenuView">
-      <div class="btn-stack">
-        <button class="btn-primary" id="btnHostRoom">HOST ONLINE</button>
-        <div class="btn-row" style="align-items:center;">
-          <input type="text" id="joinCodeInput" maxlength="4" placeholder="CODE (E.G. A7K2)" style="flex:1" />
-          <button id="btnJoinRoom">JOIN</button>
-        </div>
-        <button class="btn-ghost" id="btnCloseOnline">BACK</button>
-      </div>
-    </div>
-
-    <div id="onlineLobbyView" class="hidden">
-      <div class="room-box">
-        <div class="sub">ROOM CODE</div>
-        <div class="room-code" id="lobbyRoomCode">----</div>
-        <div style="font-size:11px;color:var(--muted);">
-          <span class="status-dot" id="lobbyDot"></span>
-          <span id="lobbyStatus">Connecting to relay...</span>
-        </div>
-      </div>
-      <div class="btn-stack">
-        <div class="btn-row">
-          <button style="flex:1" class="btn-sm" id="btnCopyCode">COPY CODE</button>
-          <button style="flex:1" class="btn-sm" id="btnCopyLink">COPY LINK</button>
-        </div>
-        <button class="btn-primary" id="btnLaunchOnline">START MATCH</button>
-        <button class="btn-ghost" id="btnCancelLobby">CANCEL / BACK</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- QUESTS MODAL -->
-<div class="overlay hidden" id="questsModal">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h2 style="letter-spacing:1px;">SECTOR QUESTS</h2>
-      <span style="font-size:12px;color:var(--gold);font-weight:700;">Credits: <span id="creditsVal">0</span></span>
-    </div>
-    <div id="questsList"></div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="btn-ghost btn-danger btn-sm" id="btnResetQuests">Reset Quests</button>
-      <button style="flex:1" id="btnCloseQuests">CLOSE</button>
-    </div>
-  </div>
-</div>
-
-<!-- LEADERBOARD MODAL -->
-<div class="overlay hidden" id="boardModal">
-  <div class="card">
-    <h2 style="text-align:center;margin-bottom:12px;letter-spacing:1px;">SECTOR RANKINGS</h2>
-    <div class="tabs">
-      <button class="tab active" id="tabSolo">SOLO RANKINGS</button>
-      <button class="tab" id="tabCoop">CO-OP SQUADS</button>
-    </div>
-    <table>
-      <thead>
-        <tr><th>#</th><th>Callsign</th><th>Wave</th><th style="text-align:right">Score</th></tr>
-      </thead>
-      <tbody id="boardBody"></tbody>
-    </table>
-    <div class="btn-row" style="margin-top:14px;">
-      <button class="btn-ghost btn-danger btn-sm" id="btnResetBoard">Reset Board</button>
-      <button style="flex:1" id="btnCloseBoard">CLOSE</button>
-    </div>
-  </div>
-</div>
-
-<!-- GAME OVER MODAL -->
-<div class="overlay hidden" id="gameOverModal">
-  <div class="card">
-    <h2 style="text-align:center;color:var(--danger);letter-spacing:2px;">SYSTEM OFFLINE</h2>
-    <div style="text-align:center;margin:10px 0 16px;">
-      <div class="score" id="finalScore" style="font-size:32px;">0</div>
-      <div class="sub">Wave <span id="finalWave">1</span> · <span id="finalMode">Solo</span></div>
-    </div>
-
-    <div id="entryBox" class="hidden" style="margin-bottom:14px;">
-      <div class="sub" style="margin-bottom:6px;color:var(--ok);text-align:center;">NEW TOP 10 RECORD! ENTER CALLSIGN</div>
-      <div class="btn-row">
-        <input type="text" id="callsignInput" maxlength="14" placeholder="ACE-01" style="flex:1" />
-        <button class="btn-primary" id="btnSaveScore">SAVE</button>
-      </div>
-    </div>
-
-    <div class="btn-stack">
-      <button class="btn-primary" id="btnRetry">PLAY AGAIN</button>
-      <div class="btn-row">
-        <button style="flex:1" id="btnOverBoard">LEADERBOARD</button>
-        <button style="flex:1" id="btnOverMenu">MAIN MENU</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-(() => {
-  // ===== ONLINE RELAY (Google Apps Script) =====
-  const RELAY_URL = 'https://script.google.com/macros/s/AKfycbyhg9Fd2IVGDjewITJmOY933XJxYOngJDozmobKJLHgcpJZnTlj_eAMhTDRPMiZ5OLXfw/exec';
-  let netRole = null; // 'host' | 'guest' | null
-  let netRoom = '';
-  let netTimer = null;
-  let remoteState = null;
-
-  async function relayPost(role, data) {
-    if (!netRoom) return;
-    try {
-      await fetch(RELAY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ code: netRoom, role, data })
-      });
-    } catch (e) {
-      console.warn('Relay POST error:', e);
-    }
-  }
-
-  async function relayGet(code) {
-    try {
-      const res = await fetch(`${RELAY_URL}?action=get&code=${encodeURIComponent(code)}`);
-      return await res.json();
-    } catch (e) {
-      console.warn('Relay GET error:', e);
-      return { ok: false };
-    }
-  }
-
-  function stopNetSync() {
-    if (netTimer) { clearInterval(netTimer); netTimer = null; }
-  }
-
-  // ===== CANVAS =====
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  let W = 0, H = 0;
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  // ===== AUDIO (Web Audio API) =====
-  let audioCtx = null;
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  }
-  function beep(freq, dur = 0.08, type = 'triangle', vol = 0.06, slide = 0) {
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, now);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), now + dur);
-    g.gain.setValueAtTime(vol, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(now); o.stop(now + dur);
-  }
-  const sfx = {
-    shoot: () => beep(640, 0.05, 'square', 0.025, -240),
-    boom: (big) => beep(big ? 120 : 190, big ? 0.25 : 0.12, 'sawtooth', big ? 0.09 : 0.05, -100),
-    dash: () => beep(320, 0.18, 'triangle', 0.08, 420),
-    power: () => { beep(520, 0.08, 'sine', 0.06, 200); setTimeout(() => beep(780, 0.12, 'sine', 0.06, 240), 70); },
-    hit: () => beep(140, 0.14, 'sawtooth', 0.07, -70),
-    quest: () => { beep(587, 0.1, 'triangle', 0.07); setTimeout(() => beep(880, 0.18, 'triangle', 0.08), 90); }
-  };
-
-  // ===== STORAGE: LEADERBOARD & QUESTS =====
-  const KEY_SOLO = 'neonDriftLeaderboardSolo_v1';
-  const KEY_COOP = 'neonDriftLeaderboardCoop_v1';
-  const KEY_QUESTS = 'neonDriftQuests_v1';
-  const KEY_CREDITS = 'neonDriftCredits_v1';
-
-  const DEFAULT_SOLO = [
-    { name: 'NOVA-7', score: 18400, wave: 9 },
-    { name: 'VEX', score: 14200, wave: 7 },
-    { name: 'KIRA', score: 11500, wave: 6 },
-    { name: 'ORION', score: 8900, wave: 5 },
-    { name: 'ECHO', score: 6200, wave: 4 }
-  ];
-  const DEFAULT_COOP = [
-    { name: 'NOVA & VEX', score: 26800, wave: 11 },
-    { name: 'APEX DUO', score: 19400, wave: 8 },
-    { name: 'SKY & RAY', score: 13200, wave: 6 }
-  ];
-  const DEFAULT_QUESTS = [
-    { id: 'kills', name: 'First Blood', desc: 'Destroy 20 hostile ships', goal: 20, prog: 0, reward: 150, claimed: false },
-    { id: 'wave', name: 'Wave Rider', desc: 'Reach Wave 5', goal: 5, prog: 0, reward: 200, claimed: false },
-    { id: 'combo', name: 'Combo Master', desc: 'Hit a 5.0x multiplier', goal: 5, prog: 0, reward: 250, claimed: false },
-    { id: 'power', name: 'Power Scavenger', desc: 'Collect 5 power-ups', goal: 5, prog: 0, reward: 180, claimed: false },
-    { id: 'boss', name: 'Boss Slayer', desc: 'Defeat a Hex-Boss', goal: 1, prog: 0, reward: 400, claimed: false },
-    { id: 'coop', name: 'Wingman Synergy', desc: 'Play a Co-op match', goal: 1, prog: 0, reward: 220, claimed: false }
-  ];
-
-  function loadJSON(key, fallback) {
-    try { const v = JSON.parse(localStorage.getItem(key)); return v ?? structuredClone(fallback); }
-    catch { return structuredClone(fallback); }
-  }
-  function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
-
-  let boardSolo = loadJSON(KEY_SOLO, DEFAULT_SOLO);
-  let boardCoop = loadJSON(KEY_COOP, DEFAULT_COOP);
-  let quests = loadJSON(KEY_QUESTS, DEFAULT_QUESTS);
-  let credits = Number(localStorage.getItem(KEY_CREDITS) || 0);
-  let activeBoardTab = 'solo';
-  let lastSavedId = null;
-
-  function showBanner(msg) {
-    const b = document.getElementById('banner');
-    b.textContent = msg;
-    b.classList.add('show');
-    clearTimeout(b._t);
-    b._t = setTimeout(() => b.classList.remove('show'), 2600);
-  }
-
-  function advanceQuest(id, amount, isMax = false) {
-    const q = quests.find(x => x.id === id);
-    if (!q || q.prog >= q.goal) return;
-    q.prog = isMax ? Math.min(q.goal, Math.max(q.prog, amount)) : Math.min(q.goal, q.prog + amount);
-    if (q.prog >= q.goal) {
-      sfx.quest();
-      showBanner(`QUEST COMPLETE: ${q.name} (+${q.reward} CR)`);
-    }
-    saveJSON(KEY_QUESTS, quests);
-    updateQuestMini();
-  }
-
-  function updateQuestMini() {
-    const next = quests.find(q => !q.claimed) || quests[0];
-    document.getElementById('questMiniTitle').textContent = next.prog >= next.goal ? `${next.name} (CLAIM!)` : next.name;
-    document.getElementById('questMiniDesc').textContent = `${Math.floor(next.prog)}/${next.goal} · ${next.desc}`;
-  }
-
-  // ===== GAME STATE =====
-  let running = false;
-  let mode = 'solo'; // 'solo' | 'coop' | 'online'
-  let score = 0;
-  let wave = 1;
-  let waveKills = 0;
-  let waveTarget = 10;
-  let combo = 1.0;
-  let comboTimer = 0;
-  let autoFire = true;
-  let lastTime = 0;
-  let spawnTimer = 0;
-  let shake = 0;
-
-  let stars = [];
-  let players = [];
-  let lasers = [];
-  let enemies = [];
-  let eBullets = [];
-  let particles = [];
-  let powerUps = [];
-  let floats = [];
-
-  const keys = {};
-  const pointer = { x: W / 2, y: H / 2, active: false };
-
-  function initStars() {
-    stars = Array.from({ length: 110 }, () => ({
-      x: Math.random() * W, y: Math.random() * H,
-      r: Math.random() * 1.8 + 0.4, s: Math.random() * 45 + 18,
-      a: Math.random() * 0.6 + 0.3
-    }));
-  }
-  initStars();
-
-  function makePlayer(id, x, y, color) {
-    return {
-      id, x, y, vx: 0, vy: 0, r: 16, color,
-      hp: 100, maxHp: 100, alive: true,
-      fireCd: 0, rapid: 0, triple: 0, shield: 0,
-      dashCd: 0, dashTime: 0, invuln: 1.0,
-      reviveProg: 0
-    };
-  }
-
-  function startGame(selectedMode) {
-    ensureAudio();
-    mode = selectedMode;
-    running = true;
-    score = 0; wave = 1; waveKills = 0; waveTarget = mode === 'solo' ? 10 : 14;
-    combo = 1.0; comboTimer = 0; spawnTimer = 0.6; shake = 0;
-    lasers = []; enemies = []; eBullets = []; particles = []; powerUps = []; floats = [];
-    players = [];
-    remoteState = null;
-
-    if (mode === 'solo') {
-      players.push(makePlayer(1, W / 2, H * 0.72, '#38bdf8'));
-    } else {
-      players.push(makePlayer(1, W * 0.38, H * 0.72, '#38bdf8'));
-      players.push(makePlayer(2, W * 0.62, H * 0.72, '#f472b6'));
-      advanceQuest('coop', 1);
-    }
-
-    document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
-    document.getElementById('hud').classList.remove('hidden');
-    document.getElementById('p2Panel').classList.toggle('hidden', mode === 'solo');
-    document.getElementById('touchDashBtn').classList.add('active');
-    updateHUD();
-    updateQuestMini();
-
-    if (mode === 'online' && netRoom && netRole) {
-      startInGameSync();
-    }
-
-    lastTime = performance.now();
-    requestAnimationFrame(loop);
-  }
-
-  function startInGameSync() {
-    stopNetSync();
-    netTimer = setInterval(async () => {
-      if (!running || mode !== 'online') return;
-      const me = netRole === 'host' ? players[0] : players[1];
-      if (!me) return;
-
-      await relayPost(netRole, {
-        status: 'playing',
-        nx: +(me.x / W).toFixed(3),
-        ny: +(me.y / H).toFixed(3),
-        hp: Math.ceil(me.hp),
-        alive: me.alive,
-        score: netRole === 'host' ? score : undefined,
-        wave: netRole === 'host' ? wave : undefined
-      });
-
-      const res = await relayGet(netRoom);
-      if (!res || !res.ok) return;
-      const raw = netRole === 'host' ? res.guestData : res.hostData;
-      if (!raw) return;
-      try {
-        remoteState = JSON.parse(raw);
-      } catch {}
-    }, 900);
-  }
-
-  // ===== HELPERS =====
-  function boom(x, y, color, count = 14, speed = 170) {
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const v = (Math.random() * 0.8 + 0.2) * speed;
-      particles.push({
-        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-        life: Math.random() * 0.45 + 0.2, maxLife: 0.65,
-        r: Math.random() * 3 + 1.5, color
-      });
-    }
-  }
-  function addFloat(x, y, text, color = '#fff') {
-    floats.push({ x, y, text, color, life: 0.8 });
-  }
-  function triggerDash(p) {
-    if (!p || !p.alive || p.dashCd > 0) return;
-    p.dashCd = 2.6;
-    p.dashTime = 0.22;
-    p.invuln = Math.max(p.invuln, 0.35);
-    sfx.dash();
-    boom(p.x, p.y, '#a855f7', 18, 220);
-    eBullets = eBullets.filter(b => Math.hypot(b.x - p.x, b.y - p.y) > 150);
-    for (const e of enemies) {
-      if (Math.hypot(e.x - p.x, e.y - p.y) < 160) e.hp -= 22;
-    }
-  }
-
-  function spawnEnemy() {
-    const isBoss = wave % 5 === 0 && !enemies.some(e => e.type === 'boss') && waveKills >= waveTarget - 1;
-    if (isBoss) {
-      enemies.push({
-        type: 'boss', x: W / 2, y: -70, vx: 65, vy: 45,
-        r: 44, hp: 220 + wave * 35, maxHp: 220 + wave * 35,
-        color: '#fb7185', fireCd: 1.2, pts: 1500
-      });
-      addFloat(W / 2, 110, 'HEX-BOSS INCOMING', '#fb7185');
-      return;
-    }
-    const r = Math.random();
-    const x = Math.random() * (W - 60) + 30;
-    if (r < 0.35) {
-      enemies.push({ type: 'rock', x, y: -30, vx: (Math.random() - 0.5) * 40, vy: 70 + wave * 6, r: 22, hp: 18 + wave * 2, maxHp: 18 + wave * 2, color: '#94a3b8', fireCd: 99, pts: 100 });
-    } else if (r < 0.68) {
-      enemies.push({ type: 'chaser', x, y: -30, vx: 0, vy: 95 + wave * 7, r: 15, hp: 14 + wave * 2, maxHp: 14 + wave * 2, color: '#f97316', fireCd: 99, pts: 150 });
-    } else if (r < 0.88) {
-      enemies.push({ type: 'shooter', x, y: -30, vx: (Math.random() - 0.5) * 50, vy: 58 + wave * 4, r: 17, hp: 22 + wave * 3, maxHp: 22 + wave * 3, color: '#c084fc', fireCd: 1.5, pts: 220 });
-    } else {
-      enemies.push({ type: 'dasher', x, y: -30, vx: 0, vy: 175 + wave * 9, r: 14, hp: 12 + wave * 2, maxHp: 12 + wave * 2, color: '#f43f5e', fireCd: 99, pts: 200 });
-    }
-  }
-
-  function spawnPowerUp(x, y) {
-    const types = ['rapid', 'triple', 'shield', 'heal'];
-    const colors = { rapid: '#fbbf24', triple: '#38bdf8', shield: '#34d399', heal: '#fb7185' };
-    const t = types[Math.floor(Math.random() * types.length)];
-    powerUps.push({ x, y, type: t, color: colors[t], vy: 75, r: 12, life: 10 });
-  }
-
-  // ===== UPDATE & DRAW =====
-  function update(dt) {
-    shake = Math.max(0, shake - dt * 18);
-    if (comboTimer > 0) {
-      comboTimer -= dt;
-      if (comboTimer <= 0) combo = 1.0;
-    }
-
-    for (const s of stars) {
-      s.y += s.s * dt;
-      if (s.y > H) { s.y = -4; s.x = Math.random() * W; }
-    }
-
-    const speed = 340;
-    for (const p of players) {
-      if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
-      if (p.dashTime > 0) p.dashTime = Math.max(0, p.dashTime - dt);
-      if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
-      if (p.rapid > 0) p.rapid = Math.max(0, p.rapid - dt);
-      if (p.triple > 0) p.triple = Math.max(0, p.triple - dt);
-      if (p.shield > 0) p.shield = Math.max(0, p.shield - dt);
-
-      const isRemote = mode === 'online' && ((netRole === 'host' && p.id === 2) || (netRole === 'guest' && p.id === 1));
-      if (isRemote) {
-        if (remoteState && typeof remoteState.nx === 'number') {
-          const tx = remoteState.nx * W, ty = remoteState.ny * H;
-          p.x += (tx - p.x) * Math.min(1, dt * 6);
-          p.y += (ty - p.y) * Math.min(1, dt * 6);
-          if (typeof remoteState.hp === 'number') p.hp = remoteState.hp;
-          if (typeof remoteState.alive === 'boolean') p.alive = remoteState.alive;
-        }
-        if (p.alive) {
-          p.fireCd -= dt;
-          if (p.fireCd <= 0) {
-            p.fireCd = 0.16;
-            lasers.push({ x: p.x, y: p.y - p.r, vx: 0, vy: -620, color: p.color, dmg: 12 });
-          }
-        }
-        continue;
+    // Input listeners
+    window.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key.toLowerCase() === 'r' && joined && me.status === 'playing') {
+        me.ammo = 10;
+        syncMe(false);
+        updateHUD();
       }
-
-      if (!p.alive) continue;
-
-      let mx = 0, my = 0;
-      const useLocalP1 = (mode === 'solo') || (mode === 'coop' && p.id === 1) || (mode === 'online' && netRole === 'host' && p.id === 1) || (mode === 'online' && netRole === 'guest' && p.id === 2);
-
-      if (useLocalP1) {
-        if (keys['KeyW']) my -= 1;
-        if (keys['KeyS']) my += 1;
-        if (keys['KeyA']) mx -= 1;
-        if (keys['KeyD']) mx += 1;
-        if (mode === 'solo' || mode === 'online') {
-          if (keys['ArrowUp']) my -= 1;
-          if (keys['ArrowDown']) my += 1;
-          if (keys['ArrowLeft']) mx -= 1;
-          if (keys['ArrowRight']) mx += 1;
-        }
-        if (pointer.active && mx === 0 && my === 0) {
-          const dx = pointer.x - p.x, dy = pointer.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d > 6) { mx = dx / d; my = dy / d; }
-        }
-      } else {
-        if (keys['ArrowUp']) my -= 1;
-        if (keys['ArrowDown']) my += 1;
-        if (keys['ArrowLeft']) mx -= 1;
-        if (keys['ArrowRight']) mx += 1;
-      }
-
-      const len = Math.hypot(mx, my);
-      if (len > 1) { mx /= len; my /= len; }
-      const mult = p.dashTime > 0 ? 2.4 : 1.0;
-      p.x = Math.max(p.r, Math.min(W - p.r, p.x + mx * speed * mult * dt));
-      p.y = Math.max(p.r, Math.min(H - p.r, p.y + my * speed * mult * dt));
-
-      p.fireCd -= dt;
-      if ((mode !== 'solo' || autoFire) && p.fireCd <= 0) {
-        p.fireCd = p.rapid > 0 ? 0.09 : 0.16;
-        const shots = p.triple > 0 ? [-0.22, 0, 0.22] : [0];
-        for (const ang of shots) {
-          lasers.push({
-            x: p.x, y: p.y - p.r,
-            vx: Math.sin(ang) * 620, vy: -Math.cos(ang) * 620,
-            color: p.color, dmg: 12
-          });
-        }
-        sfx.shoot();
-      }
-    }
-
-    // Co-op revive beacon
-    if (players.length === 2) {
-      const [a, b] = players;
-      if (a.alive && !b.alive && Math.hypot(a.x - b.x, a.y - b.y) < 70) {
-        b.reviveProg += dt;
-        if (b.reviveProg >= 1.5) {
-          b.alive = true; b.hp = 60; b.reviveProg = 0; b.invuln = 2;
-          sfx.power(); addFloat(b.x, b.y - 20, 'REVIVED!', '#34d399');
-        }
-      } else if (b.alive && !a.alive && Math.hypot(a.x - b.x, a.y - b.y) < 70) {
-        a.reviveProg += dt;
-        if (a.reviveProg >= 1.5) {
-          a.alive = true; a.hp = 60; a.reviveProg = 0; a.invuln = 2;
-          sfx.power(); addFloat(a.x, a.y - 20, 'REVIVED!', '#34d399');
-        }
-      }
-    }
-
-    spawnTimer -= dt;
-    if (spawnTimer <= 0) {
-      spawnEnemy();
-      spawnTimer = Math.max(0.32, 1.15 - wave * 0.06);
-    }
-
-    for (let i = lasers.length - 1; i >= 0; i--) {
-      const l = lasers[i];
-      l.x += l.vx * dt; l.y += l.vy * dt;
-      if (l.y < -20 || l.x < -20 || l.x > W + 20) lasers.splice(i, 1);
-    }
-
-    for (let i = eBullets.length - 1; i >= 0; i--) {
-      const b = eBullets[i];
-      b.x += b.vx * dt; b.y += b.vy * dt;
-      if (b.y > H + 20 || b.x < -20 || b.x > W + 20) { eBullets.splice(i, 1); continue; }
-      for (const p of players) {
-        if (p.alive && Math.hypot(b.x - p.x, b.y - p.y) < p.r + 5) {
-          eBullets.splice(i, 1);
-          damagePlayer(p, 16);
-          break;
-        }
-      }
-    }
-
-    let tetherOn = false;
-    if (players.length === 2 && players[0].alive && players[1].alive) {
-      tetherOn = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y) < 260;
-    }
-
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      const target = players.find(p => p.alive);
-      if (e.type === 'chaser' && target) {
-        e.vx += Math.sign(target.x - e.x) * 90 * dt;
-        e.vx = Math.max(-140, Math.min(140, e.vx));
-      } else if (e.type === 'boss') {
-        if (e.y > 110) e.vy = 0;
-        if (e.x < 60 || e.x > W - 60) e.vx *= -1;
-        e.fireCd -= dt;
-        if (e.fireCd <= 0) {
-          e.fireCd = 1.1;
-          for (let a = -0.5; a <= 0.5; a += 0.25) {
-            eBullets.push({ x: e.x, y: e.y + 30, vx: Math.sin(a) * 200, vy: Math.cos(a) * 200 });
-          }
-        }
-      } else if (e.type === 'shooter') {
-        e.fireCd -= dt;
-        if (e.fireCd <= 0 && target) {
-          e.fireCd = 2.0;
-          const ang = Math.atan2(target.y - e.y, target.x - e.x);
-          eBullets.push({ x: e.x, y: e.y + e.r, vx: Math.cos(ang) * 210, vy: Math.sin(ang) * 210 });
-        }
-      }
-      e.x += e.vx * dt; e.y += e.vy * dt;
-
-      if (tetherOn && distToSeg(e.x, e.y, players[0].x, players[0].y, players[1].x, players[1].y) < e.r + 6) {
-        e.hp -= 55 * dt;
-      }
-
-      for (let j = lasers.length - 1; j >= 0; j--) {
-        const l = lasers[j];
-        if (Math.hypot(l.x - e.x, l.y - e.y) < e.r + 6) {
-          e.hp -= l.dmg;
-          lasers.splice(j, 1);
-          boom(l.x, l.y, e.color, 4, 80);
-          break;
-        }
-      }
-
-      for (const p of players) {
-        if (p.alive && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r - 4) {
-          damagePlayer(p, e.type === 'boss' ? 30 : 22);
-          if (e.type !== 'boss') e.hp = 0;
-        }
-      }
-
-      if (e.hp <= 0) {
-        const isBoss = e.type === 'boss';
-        sfx.boom(isBoss);
-        boom(e.x, e.y, e.color, isBoss ? 40 : 14, isBoss ? 260 : 160);
-        if (isBoss) shake = 12;
-        combo = Math.min(10, +(combo + 0.2).toFixed(1));
-        comboTimer = 3.2;
-        const pts = Math.round(e.pts * combo);
-        score += pts;
-        addFloat(e.x, e.y, `+${pts}`, isBoss ? '#fbbf24' : '#fff');
-        advanceQuest('kills', 1);
-        advanceQuest('combo', combo, true);
-        if (isBoss) advanceQuest('boss', 1);
-        if (Math.random() < (isBoss ? 1 : 0.14)) spawnPowerUp(e.x, e.y);
-
-        waveKills++;
-        if (waveKills >= waveTarget) {
-          wave++; waveKills = 0; waveTarget = Math.round(waveTarget * 1.25);
-          advanceQuest('wave', wave, true);
-          addFloat(W / 2, H * 0.25, `WAVE ${wave}`, '#38bdf8');
-        }
-        enemies.splice(i, 1);
-        continue;
-      }
-      if (e.y > H + 80) enemies.splice(i, 1);
-    }
-
-    for (let i = powerUps.length - 1; i >= 0; i--) {
-      const pu = powerUps[i];
-      pu.y += pu.vy * dt; pu.life -= dt;
-      let picked = false;
-      for (const p of players) {
-        if (p.alive && Math.hypot(p.x - pu.x, p.y - pu.y) < p.r + pu.r + 6) {
-          sfx.power();
-          if (pu.type === 'rapid') p.rapid = 7;
-          if (pu.type === 'triple') p.triple = 7;
-          if (pu.type === 'shield') p.shield = 8;
-          if (pu.type === 'heal') p.hp = Math.min(p.maxHp, p.hp + 35);
-          addFloat(p.x, p.y - 18, pu.type.toUpperCase(), pu.color);
-          advanceQuest('power', 1);
-          picked = true; break;
-        }
-      }
-      if (picked || pu.life <= 0 || pu.y > H + 30) powerUps.splice(i, 1);
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-      if (pt.life <= 0) particles.splice(i, 1);
-    }
-    for (let i = floats.length - 1; i >= 0; i--) {
-      const f = floats[i];
-      f.y -= 38 * dt; f.life -= dt;
-      if (f.life <= 0) floats.splice(i, 1);
-    }
-
-    updateHUD();
-    if (players.every(p => !p.alive)) endGame();
-  }
-
-  function damagePlayer(p, dmg) {
-    if (p.invuln > 0) return;
-    if (p.shield > 0) { p.shield = 0; p.invuln = 0.6; boom(p.x, p.y, '#34d399', 10, 140); return; }
-    p.hp -= dmg; p.invuln = 0.65; shake = 6;
-    sfx.hit(); boom(p.x, p.y, p.color, 10, 140);
-    if (p.hp <= 0) {
-      p.hp = 0; p.alive = false;
-      boom(p.x, p.y, p.color, 26, 220);
-    }
-  }
-
-  function distToSeg(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1, dy = y2 - y1;
-    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1)));
-    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-  }
-
-  function draw() {
-    ctx.save();
-    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-    ctx.fillStyle = '#050814';
-    ctx.fillRect(0, 0, W, H);
-
-    for (const s of stars) {
-      ctx.globalAlpha = s.a;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(s.x, s.y, s.r, s.r);
-    }
-    ctx.globalAlpha = 1;
-
-    if (players.length === 2 && players[0].alive && players[1].alive) {
-      if (Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y) < 260) {
-        ctx.strokeStyle = 'rgba(168,85,247,0.75)';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(players[0].x, players[0].y); ctx.lineTo(players[1].x, players[1].y); ctx.stroke();
-      }
-    }
-
-    for (const l of lasers) {
-      ctx.fillStyle = l.color;
-      ctx.fillRect(l.x - 2, l.y - 8, 4, 14);
-    }
-
-    ctx.fillStyle = '#fb7185';
-    for (const b of eBullets) {
-      ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill();
-    }
-
-    for (const pu of powerUps) {
-      ctx.strokeStyle = pu.color; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = pu.color; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(pu.type[0].toUpperCase(), pu.x, pu.y + 3.5);
-    }
-
-    for (const e of enemies) {
-      ctx.fillStyle = e.color;
-      ctx.beginPath();
-      if (e.type === 'boss') {
-        for (let i = 0; i < 6; i++) {
-          const a = (Math.PI / 3) * i;
-          const vx = e.x + Math.cos(a) * e.r, vy = e.y + Math.sin(a) * e.r;
-          i === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
-        }
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(e.x - 36, e.y - e.r - 12, 72, 6);
-        ctx.fillStyle = '#fb7185'; ctx.fillRect(e.x - 36, e.y - e.r - 12, 72 * (e.hp / e.maxHp), 6);
-      } else {
-        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    for (const p of players) {
-      if (!p.alive) {
-        ctx.strokeStyle = p.color; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        continue;
-      }
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      if (p.invuln > 0 && Math.floor(p.invuln * 16) % 2 === 0) ctx.globalAlpha = 0.5;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.moveTo(0, -p.r - 4);
-      ctx.lineTo(p.r, p.r);
-      ctx.lineTo(0, p.r * 0.5);
-      ctx.lineTo(-p.r, p.r);
-      ctx.closePath(); ctx.fill();
-      if (p.shield > 0) {
-        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(0, 0, p.r + 7, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    for (const pt of particles) {
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-    for (const f of floats) {
-      ctx.globalAlpha = Math.max(0, f.life / 0.8);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y);
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
-  }
-
-  function updateHUD() {
-    document.getElementById('scoreVal').textContent = score.toLocaleString();
-    document.getElementById('waveVal').textContent = wave;
-    document.getElementById('comboVal').textContent = combo.toFixed(1) + 'x';
-    const board = mode === 'solo' ? boardSolo : boardCoop;
-    document.getElementById('bestVal').textContent = (board[0]?.score || 0).toLocaleString();
-    if (players[0]) {
-      document.getElementById('p1HpText').textContent = Math.ceil(players[0].hp);
-      document.getElementById('p1HpBar').style.width = (players[0].hp / players[0].maxHp * 100) + '%';
-      document.getElementById('p1DashBar').style.width = ((1 - players[0].dashCd / 2.6) * 100) + '%';
-    }
-    if (players[1]) {
-      document.getElementById('p2HpText').textContent = Math.ceil(players[1].hp);
-      document.getElementById('p2HpBar').style.width = (players[1].hp / players[1].maxHp * 100) + '%';
-      document.getElementById('p2DashBar').style.width = ((1 - players[1].dashCd / 2.6) * 100) + '%';
-    }
-  }
-
-  function loop(now) {
-    if (!running) return;
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    update(dt);
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  function endGame() {
-    running = false;
-    stopNetSync();
-    document.getElementById('touchDashBtn').classList.remove('active');
-    document.getElementById('finalScore').textContent = score.toLocaleString();
-    document.getElementById('finalWave').textContent = wave;
-    document.getElementById('finalMode').textContent = mode === 'solo' ? 'Solo' : (mode === 'online' ? 'Online Co-op' : 'Local Co-op');
-    const board = mode === 'solo' ? boardSolo : boardCoop;
-    const qualifies = score > 0 && (board.length < 10 || score > board[board.length - 1].score);
-    document.getElementById('entryBox').classList.toggle('hidden', !qualifies);
-    document.getElementById('gameOverModal').classList.remove('hidden');
-  }
-
-  // ===== UI HANDLERS =====
-  function renderBoard() {
-    const list = activeBoardTab === 'solo' ? boardSolo : boardCoop;
-    document.getElementById('tabSolo').classList.toggle('active', activeBoardTab === 'solo');
-    document.getElementById('tabCoop').classList.toggle('active', activeBoardTab === 'coop');
-    document.getElementById('boardBody').innerHTML = list.map((r, i) => `
-      <tr class="${r.id && r.id === lastSavedId ? 'highlight' : ''}">
-        <td>#${i + 1}</td>
-        <td>${r.name}${r.id && r.id === lastSavedId ? '<span class="badge">NEW</span>' : ''}</td>
-        <td>${r.wave}</td>
-        <td style="text-align:right;font-weight:700">${r.score.toLocaleString()}</td>
-      </tr>
-    `).join('');
-  }
-
-  function renderQuests() {
-    document.getElementById('creditsVal').textContent = credits;
-    document.getElementById('questsList').innerHTML = quests.map(q => {
-      const done = q.prog >= q.goal;
-      return `
-        <div class="quest-item">
-          <div>
-            <div class="q-name">${q.name}</div>
-            <div class="q-desc">${q.desc}</div>
-            <div class="q-prog">${Math.floor(q.prog)}/${q.goal} · +${q.reward} CR</div>
-          </div>
-          ${q.claimed
-            ? '<span style="font-size:11px;color:var(--ok);font-weight:700;">CLAIMED</span>'
-            : done
-              ? `<button class="btn-primary btn-sm" data-claim="${q.id}">CLAIM</button>`
-              : '<span style="font-size:11px;color:var(--muted);">ACTIVE</span>'}
-        </div>`;
-    }).join('');
-    document.querySelectorAll('[data-claim]').forEach(btn => {
-      btn.onclick = () => {
-        const q = quests.find(x => x.id === btn.dataset.claim);
-        if (q && !q.claimed && q.prog >= q.goal) {
-          q.claimed = true; credits += q.reward;
-          saveJSON(KEY_QUESTS, quests);
-          localStorage.setItem(KEY_CREDITS, String(credits));
-          sfx.quest(); renderQuests(); updateQuestMini();
-        }
-      };
     });
-  }
+    window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
 
-  document.getElementById('btnSolo').onclick = () => startGame('solo');
-  document.getElementById('btnLocalCoop').onclick = () => startGame('coop');
-  document.getElementById('btnRetry').onclick = () => startGame(mode);
-  document.getElementById('btnOverMenu').onclick = () => {
-    stopNetSync();
-    document.getElementById('gameOverModal').classList.add('hidden');
-    document.getElementById('hud').classList.add('hidden');
-    document.getElementById('startScreen').classList.remove('hidden');
-  };
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      me.angle = Math.atan2(my - me.y, mx - me.x) * (180 / Math.PI);
+    });
 
-  document.getElementById('btnOpenBoard').onclick = () => { renderBoard(); document.getElementById('boardModal').classList.remove('hidden'); };
-  document.getElementById('btnOverBoard').onclick = () => { activeBoardTab = mode === 'solo' ? 'solo' : 'coop'; renderBoard(); document.getElementById('boardModal').classList.remove('hidden'); };
-  document.getElementById('btnCloseBoard').onclick = () => document.getElementById('boardModal').classList.add('hidden');
-  document.getElementById('tabSolo').onclick = () => { activeBoardTab = 'solo'; renderBoard(); };
-  document.getElementById('tabCoop').onclick = () => { activeBoardTab = 'coop'; renderBoard(); };
-  let resetConfirm = false;
-  document.getElementById('btnResetBoard').onclick = (e) => {
-    if (!resetConfirm) { resetConfirm = true; e.target.textContent = 'Confirm Reset?'; setTimeout(() => { resetConfirm = false; e.target.textContent = 'Reset Board'; }, 2500); return; }
-    if (activeBoardTab === 'solo') { boardSolo = structuredClone(DEFAULT_SOLO); saveJSON(KEY_SOLO, boardSolo); }
-    else { boardCoop = structuredClone(DEFAULT_COOP); saveJSON(KEY_COOP, boardCoop); }
-    resetConfirm = false; e.target.textContent = 'Reset Board'; renderBoard();
-  };
+    canvas.addEventListener('mousedown', () => {
+      if (!joined || me.status !== 'playing' || me.ammo <= 0) return;
+      shoot();
+    });
 
-  function saveScore() {
-    const raw = (document.getElementById('callsignInput').value || '').trim().toUpperCase();
-    const name = raw || (mode === 'solo' ? 'ACE-01' : 'P1 & P2');
-    const id = Date.now();
-    lastSavedId = id;
-    const entry = { id, name, score, wave };
-    const board = mode === 'solo' ? boardSolo : boardCoop;
-    board.push(entry);
-    board.sort((a, b) => b.score - a.score);
-    board.splice(10);
-    saveJSON(mode === 'solo' ? KEY_SOLO : KEY_COOP, board);
-    document.getElementById('entryBox').classList.add('hidden');
-    activeBoardTab = mode === 'solo' ? 'solo' : 'coop';
-    renderBoard();
-    document.getElementById('boardModal').classList.remove('hidden');
-  }
-  document.getElementById('btnSaveScore').onclick = saveScore;
-  document.getElementById('callsignInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveScore(); });
+    document.getElementById('joinBtn').addEventListener('click', async () => {
+      roomCode = document.getElementById('roomInput').value.trim();
+      playerName = document.getElementById('nameInput').value.trim();
+      if (!roomCode || !playerName) return alert('Enter a Room Code and Player Name');
 
-  document.getElementById('btnOpenQuests').onclick = () => { renderQuests(); document.getElementById('questsModal').classList.remove('hidden'); };
-  document.getElementById('btnCloseQuests').onclick = () => document.getElementById('questsModal').classList.add('hidden');
-  document.getElementById('btnResetQuests').onclick = () => {
-    quests = structuredClone(DEFAULT_QUESTS);
-    saveJSON(KEY_QUESTS, quests);
-    renderQuests(); updateQuestMini();
-  };
+      me.x = 80 + Math.random() * (canvas.width - 160);
+      me.y = 80 + Math.random() * (canvas.height - 160);
+      me.hp = 100;
+      me.ammo = 10;
+      me.status = 'playing';
+      joined = true;
 
-  // ===== ONLINE LOBBY =====
-  function randomCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  }
-  async function openLobby(code, role) {
-    netRoom = code;
-    netRole = role;
-    document.getElementById('lobbyRoomCode').textContent = code;
-    document.getElementById('onlineMenuView').classList.add('hidden');
-    document.getElementById('onlineLobbyView').classList.remove('hidden');
-    document.getElementById('lobbyDot').classList.remove('ok');
-    document.getElementById('lobbyStatus').textContent = 'Connecting to relay...';
+      document.getElementById('statusText').textContent = `Status: Syncing...`;
+      await syncMe(false);
+      await fetchRoom();
+      document.getElementById('statusText').textContent = `Status: In ${roomCode}`;
+      document.getElementById('respawnBtn').style.display = 'inline-block';
 
-    await relayPost(role, { status: 'waiting', joined: true, t: Date.now() });
-    document.getElementById('lobbyDot').classList.add('ok');
-    document.getElementById('lobbyStatus').textContent = role === 'host'
-      ? 'Connected to relay · Waiting for P2...'
-      : 'Connected to relay · Joined room!';
+      // Poll other players every 1 second
+      setInterval(fetchRoom, 1000);
+      // Send your position every 0.8 seconds
+      setInterval(() => { if (joined) syncMe(false); }, 800);
+    });
 
-    stopNetSync();
-    netTimer = setInterval(async () => {
-      const res = await relayGet(netRoom);
-      if (!res || !res.ok) return;
-      const otherRaw = netRole === 'host' ? res.guestData : res.hostData;
-      if (!otherRaw) return;
+    document.getElementById('respawnBtn').addEventListener('click', () => {
+      me.x = 80 + Math.random() * (canvas.width - 160);
+      me.y = 80 + Math.random() * (canvas.height - 160);
+      me.hp = 100;
+      me.ammo = 10;
+      me.status = 'playing';
+      syncMe(false);
+      updateHUD();
+    });
+
+    // API Helpers
+    async function syncMe(shooting) {
       try {
-        const other = JSON.parse(otherRaw);
-        if (netRole === 'host' && other.joined) {
-          document.getElementById('lobbyStatus').textContent = 'P2 joined! Ready to start match.';
-        }
-        if (netRole === 'guest' && other.status === 'playing' && !running) {
-          startGame('online');
-        }
-      } catch {}
-    }, 1500);
-  }
-
-  document.getElementById('btnOpenOnline').onclick = () => {
-    stopNetSync();
-    document.getElementById('onlineMenuView').classList.remove('hidden');
-    document.getElementById('onlineLobbyView').classList.add('hidden');
-    document.getElementById('onlineModal').classList.remove('hidden');
-  };
-  document.getElementById('btnCloseOnline').onclick = () => {
-    stopNetSync();
-    document.getElementById('onlineModal').classList.add('hidden');
-  };
-  document.getElementById('btnHostRoom').onclick = () => openLobby(randomCode(), 'host');
-  document.getElementById('btnJoinRoom').onclick = () => {
-    const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-    if (code.length < 4) return showBanner('Enter a 4-character room code');
-    openLobby(code, 'guest');
-  };
-  document.getElementById('btnCopyCode').onclick = () => {
-    navigator.clipboard?.writeText(netRoom);
-    showBanner(`Copied code: ${netRoom}`);
-  };
-  document.getElementById('btnCopyLink').onclick = () => {
-    const url = `${location.origin}${location.pathname}?room=${netRoom}`;
-    navigator.clipboard?.writeText(url);
-    showBanner('Copied share link!');
-  };
-  document.getElementById('btnCancelLobby').onclick = () => {
-    stopNetSync();
-    netRoom = ''; netRole = null;
-    document.getElementById('onlineLobbyView').classList.add('hidden');
-    document.getElementById('onlineMenuView').classList.remove('hidden');
-  };
-  document.getElementById('btnLaunchOnline').onclick = async () => {
-    if (netRoom && netRole) {
-      await relayPost(netRole, { status: 'playing', joined: true, t: Date.now() });
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'update',
+            room_code: roomCode,
+            player_name: playerName,
+            status: me.status,
+            hp: me.hp,
+            ammo: me.ammo,
+            kills: me.kills,
+            current_x: Math.round(me.x),
+            current_y: Math.round(me.y),
+            aim_angle: Math.round(me.angle),
+            is_shooting: shooting
+          })
+        });
+      } catch (err) {
+        console.error('Sync failed:', err);
+      }
     }
-    startGame('online');
-  };
 
-  const urlRoom = new URLSearchParams(location.search).get('room');
-  if (urlRoom) {
-    document.getElementById('joinCodeInput').value = urlRoom.toUpperCase().slice(0, 4);
-    document.getElementById('onlineModal').classList.remove('hidden');
-  }
+    async function fetchRoom() {
+      try {
+        const res = await fetch(`${API_URL}?room_code=${encodeURIComponent(roomCode)}`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          players = data.players;
+          const serverMe = players.find(p => p.player_name === playerName);
+          if (serverMe) {
+            me.hp = Number(serverMe.hp);
+            me.kills = Number(serverMe.kills);
+            me.status = serverMe.status;
+          }
+          updateHUD();
+        }
+      } catch (err) {
+        console.error('Fetch failed:', err);
+      }
+    }
 
-  // ===== INPUT =====
-  window.addEventListener('keydown', e => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && running) e.preventDefault();
-    keys[e.code] = true;
-    if (!running) return;
-    const localP = (mode === 'online' && netRole === 'guest') ? players[1] : players[0];
-    if (e.code === 'Space' && mode === 'solo') autoFire = !autoFire;
-    if (e.code === 'ShiftLeft' || e.code === 'KeyE') triggerDash(localP);
-    if (e.code === 'ShiftRight' || e.code === 'KeyM' || e.code === 'Enter') triggerDash(mode === 'coop' ? players[1] : localP);
-  });
-  window.addEventListener('keyup', e => { keys[e.code] = false; });
+    async function reportHit(targetName) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'hit',
+            room_code: roomCode,
+            player_name: playerName,
+            target_name: targetName,
+            damage: 25
+          })
+        });
+      } catch (err) {
+        console.error('Hit report failed:', err);
+      }
+    }
 
-  canvas.addEventListener('pointerdown', e => {
-    pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY;
-    const localP = (mode === 'online' && netRole === 'guest') ? players[1] : players[0];
-    if (running && e.button === 0) triggerDash(localP);
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (pointer.active || mode === 'solo') { pointer.x = e.clientX; pointer.y = e.clientY; }
-  });
-  canvas.addEventListener('pointerup', () => { pointer.active = false; });
-  document.getElementById('touchDashBtn').addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    const localP = (mode === 'online' && netRole === 'guest') ? players[1] : players[0];
-    triggerDash(localP);
-  });
-})();
-</script>
+    function shoot() {
+      me.ammo--;
+      me.isShooting = true;
+      updateHUD();
+
+      const rad = me.angle * (Math.PI / 180);
+      const endX = me.x + Math.cos(rad) * 700;
+      const endY = me.y + Math.sin(rad) * 700;
+      tracers.push({ x1: me.x, y1: me.y, x2: endX, y2: endY, life: 10 });
+
+      // Simple line-circle hit check against other players
+      players.forEach(p => {
+        if (p.player_name === playerName || p.status === 'dead') return;
+        const px = Number(p.current_x);
+        const py = Number(p.current_y);
+        const dist = pointToLineDistance(px, py, me.x, me.y, endX, endY);
+        const dot = (px - me.x) * Math.cos(rad) + (py - me.y) * Math.sin(rad);
+        if (dot > 0 && dist < 20) {
+          reportHit(p.player_name);
+        }
+      });
+
+      syncMe(true);
+      setTimeout(() => { me.isShooting = false; }, 150);
+    }
+
+    function pointToLineDistance(px, py, x1, y1, x2, y2) {
+      const A = px - x1, B = py - y1, C = x2 - x1, D = y2 - y1;
+      const dot = A * C + B * D;
+      const lenSq = C * C + D * D;
+      let param = lenSq !== 0 ? dot / lenSq : -1;
+      let xx = param < 0 ? x1 : param > 1 ? x2 : x1 + param * C;
+      let yy = param < 0 ? y1 : param > 1 ? y2 : y1 + param * D;
+      return Math.hypot(px - xx, py - yy);
+    }
+
+    function updateHUD() {
+      document.getElementById('hpText').textContent = `HP: ${me.hp}`;
+      document.getElementById('ammoText').textContent = `AMMO: ${me.ammo}${me.ammo === 0 ? ' (Press R)' : ''}`;
+      document.getElementById('killsText').textContent = `KILLS: ${me.kills}`;
+      if (me.status === 'dead') {
+        document.getElementById('statusText').textContent = 'Status: ELIMINATED';
+      }
+    }
+
+    function drawPlayer(x, y, angleDeg, name, hp, isSelf, isShooting) {
+      const rad = angleDeg * (Math.PI / 180);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rad);
+
+      // Gun barrel
+      ctx.fillStyle = isShooting ? '#facc15' : '#8b949e';
+      ctx.fillRect(0, -4, 24, 8);
+
+      // Body
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fillStyle = isSelf ? '#58a6ff' : '#f85149';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Name & HP bar
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, x, y - 24);
+
+      ctx.fillStyle = '#30363d';
+      ctx.fillRect(x - 18, y + 20, 36, 5);
+      ctx.fillStyle = hp > 40 ? '#3fb950' : '#f85149';
+      ctx.fillRect(x - 18, y + 20, Math.max(0, (hp / 100) * 36), 5);
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Local movement
+      if (joined && me.status === 'playing') {
+        const speed = 3;
+        if (keys['w'] || keys['arrowup']) me.y = Math.max(20, me.y - speed);
+        if (keys['s'] || keys['arrowdown']) me.y = Math.min(canvas.height - 20, me.y + speed);
+        if (keys['a'] || keys['arrowleft']) me.x = Math.max(20, me.x - speed);
+        if (keys['d'] || keys['arrowright']) me.x = Math.min(canvas.width - 20, me.x + speed);
+      }
+
+      // Draw bullet tracers
+      for (let i = tracers.length - 1; i >= 0; i--) {
+        const t = tracers[i];
+        ctx.strokeStyle = `rgba(250, 204, 21, ${t.life / 10})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(t.x1, t.y1);
+        ctx.lineTo(t.x2, t.y2);
+        ctx.stroke();
+        t.life--;
+        if (t.life <= 0) tracers.splice(i, 1);
+      }
+
+      // Draw other players
+      players.forEach(p => {
+        if (p.player_name === playerName || p.status === 'dead') return;
+        drawPlayer(Number(p.current_x), Number(p.current_y), Number(p.aim_angle), p.player_name, Number(p.hp), false, p.is_shooting === true || p.is_shooting === 'true');
+      });
+
+      // Draw local player
+      if (joined && me.status === 'playing') {
+        drawPlayer(me.x, me.y, me.angle, playerName, me.hp, true, me.isShooting);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
 </body>
 </html>
