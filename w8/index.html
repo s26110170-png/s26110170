@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>VANGUARD ZERO // CROSS-PLAY CO-OP</title>
   <style>
     :root {
@@ -20,8 +20,8 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      min-height: 100vh;
+      width: 100vw;
+      height: 100dvh;
       background:
         radial-gradient(circle at 20% 20%, rgba(0, 243, 255, 0.12), transparent 40%),
         radial-gradient(circle at 80% 80%, rgba(255, 0, 127, 0.12), transparent 40%),
@@ -29,7 +29,6 @@
       color: var(--text);
       font-family: 'Segoe UI', system-ui, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
@@ -38,8 +37,8 @@
     }
 
     h1 {
-      margin: 0 0 6px 0;
-      font-size: clamp(28px, 7vw, 40px);
+      margin: 0 0 4px 0;
+      font-size: clamp(26px, 7vw, 38px);
       letter-spacing: 8px;
       color: var(--cyan);
       text-shadow: 0 0 10px var(--cyan), 0 0 28px rgba(0, 243, 255, 0.6);
@@ -50,7 +49,7 @@
       font-size: 11px;
       color: var(--pink);
       text-shadow: 0 0 8px var(--pink);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       text-transform: uppercase;
     }
 
@@ -60,8 +59,8 @@
       border-radius: 20px;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 1.5px;
-      margin-bottom: 14px;
+      letter-spacing: 1.4px;
+      margin-bottom: 12px;
       border: 1px solid var(--lime);
       color: var(--lime);
       background: rgba(57, 255, 20, 0.1);
@@ -72,7 +71,7 @@
       border: 2px solid var(--cyan);
       box-shadow: 0 0 25px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.08);
       border-radius: 14px;
-      padding: 26px 24px;
+      padding: 22px 20px;
       width: min(440px, 92vw);
       text-align: center;
     }
@@ -81,7 +80,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin: 10px 0 16px;
+      margin: 10px 0 14px;
     }
 
     .room-row {
@@ -108,21 +107,60 @@
       box-shadow: 0 0 10px rgba(0, 243, 255, 0.45);
     }
 
+    /* Color Picker */
+    .color-picker-wrap {
+      margin: 6px 0 14px;
+      text-align: center;
+    }
+    .color-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: #8ab4c9;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .color-swatches {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      padding: 0;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active {
+      border: 3px solid #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 14px currentColor;
+    }
+
     .btn-row {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+    }
+
+    .btn-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     button {
-      padding: 11px 16px;
+      padding: 11px 14px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.12s ease, background 0.2s ease;
     }
     button:hover { transform: translateY(-1px); }
 
@@ -149,65 +187,97 @@
 
     .btn-small {
       padding: 6px 10px;
-      font-size: 11px;
+      font-size: 10px;
       letter-spacing: 1px;
+    }
+
+    #menuStatus {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--yellow);
+      min-height: 16px;
     }
 
     /* Lobby Screen */
     #lobbyScreen { display: none; }
     #timerDisplay {
-      font-size: 46px;
+      font-size: 52px;
       font-weight: 900;
       color: var(--yellow);
       text-shadow: 0 0 18px var(--yellow);
-      margin: 10px 0;
+      margin: 6px 0;
+    }
+    #lobbyStatus {
+      font-size: 11px;
+      color: var(--lime);
+      margin-top: 4px;
     }
     #playerList {
       background: #070912;
       border: 1px solid rgba(0, 243, 255, 0.35);
       border-radius: 8px;
       padding: 10px;
-      margin: 12px 0 16px;
-      min-height: 70px;
+      margin: 12px 0 14px;
+      min-height: 76px;
+      max-height: 160px;
+      overflow-y: auto;
       text-align: left;
       font-size: 13px;
     }
     .lobby-player {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 4px 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .lobby-player:last-child { border-bottom: none; }
 
-    /* Game View */
+    /* Fullscreen Game View */
     #gameScreen {
       display: none;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-      padding: 6px;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #070912;
+      overflow: hidden;
     }
 
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Floating Top HUD */
     #topBar {
-      width: min(780px, 98vw);
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      left: 8px;
+      right: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 6px;
-      padding: 6px 10px;
-      background: rgba(11, 13, 23, 0.9);
+      padding: 6px 12px;
+      background: rgba(7, 9, 18, 0.72);
+      backdrop-filter: blur(6px);
       border: 1px solid rgba(0, 243, 255, 0.45);
       border-radius: 10px;
+      z-index: 10;
     }
 
     #hud {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: clamp(10px, 2.5vw, 12px);
+      gap: 12px;
+      font-size: clamp(10px, 2.3vw, 12px);
       font-weight: 700;
       letter-spacing: 0.8px;
     }
@@ -218,34 +288,19 @@
     .hud-wave { color: var(--orange); }
     .hud-xp { color: var(--cyan); }
 
-    #gameWrap {
-      position: relative;
-      width: min(780px, 98vw);
-    }
-
-    canvas {
-      width: 100%;
-      height: auto;
-      background: #070912;
-      border: 2px solid var(--cyan);
-      border-radius: 10px;
-      box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
-      cursor: crosshair;
-      display: block;
-      touch-action: none;
-    }
-
     #questBox {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(7, 9, 18, 0.85);
+      top: max(58px, calc(env(safe-area-inset-top) + 52px));
+      left: 10px;
+      background: rgba(7, 9, 18, 0.76);
+      backdrop-filter: blur(4px);
       border: 1px solid rgba(57, 255, 20, 0.6);
       border-radius: 8px;
       padding: 6px 10px;
       font-size: clamp(9px, 2.2vw, 11px);
       pointer-events: none;
-      max-width: 195px;
+      max-width: 210px;
+      z-index: 10;
     }
     #questBox .q-title { color: var(--lime); font-weight: 700; margin-bottom: 2px; }
     #questBox .q-desc { color: var(--text); margin-bottom: 2px; }
@@ -253,47 +308,42 @@
 
     #banner {
       position: absolute;
-      top: 50%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: clamp(16px, 4.5vw, 26px);
+      font-size: clamp(18px, 5vw, 32px);
       font-weight: 800;
       letter-spacing: 3px;
       color: var(--lime);
-      text-shadow: 0 0 16px var(--lime);
+      text-shadow: 0 0 18px var(--lime);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s ease;
       text-align: center;
       white-space: nowrap;
+      z-index: 12;
     }
 
-    .controls-hint {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #8ab4c9;
-      text-align: center;
-    }
-    .controls-hint b { color: var(--cyan); }
-
-    /* Mobile Touch Controls (auto-shown on mobile) */
+    /* Mobile Touch Controls (Floating over fullscreen canvas) */
     #mobileControls {
-      width: min(780px, 98vw);
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
       display: none;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      padding: 0 8px;
       pointer-events: none;
+      z-index: 15;
     }
 
     #joystickBase {
       position: relative;
-      width: 110px;
-      height: 110px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
       background: rgba(0, 243, 255, 0.08);
-      border: 2px solid rgba(0, 243, 255, 0.5);
+      border: 2px solid rgba(0, 243, 255, 0.55);
       pointer-events: auto;
       touch-action: none;
     }
@@ -329,14 +379,14 @@
     }
 
     #fireBtn {
-      width: 88px;
-      height: 88px;
-      background: rgba(255, 0, 127, 0.28);
+      width: 90px;
+      height: 90px;
+      background: rgba(255, 0, 127, 0.3);
       border: 2px solid var(--pink);
       color: #fff;
       font-size: 14px;
     }
-    #fireBtn:active { background: rgba(255, 0, 127, 0.7); transform: scale(0.94); }
+    #fireBtn:active { background: rgba(255, 0, 127, 0.72); transform: scale(0.94); }
 
     #reloadBtn {
       width: 60px;
@@ -360,22 +410,39 @@
     <div class="menu-inputs">
       <input id="nameInput" placeholder="Callsign (Player Name)" value="Ghost" />
       <div class="room-row">
-        <input id="roomInput" placeholder="Room Code" value="VZ-01" />
-        <button id="genRoomBtn" class="btn-lime btn-small">New Code</button>
+        <input id="roomInput" placeholder="Enter Room Code" value="VZ-01" />
+        <button id="genRoomBtn" class="btn-lime btn-small">Random</button>
+      </div>
+    </div>
+
+    <div class="color-picker-wrap">
+      <div class="color-label">Choose Character Color</div>
+      <div class="color-swatches" id="colorSwatches">
+        <button class="swatch active" data-color="#00f3ff" style="background:#00f3ff; color:#00f3ff;" title="Cyan"></button>
+        <button class="swatch" data-color="#39ff14" style="background:#39ff14; color:#39ff14;" title="Lime"></button>
+        <button class="swatch" data-color="#ffe600" style="background:#ffe600; color:#ffe600;" title="Yellow"></button>
+        <button class="swatch" data-color="#b44cff" style="background:#b44cff; color:#b44cff;" title="Purple"></button>
+        <button class="swatch" data-color="#ff7b00" style="background:#ff7b00; color:#ff7b00;" title="Orange"></button>
+        <button class="swatch" data-color="#ffffff" style="background:#ffffff; color:#ffffff;" title="White"></button>
       </div>
     </div>
 
     <div class="btn-row">
       <button id="singleBtn" class="btn-cyan">Single Player (Solo vs Mobs)</button>
-      <button id="multiBtn" class="btn-pink">Join / Host Co-Op Room</button>
+      <div class="btn-split">
+        <button id="createRoomBtn" class="btn-lime">Create Room</button>
+        <button id="joinRoomBtn" class="btn-pink">Join Room</button>
+      </div>
     </div>
+    <div id="menuStatus"></div>
   </div>
 
-  <!-- CO-OP LOBBY & COUNTDOWN -->
+  <!-- CO-OP LOBBY & 30-SECOND COUNTDOWN -->
   <div id="lobbyScreen" class="panel-box">
     <h2 style="margin:0; color:var(--cyan); letter-spacing:3px;">ROOM: <span id="lobbyRoomCode">VZ-01</span></h2>
     <div style="font-size:12px; color:#8ab4c9; margin-top:4px;">Share this code with PC &amp; mobile friends!</div>
-    <div id="timerDisplay">10</div>
+    <div id="lobbyStatus">Connecting...</div>
+    <div id="timerDisplay">30</div>
     <div style="font-size:11px; color:var(--pink); letter-spacing:2px;">MATCH STARTING IN SECONDS</div>
 
     <div id="playerList">
@@ -388,8 +455,10 @@
     </div>
   </div>
 
-  <!-- GAME SCREEN -->
+  <!-- FULLSCREEN GAME SCREEN -->
   <div id="gameScreen">
+    <canvas id="game"></canvas>
+
     <div id="topBar">
       <div id="hud">
         <span id="hpText" class="hud-hp">HP: 100</span>
@@ -400,23 +469,21 @@
         <span id="roomTag" class="hud-xp">ROOM</span>
       </div>
       <div style="display:flex; gap:6px;">
+        <button id="fsBtn" class="btn-cyan btn-small">Full Screen</button>
         <button id="toggleTouchBtn" class="btn-lime btn-small">Touch Pad</button>
         <button id="respawnBtn" class="btn-cyan btn-small">Respawn</button>
         <button id="menuBtn" class="btn-pink btn-small">Menu</button>
       </div>
     </div>
 
-    <div id="gameWrap">
-      <canvas id="game" width="780" height="480"></canvas>
-      <div id="questBox">
-        <div class="q-title">ACTIVE QUEST</div>
-        <div id="questDesc" class="q-desc">Eliminate 5 Mobs</div>
-        <div id="questProg" class="q-prog">0 / 5 (+100 XP)</div>
-      </div>
-      <div id="banner"></div>
+    <div id="questBox">
+      <div class="q-title">ACTIVE QUEST</div>
+      <div id="questDesc" class="q-desc">Eliminate 5 Mobs</div>
+      <div id="questProg" class="q-prog">0 / 5 (+100 XP)</div>
     </div>
 
-    <!-- Mobile Touch Controls -->
+    <div id="banner"></div>
+
     <div id="mobileControls">
       <div id="joystickBase">
         <div id="joystickKnob"></div>
@@ -426,8 +493,6 @@
         <button id="fireBtn" class="touch-btn">FIRE</button>
       </div>
     </div>
-
-    <div id="controlsHint" class="controls-hint"></div>
   </div>
 
   <script>
@@ -439,22 +504,41 @@
     const deviceLabel = isMobileDevice ? 'MOBILE' : 'PC';
     let showTouchControls = isMobileDevice;
 
-    const deviceBadge = document.getElementById('deviceBadge');
-    deviceBadge.textContent = `DETECTED: ${deviceLabel} ${isMobileDevice ? '• TOUCH CONTROLS ON' : '• KEYBOARD & MOUSE'}`;
+    document.getElementById('deviceBadge').textContent =
+      `DETECTED: ${deviceLabel} ${isMobileDevice ? '• TOUCH CONTROLS ON' : '• KEYBOARD & MOUSE'}`;
 
     const menuScreen = document.getElementById('menuScreen');
     const lobbyScreen = document.getElementById('lobbyScreen');
     const gameScreen = document.getElementById('gameScreen');
     const mobileControls = document.getElementById('mobileControls');
+    const menuStatus = document.getElementById('menuStatus');
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
+
+    // Logical world size scaled smoothly to fill the screen
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    function resizeCanvas() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = viewW;
+      canvas.height = viewH;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Fullscreen toggle
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)?.call(document.documentElement);
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      }
+    });
 
     function applyControlModeUI() {
       mobileControls.style.display = showTouchControls ? 'flex' : 'none';
       document.getElementById('toggleTouchBtn').textContent = showTouchControls ? 'Hide Pad' : 'Touch Pad';
-      document.getElementById('controlsHint').innerHTML = showTouchControls
-        ? 'Use <b>Left Joystick</b> to move &bull; Hold <b>FIRE</b> to auto-aim &amp; shoot &bull; Tap <b>RELOAD</b>'
-        : 'PC: <b>WASD / Arrows</b> Move &bull; <b>Mouse</b> Aim &bull; <b>Click / Space</b> Shoot &bull; <b>R</b> Reload';
     }
     applyControlModeUI();
 
@@ -463,15 +547,25 @@
       applyControlModeUI();
     });
 
+    // --- CHARACTER COLOR PICKER ---
+    let selectedColor = '#00f3ff';
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedColor = btn.dataset.color;
+      });
+    });
+
     // --- GAME STATE ---
     let mode = null; // 'single' or 'multi'
     let running = false;
     let inLobby = false;
     let roomCode = '';
     let playerName = '';
-    let lobbyCountdown = 10;
+    let lobbyCountdown = 30;
 
-    let me = { x: 390, y: 240, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
+    let me = { x: 300, y: 300, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
     let allies = [];
     let mobs = [];
     let tracers = [];
@@ -538,25 +632,56 @@
       if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; }
     }
 
-    // --- MENU & LOBBY ---
-    document.getElementById('genRoomBtn').addEventListener('click', () => {
+    function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = 'VZ-';
       for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      document.getElementById('roomInput').value = code;
+      return code;
+    }
+
+    document.getElementById('genRoomBtn').addEventListener('click', () => {
+      document.getElementById('roomInput').value = generateRoomCode();
     });
 
+    // --- MENU BUTTONS (CREATE vs JOIN ROOM) ---
     document.getElementById('singleBtn').addEventListener('click', () => {
       playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
       mode = 'single';
       startGame();
     });
 
-    document.getElementById('multiBtn').addEventListener('click', () => {
+    document.getElementById('createRoomBtn').addEventListener('click', async () => {
       playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
-      roomCode = (document.getElementById('roomInput').value.trim() || 'VZ-01').toUpperCase();
+      const newCode = generateRoomCode();
+      document.getElementById('roomInput').value = newCode;
+      roomCode = newCode;
       mode = 'multi';
-      enterLobby();
+      menuStatus.textContent = `Creating room ${roomCode}...`;
+      const ok = await syncMe(false, 'waiting');
+      if (ok) {
+        menuStatus.textContent = '';
+        enterLobby();
+      } else {
+        menuStatus.textContent = 'Could not reach server. Check your internet or Apps Script URL.';
+      }
+    });
+
+    document.getElementById('joinRoomBtn').addEventListener('click', async () => {
+      playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
+      roomCode = document.getElementById('roomInput').value.trim().toUpperCase();
+      if (!roomCode) {
+        menuStatus.textContent = 'Enter a room code first!';
+        return;
+      }
+      mode = 'multi';
+      menuStatus.textContent = `Joining room ${roomCode}...`;
+      const ok = await syncMe(false, 'waiting');
+      if (ok) {
+        menuStatus.textContent = '';
+        enterLobby();
+      } else {
+        menuStatus.textContent = 'Could not join room. Check your internet or Apps Script URL.';
+      }
     });
 
     document.getElementById('leaveLobbyBtn').addEventListener('click', () => {
@@ -582,8 +707,8 @@
     });
 
     document.getElementById('respawnBtn').addEventListener('click', () => {
-      me.x = canvas.width / 2 + (Math.random() - 0.5) * 120;
-      me.y = canvas.height / 2 + (Math.random() - 0.5) * 120;
+      me.x = viewW / 2 + (Math.random() - 0.5) * 120;
+      me.y = viewH / 2 + (Math.random() - 0.5) * 120;
       me.hp = 100;
       me.ammo = 12;
       me.status = 'playing';
@@ -595,25 +720,23 @@
       stopTimers();
       if (document.activeElement) document.activeElement.blur();
       inLobby = true;
-      lobbyCountdown = 10;
+      lobbyCountdown = 30;
 
       menuScreen.style.display = 'none';
       lobbyScreen.style.display = 'block';
       document.getElementById('lobbyRoomCode').textContent = roomCode;
       document.getElementById('timerDisplay').textContent = lobbyCountdown;
+      document.getElementById('lobbyStatus').textContent = 'CONNECTED TO SERVER';
 
-      // Register in sheet immediately with 'waiting' status
-      await syncMe(false, 'waiting');
       await fetchRoom();
       renderLobbyPlayers();
 
-      // Poll room every 1.2s so you see friends joining live
       pollTimer = setInterval(async () => {
-        await fetchRoom();
+        const ok = await fetchRoom();
+        document.getElementById('lobbyStatus').textContent = ok ? 'CONNECTED • WAITING FOR SQUAD' : 'RECONNECTING...';
         renderLobbyPlayers();
       }, 1200);
 
-      // Countdown timer before match starts
       lobbyTimer = setInterval(() => {
         lobbyCountdown--;
         document.getElementById('timerDisplay').textContent = Math.max(0, lobbyCountdown);
@@ -628,12 +751,15 @@
     function renderLobbyPlayers() {
       const list = document.getElementById('playerList');
       const all = [
-        { name: `${playerName} (You)`, device: deviceLabel },
-        ...allies.map(a => ({ name: a.name, device: a.device || 'CROSS-PLAY' }))
+        { name: `${playerName} (You)`, color: selectedColor, device: deviceLabel },
+        ...allies.map(a => ({ name: a.name, color: '#39ff14', device: 'ALLY' }))
       ];
       list.innerHTML = all.map(p => `
         <div class="lobby-player">
-          <span style="color:#e8f7ff; font-weight:700;">${p.name}</span>
+          <span style="display:flex; align-items:center; gap:8px;">
+            <span style="width:10px; height:10px; border-radius:50%; background:${p.color}; display:inline-block; box-shadow:0 0 8px ${p.color};"></span>
+            <span style="color:#e8f7ff; font-weight:700;">${p.name}</span>
+          </span>
           <span style="color:#39ff14; font-size:11px;">[${p.device}]</span>
         </div>
       `).join('');
@@ -647,10 +773,11 @@
 
       menuScreen.style.display = 'none';
       lobbyScreen.style.display = 'none';
-      gameScreen.style.display = 'flex';
+      gameScreen.style.display = 'block';
+      resizeCanvas();
       applyControlModeUI();
 
-      me = { x: canvas.width / 2, y: canvas.height / 2, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
+      me = { x: viewW / 2, y: viewH / 2, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
       mobs = [];
       tracers = [];
       particles = [];
@@ -698,38 +825,23 @@
     });
 
     // --- MOUSE / TOUCH AIMING ---
-    function getCanvasCoords(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: (clientX - rect.left) * (canvas.width / rect.width),
-        y: (clientY - rect.top) * (canvas.height / rect.height)
-      };
-    }
-
     canvas.addEventListener('mousemove', (e) => {
-      const pt = getCanvasCoords(e.clientX, e.clientY);
-      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+      me.angle = Math.atan2(e.clientY - me.y, e.clientX - me.x) * (180 / Math.PI);
     });
-
     canvas.addEventListener('mousedown', (e) => {
-      const pt = getCanvasCoords(e.clientX, e.clientY);
-      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+      me.angle = Math.atan2(e.clientY - me.y, e.clientX - me.x) * (180 / Math.PI);
       tryShoot();
     });
-
     canvas.addEventListener('touchstart', (e) => {
       e.preventDefault();
       const t = e.touches[0];
-      const pt = getCanvasCoords(t.clientX, t.clientY);
-      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+      me.angle = Math.atan2(t.clientY - me.y, t.clientX - me.x) * (180 / Math.PI);
       tryShoot();
     }, { passive: false });
-
     canvas.addEventListener('touchmove', (e) => {
       e.preventDefault();
       const t = e.touches[0];
-      const pt = getCanvasCoords(t.clientX, t.clientY);
-      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+      me.angle = Math.atan2(t.clientY - me.y, t.clientX - me.x) * (180 / Math.PI);
     }, { passive: false });
 
     // --- MOBILE VIRTUAL JOYSTICK ---
@@ -821,17 +933,17 @@
       for (let i = 0; i < count; i++) {
         const edge = Math.floor(Math.random() * 4);
         let x = 20, y = 20;
-        if (edge === 0) { x = Math.random() * canvas.width; y = 20; }
-        if (edge === 1) { x = canvas.width - 20; y = Math.random() * canvas.height; }
-        if (edge === 2) { x = Math.random() * canvas.width; y = canvas.height - 20; }
-        if (edge === 3) { x = 20; y = Math.random() * canvas.height; }
+        if (edge === 0) { x = Math.random() * viewW; y = 20; }
+        if (edge === 1) { x = viewW - 20; y = Math.random() * viewH; }
+        if (edge === 2) { x = Math.random() * viewW; y = viewH - 20; }
+        if (edge === 3) { x = 20; y = Math.random() * viewH; }
 
         const roll = Math.random();
-        let type = 'grunt', hp = 50, speed = 1.1, color = '#ff007f', size = 12, dmg = 8, xp = 15;
+        let type = 'grunt', hp = 50, speed = 1.15, color = '#ff007f', size = 12, dmg = 8, xp = 15;
         if (roll > 0.72) {
-          type = 'rusher'; hp = 30; speed = 2.0; color = '#ff7b00'; size = 9; dmg = 6; xp = 20;
+          type = 'rusher'; hp = 30; speed = 2.05; color = '#ff7b00'; size = 9; dmg = 6; xp = 20;
         } else if (wave >= 2 && roll < 0.22) {
-          type = 'brute'; hp = 125; speed = 0.75; color = '#ff2a2a'; size = 17; dmg = 16; xp = 45;
+          type = 'brute'; hp = 125; speed = 0.78; color = '#ff2a2a'; size = 17; dmg = 16; xp = 45;
         }
         mobs.push({ type, x, y, hp, maxHp: hp, speed, color, size, dmg, xp, atkCooldown: 0 });
       }
@@ -881,9 +993,10 @@
       updateHUD();
 
       const rad = me.angle * (Math.PI / 180);
-      const endX = me.x + Math.cos(rad) * 850;
-      const endY = me.y + Math.sin(rad) * 850;
-      tracers.push({ x1: me.x, y1: me.y, x2: endX, y2: endY, life: 9, color: '#00f3ff' });
+      const maxLen = Math.hypot(viewW, viewH);
+      const endX = me.x + Math.cos(rad) * maxLen;
+      const endY = me.y + Math.sin(rad) * maxLen;
+      tracers.push({ x1: me.x, y1: me.y, x2: endX, y2: endY, life: 9, color: selectedColor });
 
       let hitIdx = -1, hitDist = Infinity;
       for (let i = 0; i < mobs.length; i++) {
@@ -928,10 +1041,10 @@
       return Math.hypot(px - (x1 + param * C), py - (y1 + param * D));
     }
 
-    // --- CROSS-PLAY MULTIPLAYER API (CORS-SAFE FOR PHONES & PC) ---
+    // --- CROSS-PLAY MULTIPLAYER API ---
     async function syncMe(shooting, statusOverride) {
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
@@ -948,8 +1061,10 @@
             is_shooting: shooting
           })
         });
+        return res.ok;
       } catch (err) {
         console.error('Sync failed:', err);
+        return false;
       }
     }
 
@@ -963,16 +1078,19 @@
             .filter(p => String(p.player_name) !== String(playerName))
             .map(p => ({
               name: p.player_name,
-              x: Number(p.current_x) || 390,
-              y: Number(p.current_y) || 240,
+              x: Number(p.current_x) || viewW / 2,
+              y: Number(p.current_y) || viewH / 2,
               angle: Number(p.aim_angle) || 0,
               hp: Number(p.hp) || 100,
               status: p.status || 'playing',
               isShooting: p.is_shooting === true || p.is_shooting === 'true'
             }));
+          return true;
         }
+        return false;
       } catch (err) {
         console.error('Fetch failed:', err);
+        return false;
       }
     }
 
@@ -988,13 +1106,12 @@
     function drawGrid() {
       ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
-      for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+      for (let x = 0; x < viewW; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, viewH); ctx.stroke(); }
+      for (let y = 0; y < viewH; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(viewW, y); ctx.stroke(); }
     }
 
-    function drawPlayerChar(x, y, angleDeg, name, hp, isSelf, isShooting) {
+    function drawPlayerChar(x, y, angleDeg, name, hp, color, isSelf, isShooting) {
       const rad = angleDeg * (Math.PI / 180);
-      const color = isSelf ? '#00f3ff' : '#39ff14';
 
       ctx.save();
       ctx.translate(x, y);
@@ -1025,7 +1142,7 @@
       ctx.fillRect(4, -4, 4, 8);
       ctx.restore();
 
-      ctx.fillStyle = isSelf ? '#e8f7ff' : '#39ff14';
+      ctx.fillStyle = isSelf ? '#e8f7ff' : color;
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(isSelf ? name : `${name} [ALLY]`, x, y - 22);
@@ -1069,7 +1186,7 @@
     }
 
     function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, viewW, viewH);
 
       if (running) {
         drawGrid();
@@ -1081,7 +1198,7 @@
         }
 
         if (me.status === 'playing') {
-          const speed = 3.2;
+          const speed = 3.4;
           let mx = joyVec.x, my = joyVec.y;
           if (activeCodes.has('KeyA') || activeCodes.has('ArrowLeft')) mx -= 1;
           if (activeCodes.has('KeyD') || activeCodes.has('ArrowRight')) mx += 1;
@@ -1090,8 +1207,8 @@
 
           const mag = Math.hypot(mx, my);
           if (mag > 1) { mx /= mag; my /= mag; }
-          me.x = Math.max(20, Math.min(canvas.width - 20, me.x + mx * speed));
-          me.y = Math.max(20, Math.min(canvas.height - 20, me.y + my * speed));
+          me.x = Math.max(20, Math.min(viewW - 20, me.x + mx * speed));
+          me.y = Math.max(60, Math.min(viewH - 20, me.y + my * speed));
         }
 
         updateMobs();
@@ -1124,12 +1241,12 @@
 
         if (mode === 'multi') {
           allies.forEach(a => {
-            if (a.status !== 'dead') drawPlayerChar(a.x, a.y, a.angle, a.name, a.hp, false, a.isShooting);
+            if (a.status !== 'dead') drawPlayerChar(a.x, a.y, a.angle, a.name, a.hp, '#39ff14', false, a.isShooting);
           });
         }
 
         if (me.status === 'playing') {
-          drawPlayerChar(me.x, me.y, me.angle, playerName, me.hp, true, me.isShooting);
+          drawPlayerChar(me.x, me.y, me.angle, playerName, me.hp, selectedColor, true, me.isShooting);
         }
       }
 
