@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VANGUARD ZERO // CO-OP</title>
+  <title>VANGUARD ZERO // CROSS-PLAY CO-OP</title>
   <style>
     :root {
       --bg: #05050a;
@@ -50,16 +50,29 @@
       font-size: 11px;
       color: var(--pink);
       text-shadow: 0 0 8px var(--pink);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       text-transform: uppercase;
     }
 
-    #menuScreen {
+    .device-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+      border: 1px solid var(--lime);
+      color: var(--lime);
+      background: rgba(57, 255, 20, 0.1);
+    }
+
+    .panel-box {
       background: rgba(11, 13, 23, 0.94);
       border: 2px solid var(--cyan);
       box-shadow: 0 0 25px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.08);
       border-radius: 14px;
-      padding: 28px 24px;
+      padding: 26px 24px;
       width: min(440px, 92vw);
       text-align: center;
     }
@@ -68,7 +81,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin: 14px 0 18px;
+      margin: 10px 0 16px;
     }
 
     .room-row {
@@ -117,33 +130,22 @@
       background: rgba(0, 243, 255, 0.12);
       border: 2px solid var(--cyan);
       color: var(--cyan);
-      box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
     }
-    .btn-cyan:hover {
-      background: var(--cyan);
-      color: #05050a;
-    }
+    .btn-cyan:hover { background: var(--cyan); color: #05050a; }
 
     .btn-pink {
       background: rgba(255, 0, 127, 0.12);
       border: 2px solid var(--pink);
       color: var(--pink);
-      box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
     }
-    .btn-pink:hover {
-      background: var(--pink);
-      color: #ffffff;
-    }
+    .btn-pink:hover { background: var(--pink); color: #ffffff; }
 
     .btn-lime {
       background: rgba(57, 255, 20, 0.12);
       border: 2px solid var(--lime);
       color: var(--lime);
     }
-    .btn-lime:hover {
-      background: var(--lime);
-      color: #05050a;
-    }
+    .btn-lime:hover { background: var(--lime); color: #05050a; }
 
     .btn-small {
       padding: 6px 10px;
@@ -151,13 +153,40 @@
       letter-spacing: 1px;
     }
 
+    /* Lobby Screen */
+    #lobbyScreen { display: none; }
+    #timerDisplay {
+      font-size: 46px;
+      font-weight: 900;
+      color: var(--yellow);
+      text-shadow: 0 0 18px var(--yellow);
+      margin: 10px 0;
+    }
+    #playerList {
+      background: #070912;
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 12px 0 16px;
+      min-height: 70px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .lobby-player {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lobby-player:last-child { border-bottom: none; }
+
     /* Game View */
     #gameScreen {
       display: none;
       flex-direction: column;
       align-items: center;
       width: 100%;
-      padding: 8px;
+      padding: 6px;
     }
 
     #topBar {
@@ -172,7 +201,6 @@
       background: rgba(11, 13, 23, 0.9);
       border: 1px solid rgba(0, 243, 255, 0.45);
       border-radius: 10px;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.18);
     }
 
     #hud {
@@ -201,7 +229,7 @@
       background: #070912;
       border: 2px solid var(--cyan);
       border-radius: 10px;
-      box-shadow: 0 0 25px rgba(0, 243, 255, 0.3), inset 0 0 30px rgba(0, 243, 255, 0.08);
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
       cursor: crosshair;
       display: block;
       touch-action: none;
@@ -219,7 +247,6 @@
       pointer-events: none;
       max-width: 195px;
     }
-
     #questBox .q-title { color: var(--lime); font-weight: 700; margin-bottom: 2px; }
     #questBox .q-desc { color: var(--text); margin-bottom: 2px; }
     #questBox .q-prog { color: var(--yellow); font-weight: 700; }
@@ -249,10 +276,10 @@
     }
     .controls-hint b { color: var(--cyan); }
 
-    /* Mobile Touch Controls */
+    /* Mobile Touch Controls (auto-shown on mobile) */
     #mobileControls {
       width: min(780px, 98vw);
-      display: flex;
+      display: none;
       justify-content: space-between;
       align-items: center;
       margin-top: 10px;
@@ -267,7 +294,6 @@
       border-radius: 50%;
       background: rgba(0, 243, 255, 0.08);
       border: 2px solid rgba(0, 243, 255, 0.5);
-      box-shadow: 0 0 14px rgba(0, 243, 255, 0.2);
       pointer-events: auto;
       touch-action: none;
     }
@@ -282,7 +308,6 @@
       border-radius: 50%;
       background: rgba(0, 243, 255, 0.55);
       border: 2px solid var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
       pointer-events: none;
     }
 
@@ -296,7 +321,6 @@
     .touch-btn {
       border-radius: 50%;
       font-weight: 800;
-      letter-spacing: 1px;
       touch-action: none;
       display: flex;
       align-items: center;
@@ -311,12 +335,8 @@
       border: 2px solid var(--pink);
       color: #fff;
       font-size: 14px;
-      box-shadow: 0 0 16px rgba(255, 0, 127, 0.45);
     }
-    #fireBtn:active {
-      background: rgba(255, 0, 127, 0.7);
-      transform: scale(0.94);
-    }
+    #fireBtn:active { background: rgba(255, 0, 127, 0.7); transform: scale(0.94); }
 
     #reloadBtn {
       width: 60px;
@@ -325,21 +345,17 @@
       border: 2px solid var(--yellow);
       color: var(--yellow);
       font-size: 10px;
-      box-shadow: 0 0 12px rgba(255, 230, 0, 0.3);
     }
-    #reloadBtn:active {
-      background: rgba(255, 230, 0, 0.55);
-      color: #05050a;
-      transform: scale(0.94);
-    }
+    #reloadBtn:active { background: rgba(255, 230, 0, 0.55); color: #05050a; transform: scale(0.94); }
   </style>
 </head>
 <body>
 
   <!-- MAIN MENU -->
-  <div id="menuScreen">
+  <div id="menuScreen" class="panel-box">
     <h1>VANGUARD</h1>
-    <div class="subtitle">Zero // Co-Op Squad vs Mobs</div>
+    <div class="subtitle">Zero // Cross-Play Co-Op</div>
+    <div id="deviceBadge" class="device-badge">DETECTING DEVICE...</div>
 
     <div class="menu-inputs">
       <input id="nameInput" placeholder="Callsign (Player Name)" value="Ghost" />
@@ -355,6 +371,23 @@
     </div>
   </div>
 
+  <!-- CO-OP LOBBY & COUNTDOWN -->
+  <div id="lobbyScreen" class="panel-box">
+    <h2 style="margin:0; color:var(--cyan); letter-spacing:3px;">ROOM: <span id="lobbyRoomCode">VZ-01</span></h2>
+    <div style="font-size:12px; color:#8ab4c9; margin-top:4px;">Share this code with PC &amp; mobile friends!</div>
+    <div id="timerDisplay">10</div>
+    <div style="font-size:11px; color:var(--pink); letter-spacing:2px;">MATCH STARTING IN SECONDS</div>
+
+    <div id="playerList">
+      <div style="color:#8ab4c9; text-align:center;">Connecting to squad...</div>
+    </div>
+
+    <div class="btn-row">
+      <button id="startNowBtn" class="btn-lime">Start Match Now</button>
+      <button id="leaveLobbyBtn" class="btn-pink">Back to Menu</button>
+    </div>
+  </div>
+
   <!-- GAME SCREEN -->
   <div id="gameScreen">
     <div id="topBar">
@@ -367,6 +400,7 @@
         <span id="roomTag" class="hud-xp">ROOM</span>
       </div>
       <div style="display:flex; gap:6px;">
+        <button id="toggleTouchBtn" class="btn-lime btn-small">Touch Pad</button>
         <button id="respawnBtn" class="btn-cyan btn-small">Respawn</button>
         <button id="menuBtn" class="btn-pink btn-small">Menu</button>
       </div>
@@ -393,23 +427,49 @@
       </div>
     </div>
 
-    <div class="controls-hint">
-      PC: <b>WASD / Arrows</b> Move &bull; <b>Mouse</b> Aim &bull; <b>Click</b> Shoot &bull; <b>R</b> Reload &nbsp;|&nbsp; Mobile: Use <b>Joystick</b> &amp; <b>FIRE</b>
-    </div>
+    <div id="controlsHint" class="controls-hint"></div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyJYnSH3k0jMdkt7TZIRIvPqV0hXg532PFN1ILX9R6mn0tyYC7pHC7ySHVowfk2WqQUxA/exec';
 
+    // --- DEVICE DETECTION ---
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
+      || (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
+    const deviceLabel = isMobileDevice ? 'MOBILE' : 'PC';
+    let showTouchControls = isMobileDevice;
+
+    const deviceBadge = document.getElementById('deviceBadge');
+    deviceBadge.textContent = `DETECTED: ${deviceLabel} ${isMobileDevice ? '• TOUCH CONTROLS ON' : '• KEYBOARD & MOUSE'}`;
+
     const menuScreen = document.getElementById('menuScreen');
+    const lobbyScreen = document.getElementById('lobbyScreen');
     const gameScreen = document.getElementById('gameScreen');
+    const mobileControls = document.getElementById('mobileControls');
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
 
-    let mode = null;
+    function applyControlModeUI() {
+      mobileControls.style.display = showTouchControls ? 'flex' : 'none';
+      document.getElementById('toggleTouchBtn').textContent = showTouchControls ? 'Hide Pad' : 'Touch Pad';
+      document.getElementById('controlsHint').innerHTML = showTouchControls
+        ? 'Use <b>Left Joystick</b> to move &bull; Hold <b>FIRE</b> to auto-aim &amp; shoot &bull; Tap <b>RELOAD</b>'
+        : 'PC: <b>WASD / Arrows</b> Move &bull; <b>Mouse</b> Aim &bull; <b>Click / Space</b> Shoot &bull; <b>R</b> Reload';
+    }
+    applyControlModeUI();
+
+    document.getElementById('toggleTouchBtn').addEventListener('click', () => {
+      showTouchControls = !showTouchControls;
+      applyControlModeUI();
+    });
+
+    // --- GAME STATE ---
+    let mode = null; // 'single' or 'multi'
     let running = false;
+    let inLobby = false;
     let roomCode = '';
     let playerName = '';
+    let lobbyCountdown = 10;
 
     let me = { x: 390, y: 240, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
     let allies = [];
@@ -420,7 +480,6 @@
     let brutesKilled = 0;
     let rushersKilled = 0;
 
-    // Input state (Keyboard + Touch)
     const activeCodes = new Set();
     let joyVec = { x: 0, y: 0 };
     let holdingFire = false;
@@ -428,6 +487,7 @@
 
     let pollTimer = null;
     let syncTimer = null;
+    let lobbyTimer = null;
 
     // --- QUEST SYSTEM ---
     const QUESTS = [
@@ -472,7 +532,13 @@
       setTimeout(() => { b.style.opacity = '0'; }, 1800);
     }
 
-    // --- ROOM CODE GENERATOR ---
+    function stopTimers() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; }
+    }
+
+    // --- MENU & LOBBY ---
     document.getElementById('genRoomBtn').addEventListener('click', () => {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = 'VZ-';
@@ -480,7 +546,6 @@
       document.getElementById('roomInput').value = code;
     });
 
-    // --- MENU BUTTONS ---
     document.getElementById('singleBtn').addEventListener('click', () => {
       playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
       mode = 'single';
@@ -491,12 +556,24 @@
       playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
       roomCode = (document.getElementById('roomInput').value.trim() || 'VZ-01').toUpperCase();
       mode = 'multi';
-      startGame();
+      enterLobby();
+    });
+
+    document.getElementById('leaveLobbyBtn').addEventListener('click', () => {
+      stopTimers();
+      inLobby = false;
+      lobbyScreen.style.display = 'none';
+      menuScreen.style.display = 'block';
+    });
+
+    document.getElementById('startNowBtn').addEventListener('click', () => {
+      if (inLobby) startGame();
     });
 
     document.getElementById('menuBtn').addEventListener('click', () => {
       stopTimers();
       running = false;
+      inLobby = false;
       mode = null;
       activeCodes.clear();
       holdingFire = false;
@@ -510,24 +587,70 @@
       me.hp = 100;
       me.ammo = 12;
       me.status = 'playing';
-      if (mode === 'multi') syncMe(false);
+      if (mode === 'multi') syncMe(false, 'playing');
       updateHUD();
     });
 
-    function stopTimers() {
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+    async function enterLobby() {
+      stopTimers();
+      if (document.activeElement) document.activeElement.blur();
+      inLobby = true;
+      lobbyCountdown = 10;
+
+      menuScreen.style.display = 'none';
+      lobbyScreen.style.display = 'block';
+      document.getElementById('lobbyRoomCode').textContent = roomCode;
+      document.getElementById('timerDisplay').textContent = lobbyCountdown;
+
+      // Register in sheet immediately with 'waiting' status
+      await syncMe(false, 'waiting');
+      await fetchRoom();
+      renderLobbyPlayers();
+
+      // Poll room every 1.2s so you see friends joining live
+      pollTimer = setInterval(async () => {
+        await fetchRoom();
+        renderLobbyPlayers();
+      }, 1200);
+
+      // Countdown timer before match starts
+      lobbyTimer = setInterval(() => {
+        lobbyCountdown--;
+        document.getElementById('timerDisplay').textContent = Math.max(0, lobbyCountdown);
+        if (lobbyCountdown <= 0) {
+          clearInterval(lobbyTimer);
+          lobbyTimer = null;
+          startGame();
+        }
+      }, 1000);
+    }
+
+    function renderLobbyPlayers() {
+      const list = document.getElementById('playerList');
+      const all = [
+        { name: `${playerName} (You)`, device: deviceLabel },
+        ...allies.map(a => ({ name: a.name, device: a.device || 'CROSS-PLAY' }))
+      ];
+      list.innerHTML = all.map(p => `
+        <div class="lobby-player">
+          <span style="color:#e8f7ff; font-weight:700;">${p.name}</span>
+          <span style="color:#39ff14; font-size:11px;">[${p.device}]</span>
+        </div>
+      `).join('');
     }
 
     async function startGame() {
       stopTimers();
+      inLobby = false;
       if (document.activeElement) document.activeElement.blur();
       activeCodes.clear();
+
       menuScreen.style.display = 'none';
+      lobbyScreen.style.display = 'none';
       gameScreen.style.display = 'flex';
+      applyControlModeUI();
 
       me = { x: canvas.width / 2, y: canvas.height / 2, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
-      allies = [];
       mobs = [];
       tracers = [];
       particles = [];
@@ -541,41 +664,32 @@
       checkQuests();
 
       if (mode === 'single') {
-        document.getElementById('roomTag').textContent = 'SOLO';
+        allies = [];
+        document.getElementById('roomTag').textContent = `SOLO (${deviceLabel})`;
       } else {
-        document.getElementById('roomTag').textContent = `ROOM: ${roomCode}`;
-        await syncMe(false);
+        document.getElementById('roomTag').textContent = `${roomCode} (${deviceLabel})`;
+        await syncMe(false, 'playing');
         await fetchRoom();
         pollTimer = setInterval(fetchRoom, 1000);
-        syncTimer = setInterval(() => { if (running && mode === 'multi') syncMe(false); }, 850);
+        syncTimer = setInterval(() => { if (running && mode === 'multi') syncMe(false, me.status); }, 850);
       }
 
       updateHUD();
     }
 
-    // --- KEYBOARD CONTROLS (FIXED) ---
-    function handleKeyDown(e) {
+    // --- KEYBOARD CONTROLS ---
+    window.addEventListener('keydown', (e) => {
       if (!running) return;
       const moveCodes = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
       if (moveCodes.includes(e.code)) {
         e.preventDefault();
         activeCodes.add(e.code);
       }
-      if (e.code === 'KeyR' || (e.key && e.key.toLowerCase() === 'r')) {
-        reloadWeapon();
-      }
-      if (e.code === 'Space') {
-        e.preventDefault();
-        tryShoot();
-      }
-    }
+      if (e.code === 'KeyR' || (e.key && e.key.toLowerCase() === 'r')) reloadWeapon();
+      if (e.code === 'Space') { e.preventDefault(); tryShoot(); }
+    }, { passive: false });
 
-    function handleKeyUp(e) {
-      activeCodes.delete(e.code);
-    }
-
-    window.addEventListener('keydown', handleKeyDown, { passive: false });
-    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('keyup', (e) => activeCodes.delete(e.code));
     window.addEventListener('blur', () => {
       activeCodes.clear();
       holdingFire = false;
@@ -583,7 +697,7 @@
       joyVec.y = 0;
     });
 
-    // --- CANVAS MOUSE / TOUCH AIMING ---
+    // --- MOUSE / TOUCH AIMING ---
     function getCanvasCoords(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -626,15 +740,10 @@
 
     function updateJoystick(clientX, clientY) {
       const rect = joyBase.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
+      let dx = clientX - (rect.left + rect.width / 2);
+      let dy = clientY - (rect.top + rect.height / 2);
       const dist = Math.hypot(dx, dy);
-      if (dist > maxJoyDist) {
-        dx = (dx / dist) * maxJoyDist;
-        dy = (dy / dist) * maxJoyDist;
-      }
+      if (dist > maxJoyDist) { dx = (dx / dist) * maxJoyDist; dy = (dy / dist) * maxJoyDist; }
       joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       joyVec.x = dx / maxJoyDist;
       joyVec.y = dy / maxJoyDist;
@@ -657,34 +766,21 @@
     joyBase.addEventListener('touchmove', (e) => {
       e.preventDefault();
       for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
-          updateJoystick(t.clientX, t.clientY);
-          break;
-        }
+        if (t.identifier === joyTouchId) { updateJoystick(t.clientX, t.clientY); break; }
       }
     }, { passive: false });
 
     joyBase.addEventListener('touchend', (e) => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) resetJoystick();
-      }
+      for (const t of e.changedTouches) if (t.identifier === joyTouchId) resetJoystick();
     });
     joyBase.addEventListener('touchcancel', resetJoystick);
 
-    // --- MOBILE FIRE & RELOAD BUTTONS ---
+    // --- FIRE & RELOAD ---
     const fireBtn = document.getElementById('fireBtn');
     const reloadBtn = document.getElementById('reloadBtn');
 
-    function startFire(e) {
-      e.preventDefault();
-      holdingFire = true;
-      autoAimNearestMob();
-      tryShoot();
-    }
-    function stopFire(e) {
-      if (e) e.preventDefault();
-      holdingFire = false;
-    }
+    function startFire(e) { e.preventDefault(); holdingFire = true; autoAimNearestMob(); tryShoot(); }
+    function stopFire(e) { if (e) e.preventDefault(); holdingFire = false; }
 
     fireBtn.addEventListener('touchstart', startFire, { passive: false });
     fireBtn.addEventListener('touchend', stopFire, { passive: false });
@@ -697,8 +793,7 @@
 
     function autoAimNearestMob() {
       if (mobs.length === 0) return;
-      let nearest = mobs[0];
-      let best = Infinity;
+      let nearest = mobs[0], best = Infinity;
       for (const m of mobs) {
         const d = Math.hypot(m.x - me.x, m.y - me.y);
         if (d < best) { best = d; nearest = m; }
@@ -714,16 +809,13 @@
 
     function tryShoot() {
       if (!running || me.status !== 'playing') return;
-      if (me.ammo <= 0) {
-        showBanner('OUT OF AMMO — RELOAD');
-        return;
-      }
+      if (me.ammo <= 0) { showBanner('OUT OF AMMO — RELOAD'); return; }
       if (fireCooldown > 0) return;
       fireCooldown = 12;
       shoot();
     }
 
-    // --- ENEMY MOBS ---
+    // --- MOBS ---
     function spawnWave() {
       const count = 3 + wave * 2;
       for (let i = 0; i < count; i++) {
@@ -741,7 +833,6 @@
         } else if (wave >= 2 && roll < 0.22) {
           type = 'brute'; hp = 125; speed = 0.75; color = '#ff2a2a'; size = 17; dmg = 16; xp = 45;
         }
-
         mobs.push({ type, x, y, hp, maxHp: hp, speed, color, size, dmg, xp, atkCooldown: 0 });
       }
       showBanner(`WAVE ${wave}`);
@@ -757,15 +848,11 @@
           allies.forEach(a => {
             if (a.status === 'dead') return;
             const d = Math.hypot(a.x - m.x, a.y - m.y);
-            if (d < bestDist) {
-              bestDist = d;
-              target = { x: a.x, y: a.y, isSelf: false };
-            }
+            if (d < bestDist) { bestDist = d; target = { x: a.x, y: a.y, isSelf: false }; }
           });
         }
 
-        const dx = target.x - m.x;
-        const dy = target.y - m.y;
+        const dx = target.x - m.x, dy = target.y - m.y;
         const dist = Math.hypot(dx, dy) || 1;
         m.x += (dx / dist) * m.speed;
         m.y += (dy / dist) * m.speed;
@@ -775,10 +862,7 @@
           me.hp = Math.max(0, me.hp - m.dmg);
           m.atkCooldown = 45;
           spawnSparks(me.x, me.y, m.color, 6);
-          if (me.hp === 0) {
-            me.status = 'dead';
-            showBanner('ELIMINATED — HIT RESPAWN');
-          }
+          if (me.hp === 0) { me.status = 'dead'; showBanner('ELIMINATED — HIT RESPAWN'); }
           updateHUD();
         }
       }
@@ -791,7 +875,6 @@
       }
     }
 
-    // --- SHOOTING (ONLY HITS MOBS) ---
     function shoot() {
       me.ammo--;
       me.isShooting = true;
@@ -802,16 +885,12 @@
       const endY = me.y + Math.sin(rad) * 850;
       tracers.push({ x1: me.x, y1: me.y, x2: endX, y2: endY, life: 9, color: '#00f3ff' });
 
-      let hitIdx = -1;
-      let hitDist = Infinity;
+      let hitIdx = -1, hitDist = Infinity;
       for (let i = 0; i < mobs.length; i++) {
         const m = mobs[i];
         const perp = pointToLineDistance(m.x, m.y, me.x, me.y, endX, endY);
         const along = (m.x - me.x) * Math.cos(rad) + (m.y - me.y) * Math.sin(rad);
-        if (along > 0 && perp < m.size + 8 && along < hitDist) {
-          hitDist = along;
-          hitIdx = i;
-        }
+        if (along > 0 && perp < m.size + 8 && along < hitDist) { hitDist = along; hitIdx = i; }
       }
 
       if (hitIdx > -1) {
@@ -830,7 +909,7 @@
         }
       }
 
-      if (mode === 'multi') syncMe(true);
+      if (mode === 'multi') syncMe(true, me.status);
       setTimeout(() => { me.isShooting = false; }, 110);
     }
 
@@ -849,16 +928,17 @@
       return Math.hypot(px - (x1 + param * C), py - (y1 + param * D));
     }
 
-    // --- CO-OP MULTIPLAYER API ---
-    async function syncMe(shooting) {
+    // --- CROSS-PLAY MULTIPLAYER API (CORS-SAFE FOR PHONES & PC) ---
+    async function syncMe(shooting, statusOverride) {
       try {
         await fetch(API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'update',
             room_code: roomCode,
             player_name: playerName,
-            status: me.status,
+            status: statusOverride || me.status,
             hp: me.hp,
             ammo: me.ammo,
             kills: me.kills,
@@ -875,18 +955,19 @@
 
     async function fetchRoom() {
       try {
-        const res = await fetch(`${API_URL}?room_code=${encodeURIComponent(roomCode)}`);
+        const url = `${API_URL}?room_code=${encodeURIComponent(roomCode)}&t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
-        if (data.status === 'success') {
+        if (data.status === 'success' && Array.isArray(data.players)) {
           allies = data.players
-            .filter(p => p.player_name !== playerName)
+            .filter(p => String(p.player_name) !== String(playerName))
             .map(p => ({
               name: p.player_name,
-              x: Number(p.current_x),
-              y: Number(p.current_y),
-              angle: Number(p.aim_angle),
-              hp: Number(p.hp),
-              status: p.status,
+              x: Number(p.current_x) || 390,
+              y: Number(p.current_y) || 240,
+              angle: Number(p.aim_angle) || 0,
+              hp: Number(p.hp) || 100,
+              status: p.status || 'playing',
               isShooting: p.is_shooting === true || p.is_shooting === 'true'
             }));
         }
@@ -907,12 +988,8 @@
     function drawGrid() {
       ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-      }
+      for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
     }
 
     function drawPlayerChar(x, y, angleDeg, name, hp, isSelf, isShooting) {
@@ -937,11 +1014,7 @@
 
       ctx.fillStyle = isShooting ? '#ffe600' : '#9fb8c9';
       ctx.fillRect(4, 3, 18, 5);
-      if (isShooting) {
-        ctx.beginPath();
-        ctx.arc(24, 5.5, 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      if (isShooting) { ctx.beginPath(); ctx.arc(24, 5.5, 5, 0, Math.PI * 2); ctx.fill(); }
 
       ctx.fillStyle = '#182235';
       ctx.beginPath();
@@ -975,23 +1048,12 @@
 
       if (m.type === 'rusher') {
         ctx.beginPath();
-        ctx.moveTo(0, -m.size);
-        ctx.lineTo(m.size, 0);
-        ctx.lineTo(0, m.size);
-        ctx.lineTo(-m.size, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.moveTo(0, -m.size); ctx.lineTo(m.size, 0); ctx.lineTo(0, m.size); ctx.lineTo(-m.size, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (m.type === 'brute') {
-        ctx.beginPath();
-        ctx.roundRect(-m.size, -m.size, m.size * 2, m.size * 2, 5);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-m.size, -m.size, m.size * 2, m.size * 2, 5); ctx.fill(); ctx.stroke();
       } else {
-        ctx.beginPath();
-        ctx.arc(0, 0, m.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, m.size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
 
       ctx.fillStyle = m.color;
@@ -1020,8 +1082,7 @@
 
         if (me.status === 'playing') {
           const speed = 3.2;
-          let mx = joyVec.x;
-          let my = joyVec.y;
+          let mx = joyVec.x, my = joyVec.y;
           if (activeCodes.has('KeyA') || activeCodes.has('ArrowLeft')) mx -= 1;
           if (activeCodes.has('KeyD') || activeCodes.has('ArrowRight')) mx += 1;
           if (activeCodes.has('KeyW') || activeCodes.has('ArrowUp')) my -= 1;
@@ -1029,7 +1090,6 @@
 
           const mag = Math.hypot(mx, my);
           if (mag > 1) { mx /= mag; my /= mag; }
-
           me.x = Math.max(20, Math.min(canvas.width - 20, me.x + mx * speed));
           me.y = Math.max(20, Math.min(canvas.height - 20, me.y + my * speed));
         }
@@ -1044,10 +1104,7 @@
           ctx.shadowBlur = 12;
           ctx.globalAlpha = t.life / 9;
           ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(t.x1, t.y1);
-          ctx.lineTo(t.x2, t.y2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
           ctx.restore();
           t.life--;
           if (t.life <= 0) tracers.splice(i, 1);
@@ -1055,9 +1112,7 @@
 
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life--;
+          p.x += p.vx; p.y += p.vy; p.life--;
           ctx.fillStyle = p.color;
           ctx.globalAlpha = p.life / 16;
           ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
