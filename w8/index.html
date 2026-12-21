@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VANGUARD ZERO // CO-OP</title>
   <style>
     :root {
@@ -14,10 +15,12 @@
       --text: #e8f7ff;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
       min-height: 100vh;
       background:
         radial-gradient(circle at 20% 20%, rgba(0, 243, 255, 0.12), transparent 40%),
@@ -30,22 +33,24 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      touch-action: none;
+      user-select: none;
     }
 
     h1 {
       margin: 0 0 6px 0;
-      font-size: 40px;
+      font-size: clamp(28px, 7vw, 40px);
       letter-spacing: 8px;
       color: var(--cyan);
       text-shadow: 0 0 10px var(--cyan), 0 0 28px rgba(0, 243, 255, 0.6);
     }
 
     .subtitle {
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       font-size: 11px;
       color: var(--pink);
       text-shadow: 0 0 8px var(--pink);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       text-transform: uppercase;
     }
 
@@ -54,8 +59,8 @@
       border: 2px solid var(--cyan);
       box-shadow: 0 0 25px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.08);
       border-radius: 14px;
-      padding: 32px 36px;
-      width: 440px;
+      padding: 28px 24px;
+      width: min(440px, 92vw);
       text-align: center;
     }
 
@@ -81,6 +86,7 @@
       font-size: 14px;
       outline: none;
       text-transform: uppercase;
+      user-select: text;
     }
     #nameInput { text-transform: none; }
 
@@ -116,7 +122,6 @@
     .btn-cyan:hover {
       background: var(--cyan);
       color: #05050a;
-      box-shadow: 0 0 22px var(--cyan);
     }
 
     .btn-pink {
@@ -128,7 +133,6 @@
     .btn-pink:hover {
       background: var(--pink);
       color: #ffffff;
-      box-shadow: 0 0 22px var(--pink);
     }
 
     .btn-lime {
@@ -142,7 +146,7 @@
     }
 
     .btn-small {
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 11px;
       letter-spacing: 1px;
     }
@@ -152,15 +156,19 @@
       display: none;
       flex-direction: column;
       align-items: center;
+      width: 100%;
+      padding: 8px;
     }
 
     #topBar {
-      width: 780px;
+      width: min(780px, 98vw);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      padding: 8px 14px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 6px 10px;
       background: rgba(11, 13, 23, 0.9);
       border: 1px solid rgba(0, 243, 255, 0.45);
       border-radius: 10px;
@@ -169,10 +177,11 @@
 
     #hud {
       display: flex;
-      gap: 16px;
-      font-size: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: clamp(10px, 2.5vw, 12px);
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
     }
 
     .hud-hp { color: var(--lime); }
@@ -183,40 +192,36 @@
 
     #gameWrap {
       position: relative;
+      width: min(780px, 98vw);
     }
 
     canvas {
+      width: 100%;
+      height: auto;
       background: #070912;
       border: 2px solid var(--cyan);
       border-radius: 10px;
       box-shadow: 0 0 25px rgba(0, 243, 255, 0.3), inset 0 0 30px rgba(0, 243, 255, 0.08);
       cursor: crosshair;
       display: block;
+      touch-action: none;
     }
 
-    /* Quest Overlay */
     #questBox {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(7, 9, 18, 0.86);
+      top: 8px;
+      left: 8px;
+      background: rgba(7, 9, 18, 0.85);
       border: 1px solid rgba(57, 255, 20, 0.6);
-      box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 11px;
+      padding: 6px 10px;
+      font-size: clamp(9px, 2.2vw, 11px);
       pointer-events: none;
-      min-width: 195px;
+      max-width: 195px;
     }
 
-    #questBox .q-title {
-      color: var(--lime);
-      font-weight: 700;
-      letter-spacing: 1px;
-      margin-bottom: 4px;
-    }
-
-    #questBox .q-desc { color: var(--text); margin-bottom: 3px; }
+    #questBox .q-title { color: var(--lime); font-weight: 700; margin-bottom: 2px; }
+    #questBox .q-desc { color: var(--text); margin-bottom: 2px; }
     #questBox .q-prog { color: var(--yellow); font-weight: 700; }
 
     #banner {
@@ -224,22 +229,109 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 26px;
+      font-size: clamp(16px, 4.5vw, 26px);
       font-weight: 800;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       color: var(--lime);
       text-shadow: 0 0 16px var(--lime);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.25s ease;
+      text-align: center;
+      white-space: nowrap;
     }
 
     .controls-hint {
-      margin-top: 8px;
-      font-size: 12px;
+      margin-top: 6px;
+      font-size: 11px;
       color: #8ab4c9;
+      text-align: center;
     }
     .controls-hint b { color: var(--cyan); }
+
+    /* Mobile Touch Controls */
+    #mobileControls {
+      width: min(780px, 98vw);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 0 8px;
+      pointer-events: none;
+    }
+
+    #joystickBase {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(0, 243, 255, 0.08);
+      border: 2px solid rgba(0, 243, 255, 0.5);
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.2);
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #joystickKnob {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(0, 243, 255, 0.55);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      pointer-events: none;
+    }
+
+    #mobileActions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      border-radius: 50%;
+      font-weight: 800;
+      letter-spacing: 1px;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    #fireBtn {
+      width: 88px;
+      height: 88px;
+      background: rgba(255, 0, 127, 0.28);
+      border: 2px solid var(--pink);
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 0 16px rgba(255, 0, 127, 0.45);
+    }
+    #fireBtn:active {
+      background: rgba(255, 0, 127, 0.7);
+      transform: scale(0.94);
+    }
+
+    #reloadBtn {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 230, 0, 0.18);
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+      font-size: 10px;
+      box-shadow: 0 0 12px rgba(255, 230, 0, 0.3);
+    }
+    #reloadBtn:active {
+      background: rgba(255, 230, 0, 0.55);
+      color: #05050a;
+      transform: scale(0.94);
+    }
   </style>
 </head>
 <body>
@@ -290,8 +382,19 @@
       <div id="banner"></div>
     </div>
 
+    <!-- Mobile Touch Controls -->
+    <div id="mobileControls">
+      <div id="joystickBase">
+        <div id="joystickKnob"></div>
+      </div>
+      <div id="mobileActions">
+        <button id="reloadBtn" class="touch-btn">RELOAD</button>
+        <button id="fireBtn" class="touch-btn">FIRE</button>
+      </div>
+    </div>
+
     <div class="controls-hint">
-      <b>WASD / Arrows</b> Move &nbsp;&bull;&nbsp; <b>Mouse</b> Aim &nbsp;&bull;&nbsp; <b>Click</b> Shoot &nbsp;&bull;&nbsp; <b>R</b> Reload &nbsp;&bull;&nbsp; Allies are <b>CYAN</b> (No Friendly Fire!)
+      PC: <b>WASD / Arrows</b> Move &bull; <b>Mouse</b> Aim &bull; <b>Click</b> Shoot &bull; <b>R</b> Reload &nbsp;|&nbsp; Mobile: Use <b>Joystick</b> &amp; <b>FIRE</b>
     </div>
   </div>
 
@@ -303,7 +406,7 @@
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
 
-    let mode = null; // 'single' or 'multi'
+    let mode = null;
     let running = false;
     let roomCode = '';
     let playerName = '';
@@ -316,7 +419,12 @@
     let wave = 1;
     let brutesKilled = 0;
     let rushersKilled = 0;
-    const keys = {};
+
+    // Input state (Keyboard + Touch)
+    const activeCodes = new Set();
+    let joyVec = { x: 0, y: 0 };
+    let holdingFire = false;
+    let fireCooldown = 0;
 
     let pollTimer = null;
     let syncTimer = null;
@@ -390,6 +498,8 @@
       stopTimers();
       running = false;
       mode = null;
+      activeCodes.clear();
+      holdingFire = false;
       gameScreen.style.display = 'none';
       menuScreen.style.display = 'block';
     });
@@ -411,6 +521,8 @@
 
     async function startGame() {
       stopTimers();
+      if (document.activeElement) document.activeElement.blur();
+      activeCodes.clear();
       menuScreen.style.display = 'none';
       gameScreen.style.display = 'flex';
 
@@ -441,6 +553,176 @@
       updateHUD();
     }
 
+    // --- KEYBOARD CONTROLS (FIXED) ---
+    function handleKeyDown(e) {
+      if (!running) return;
+      const moveCodes = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+      if (moveCodes.includes(e.code)) {
+        e.preventDefault();
+        activeCodes.add(e.code);
+      }
+      if (e.code === 'KeyR' || (e.key && e.key.toLowerCase() === 'r')) {
+        reloadWeapon();
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        tryShoot();
+      }
+    }
+
+    function handleKeyUp(e) {
+      activeCodes.delete(e.code);
+    }
+
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', () => {
+      activeCodes.clear();
+      holdingFire = false;
+      joyVec.x = 0;
+      joyVec.y = 0;
+    });
+
+    // --- CANVAS MOUSE / TOUCH AIMING ---
+    function getCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+    });
+
+    canvas.addEventListener('mousedown', (e) => {
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+      tryShoot();
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      const pt = getCanvasCoords(t.clientX, t.clientY);
+      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+      tryShoot();
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      const pt = getCanvasCoords(t.clientX, t.clientY);
+      me.angle = Math.atan2(pt.y - me.y, pt.x - me.x) * (180 / Math.PI);
+    }, { passive: false });
+
+    // --- MOBILE VIRTUAL JOYSTICK ---
+    const joyBase = document.getElementById('joystickBase');
+    const joyKnob = document.getElementById('joystickKnob');
+    const maxJoyDist = 34;
+    let joyTouchId = null;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxJoyDist) {
+        dx = (dx / dist) * maxJoyDist;
+        dy = (dy / dist) * maxJoyDist;
+      }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      joyVec.x = dx / maxJoyDist;
+      joyVec.y = dy / maxJoyDist;
+    }
+
+    function resetJoystick() {
+      joyTouchId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      joyKnob.style.transform = 'translate(-50%, -50%)';
+    }
+
+    joyBase.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    joyBase.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          updateJoystick(t.clientX, t.clientY);
+          break;
+        }
+      }
+    }, { passive: false });
+
+    joyBase.addEventListener('touchend', (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) resetJoystick();
+      }
+    });
+    joyBase.addEventListener('touchcancel', resetJoystick);
+
+    // --- MOBILE FIRE & RELOAD BUTTONS ---
+    const fireBtn = document.getElementById('fireBtn');
+    const reloadBtn = document.getElementById('reloadBtn');
+
+    function startFire(e) {
+      e.preventDefault();
+      holdingFire = true;
+      autoAimNearestMob();
+      tryShoot();
+    }
+    function stopFire(e) {
+      if (e) e.preventDefault();
+      holdingFire = false;
+    }
+
+    fireBtn.addEventListener('touchstart', startFire, { passive: false });
+    fireBtn.addEventListener('touchend', stopFire, { passive: false });
+    fireBtn.addEventListener('touchcancel', stopFire);
+    fireBtn.addEventListener('mousedown', startFire);
+    window.addEventListener('mouseup', () => { holdingFire = false; });
+
+    reloadBtn.addEventListener('touchstart', (e) => { e.preventDefault(); reloadWeapon(); }, { passive: false });
+    reloadBtn.addEventListener('click', reloadWeapon);
+
+    function autoAimNearestMob() {
+      if (mobs.length === 0) return;
+      let nearest = mobs[0];
+      let best = Infinity;
+      for (const m of mobs) {
+        const d = Math.hypot(m.x - me.x, m.y - me.y);
+        if (d < best) { best = d; nearest = m; }
+      }
+      me.angle = Math.atan2(nearest.y - me.y, nearest.x - me.x) * (180 / Math.PI);
+    }
+
+    function reloadWeapon() {
+      if (!running || me.status !== 'playing') return;
+      me.ammo = 12;
+      updateHUD();
+    }
+
+    function tryShoot() {
+      if (!running || me.status !== 'playing') return;
+      if (me.ammo <= 0) {
+        showBanner('OUT OF AMMO — RELOAD');
+        return;
+      }
+      if (fireCooldown > 0) return;
+      fireCooldown = 12;
+      shoot();
+    }
+
     // --- ENEMY MOBS ---
     function spawnWave() {
       const count = 3 + wave * 2;
@@ -453,9 +735,9 @@
         if (edge === 3) { x = 20; y = Math.random() * canvas.height; }
 
         const roll = Math.random();
-        let type = 'grunt', hp = 50, speed = 1.15, color = '#ff007f', size = 12, dmg = 8, xp = 15;
+        let type = 'grunt', hp = 50, speed = 1.1, color = '#ff007f', size = 12, dmg = 8, xp = 15;
         if (roll > 0.72) {
-          type = 'rusher'; hp = 30; speed = 2.05; color = '#ff7b00'; size = 9; dmg = 6; xp = 20;
+          type = 'rusher'; hp = 30; speed = 2.0; color = '#ff7b00'; size = 9; dmg = 6; xp = 20;
         } else if (wave >= 2 && roll < 0.22) {
           type = 'brute'; hp = 125; speed = 0.75; color = '#ff2a2a'; size = 17; dmg = 16; xp = 45;
         }
@@ -468,7 +750,6 @@
     function updateMobs() {
       for (let i = mobs.length - 1; i >= 0; i--) {
         const m = mobs[i];
-        // Chase nearest living player (local or ally)
         let target = { x: me.x, y: me.y, isSelf: true };
         let bestDist = me.status === 'playing' ? Math.hypot(me.x - m.x, me.y - m.y) : Infinity;
 
@@ -510,27 +791,7 @@
       }
     }
 
-    // --- INPUT ---
-    window.addEventListener('keydown', (e) => {
-      keys[e.key.toLowerCase()] = true;
-      if (e.key.toLowerCase() === 'r' && running && me.status === 'playing') {
-        me.ammo = 12;
-        updateHUD();
-      }
-    });
-    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-
-    canvas.addEventListener('mousemove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      me.angle = Math.atan2(e.clientY - rect.top - me.y, e.clientX - rect.left - me.x) * (180 / Math.PI);
-    });
-
-    canvas.addEventListener('mousedown', () => {
-      if (!running || me.status !== 'playing' || me.ammo <= 0) return;
-      shoot();
-    });
-
-    // --- SHOOTING (ONLY HITS MOBS, NEVER ALLIES) ---
+    // --- SHOOTING (ONLY HITS MOBS) ---
     function shoot() {
       me.ammo--;
       me.isShooting = true;
@@ -541,14 +802,13 @@
       const endY = me.y + Math.sin(rad) * 850;
       tracers.push({ x1: me.x, y1: me.y, x2: endX, y2: endY, life: 9, color: '#00f3ff' });
 
-      // Hit closest mob along shot line
       let hitIdx = -1;
       let hitDist = Infinity;
       for (let i = 0; i < mobs.length; i++) {
         const m = mobs[i];
         const perp = pointToLineDistance(m.x, m.y, me.x, me.y, endX, endY);
         const along = (m.x - me.x) * Math.cos(rad) + (m.y - me.y) * Math.sin(rad);
-        if (along > 0 && perp < m.size + 6 && along < hitDist) {
+        if (along > 0 && perp < m.size + 8 && along < hitDist) {
           hitDist = along;
           hitIdx = i;
         }
@@ -665,10 +925,8 @@
       ctx.shadowColor = color;
       ctx.shadowBlur = 12;
 
-      // Backpack
       ctx.fillStyle = '#1b2238';
       ctx.fillRect(-13, -7, 6, 14);
-      // Shoulders
       ctx.fillStyle = '#111629';
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
@@ -676,7 +934,7 @@
       ctx.roundRect(-8, -11, 14, 22, 5);
       ctx.fill();
       ctx.stroke();
-      // Blaster
+
       ctx.fillStyle = isShooting ? '#ffe600' : '#9fb8c9';
       ctx.fillRect(4, 3, 18, 5);
       if (isShooting) {
@@ -684,7 +942,7 @@
         ctx.arc(24, 5.5, 5, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Helmet & visor
+
       ctx.fillStyle = '#182235';
       ctx.beginPath();
       ctx.arc(0, 0, 8, 0, Math.PI * 2);
@@ -716,7 +974,6 @@
       ctx.lineWidth = 2;
 
       if (m.type === 'rusher') {
-        // Diamond shape
         ctx.beginPath();
         ctx.moveTo(0, -m.size);
         ctx.lineTo(m.size, 0);
@@ -726,20 +983,17 @@
         ctx.fill();
         ctx.stroke();
       } else if (m.type === 'brute') {
-        // Heavy octagon/square
         ctx.beginPath();
         ctx.roundRect(-m.size, -m.size, m.size * 2, m.size * 2, 5);
         ctx.fill();
         ctx.stroke();
       } else {
-        // Grunt hex-like circle
         ctx.beginPath();
         ctx.arc(0, 0, m.size, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
 
-      // Glowing eyes
       ctx.fillStyle = m.color;
       ctx.fillRect(-4, -3, 3, 3);
       ctx.fillRect(2, -3, 3, 3);
@@ -758,12 +1012,26 @@
       if (running) {
         drawGrid();
 
+        if (fireCooldown > 0) fireCooldown--;
+        if (holdingFire && me.status === 'playing' && me.ammo > 0) {
+          autoAimNearestMob();
+          tryShoot();
+        }
+
         if (me.status === 'playing') {
           const speed = 3.2;
-          if (keys['w'] || keys['arrowup']) me.y = Math.max(20, me.y - speed);
-          if (keys['s'] || keys['arrowdown']) me.y = Math.min(canvas.height - 20, me.y + speed);
-          if (keys['a'] || keys['arrowleft']) me.x = Math.max(20, me.x - speed);
-          if (keys['d'] || keys['arrowright']) me.x = Math.min(canvas.width - 20, me.x + speed);
+          let mx = joyVec.x;
+          let my = joyVec.y;
+          if (activeCodes.has('KeyA') || activeCodes.has('ArrowLeft')) mx -= 1;
+          if (activeCodes.has('KeyD') || activeCodes.has('ArrowRight')) mx += 1;
+          if (activeCodes.has('KeyW') || activeCodes.has('ArrowUp')) my -= 1;
+          if (activeCodes.has('KeyS') || activeCodes.has('ArrowDown')) my += 1;
+
+          const mag = Math.hypot(mx, my);
+          if (mag > 1) { mx /= mag; my /= mag; }
+
+          me.x = Math.max(20, Math.min(canvas.width - 20, me.x + mx * speed));
+          me.y = Math.max(20, Math.min(canvas.height - 20, me.y + my * speed));
         }
 
         updateMobs();
