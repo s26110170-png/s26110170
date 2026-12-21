@@ -1,2750 +1,758 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NEON DRIFT // Online Cosmic Arcade Shooter</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap');
-
-        :root {
-            --bg: #050811;
-            --cyan: #00f3ff;
-            --magenta: #ff00aa;
-            --amber: #ffbb00;
-            --green: #00ff88;
-            --danger: #ff3355;
-            --glass: rgba(8, 13, 28, 0.86);
-            --border-cyan: rgba(0, 243, 255, 0.35);
-            --border-magenta: rgba(255, 0, 170, 0.4);
-            --border-green: rgba(0, 255, 136, 0.42);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        html, body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background: var(--bg);
-            color: #f8fafc;
-            font-family: 'Rajdhani', sans-serif;
-        }
-
-        #game-wrapper {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background: radial-gradient(circle at 50% 45%, #0c1630 0%, #050811 72%);
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            cursor: crosshair;
-            touch-action: none;
-        }
-
-        .crt-overlay {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 4;
-            background: repeating-linear-gradient(
-                to bottom,
-                rgba(255, 255, 255, 0) 0px,
-                rgba(255, 255, 255, 0) 2px,
-                rgba(0, 0, 0, 0.14) 3px,
-                rgba(0, 0, 0, 0.14) 4px
-            );
-        }
-
-        .hidden { display: none !important; }
-
-        /* ================= HUD ================= */
-        #hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-            pointer-events: none;
-            z-index: 10;
-        }
-
-        .hud-panel {
-            background: var(--glass);
-            border: 1px solid var(--border-cyan);
-            border-radius: 12px;
-            padding: 8px 13px;
-            backdrop-filter: blur(8px);
-            box-shadow: 0 0 18px rgba(0, 243, 255, 0.12);
-            min-width: 162px;
-        }
-
-        .hud-panel.p2 {
-            border-color: var(--border-magenta);
-            box-shadow: 0 0 18px rgba(255, 0, 170, 0.15);
-            text-align: right;
-        }
-
-        .hud-center-panel {
-            text-align: center;
-            min-width: 185px;
-        }
-
-        .hud-label {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.66rem;
-            letter-spacing: 1.6px;
-            color: var(--cyan);
-            text-transform: uppercase;
-            font-weight: 700;
-        }
-
-        .hud-label.p2 { color: var(--magenta); }
-
-        .hud-score {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 900;
-            color: #fff;
-            text-shadow: 0 0 12px rgba(0, 243, 255, 0.65);
-            line-height: 1.15;
-        }
-
-        .hud-sub {
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #cbd5e1;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 2px;
-        }
-
-        .combo-val {
-            color: var(--amber);
-            text-shadow: 0 0 10px rgba(255, 187, 0, 0.7);
-        }
-
-        .net-pill {
-            display: inline-block;
-            margin-top: 3px;
-            padding: 1px 7px;
-            border-radius: 99px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.6rem;
-            letter-spacing: 1px;
-            color: var(--green);
-            border: 1px solid var(--border-green);
-            background: rgba(0, 255, 136, 0.12);
-        }
-
-        .bar-row { margin-top: 4px; }
-
-        .bar-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.68rem;
-            color: #cbd5e1;
-            font-weight: 700;
-            letter-spacing: 0.7px;
-            margin-bottom: 2px;
-        }
-
-        .bar-track {
-            width: 148px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 99px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-
-        .bar-fill {
-            height: 100%;
-            width: 100%;
-            border-radius: 99px;
-            transition: width 0.12s linear;
-        }
-
-        .hull-p1 { background: linear-gradient(90deg, var(--magenta), var(--cyan)); box-shadow: 0 0 8px var(--cyan); }
-        .hull-p2 { background: linear-gradient(90deg, var(--amber), var(--magenta)); box-shadow: 0 0 8px var(--magenta); }
-        .dash-fill { background: linear-gradient(90deg, #38bdf8, var(--amber)); }
-
-        .badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            margin-top: 5px;
-            min-height: 17px;
-        }
-
-        .badges.right { justify-content: flex-end; }
-
-        .badge {
-            font-size: 0.62rem;
-            font-weight: 700;
-            padding: 2px 5px;
-            border-radius: 5px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .badge-rapid { color: var(--amber); border: 1px solid var(--amber); background: rgba(255, 187, 0, 0.15); }
-        .badge-triple { color: #e879f9; border: 1px solid #d946ef; background: rgba(217, 70, 239, 0.16); }
-        .badge-shield { color: var(--cyan); border: 1px solid var(--cyan); background: rgba(0, 243, 255, 0.16); }
-        .badge-tether { color: var(--green); border: 1px solid var(--green); background: rgba(0, 255, 136, 0.16); }
-        .badge-down { color: #ff8099; border: 1px solid var(--danger); background: rgba(255, 51, 85, 0.25); }
-
-        .top-right-col {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-        }
-
-        .icon-btn-row {
-            display: flex;
-            gap: 8px;
-            pointer-events: auto;
-        }
-
-        .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            border: 1px solid var(--border-cyan);
-            background: var(--glass);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
-        }
-
-        .icon-btn:hover {
-            border-color: var(--cyan);
-            box-shadow: 0 0 14px rgba(0, 243, 255, 0.45);
-            transform: translateY(-1px);
-        }
-
-        /* Mobile On-Screen Dash Button */
-        #mobile-dash-btn {
-            position: absolute;
-            right: 20px;
-            bottom: 24px;
-            z-index: 12;
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            border: 2px solid var(--amber);
-            background: radial-gradient(circle, rgba(255, 187, 0, 0.3), rgba(8, 13, 28, 0.82));
-            color: #fff;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 1px;
-            box-shadow: 0 0 22px rgba(255, 187, 0, 0.38);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-
-        #mobile-dash-btn:active {
-            transform: scale(0.92);
-            background: rgba(255, 187, 0, 0.55);
-        }
-
-        /* Toast Notification */
-        #toast {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 60;
-            padding: 10px 18px;
-            border-radius: 10px;
-            border: 1px solid var(--cyan);
-            background: rgba(5, 10, 22, 0.94);
-            color: #fff;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
-            letter-spacing: 1.2px;
-            box-shadow: 0 0 22px rgba(0, 243, 255, 0.35);
-            pointer-events: none;
-            transition: opacity 0.25s;
-        }
-
-        /* ================= OVERLAYS ================= */
-        .overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 20;
-            background: rgba(5, 8, 17, 0.82);
-            backdrop-filter: blur(8px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            text-align: center;
-            overflow-y: auto;
-        }
-
-        .title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2.1rem, 6vw, 4.1rem);
-            font-weight: 900;
-            letter-spacing: 5px;
-            background: linear-gradient(90deg, var(--cyan), #ffffff, var(--magenta));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.45));
-            margin-bottom: 4px;
-        }
-
-        .subtitle {
-            font-size: clamp(0.85rem, 2vw, 1.05rem);
-            letter-spacing: 2.8px;
-            color: #94a3b8;
-            text-transform: uppercase;
-            margin-bottom: 16px;
-        }
-
-        .card {
-            background: rgba(10, 16, 36, 0.9);
-            border: 1px solid rgba(0, 243, 255, 0.28);
-            border-radius: 16px;
-            padding: 16px 20px;
-            width: 100%;
-            max-width: 640px;
-            margin-bottom: 16px;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
-        }
-
-        .card.online-card {
-            border-color: var(--border-green);
-            background: rgba(6, 22, 24, 0.88);
-        }
-
-        .ctrl-heading {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.72rem;
-            letter-spacing: 2px;
-            color: var(--cyan);
-            text-align: left;
-            padding-bottom: 4px;
-            margin-bottom: 8px;
-            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
-        }
-
-        .ctrl-heading.p2 {
-            color: var(--magenta);
-            border-bottom-color: rgba(255, 0, 170, 0.25);
-            margin-top: 10px;
-        }
-
-        .ctrl-heading.online {
-            color: var(--green);
-            border-bottom-color: rgba(0, 255, 136, 0.25);
-        }
-
-        .ctrl-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
-            text-align: left;
-            font-size: 0.86rem;
-            color: #cbd5e1;
-        }
-
-        .ctrl-item {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .key {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.64rem;
-            padding: 3px 6px;
-            border-radius: 6px;
-            color: var(--cyan);
-            background: rgba(0, 243, 255, 0.14);
-            border: 1px solid rgba(0, 243, 255, 0.6);
-            white-space: nowrap;
-        }
-
-        .key.p2 {
-            color: #ff66c4;
-            background: rgba(255, 0, 170, 0.14);
-            border-color: rgba(255, 0, 170, 0.65);
-        }
-
-        .online-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 8px;
-        }
-
-        .room-input {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1rem;
-            font-weight: 900;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            text-align: center;
-            width: 132px;
-            padding: 10px 10px;
-            border-radius: 10px;
-            border: 2px solid var(--green);
-            background: rgba(4, 12, 18, 0.95);
-            color: #fff;
-            outline: none;
-        }
-
-        .room-code-big {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2.4rem, 8vw, 3.6rem);
-            font-weight: 900;
-            letter-spacing: 12px;
-            color: var(--green);
-            text-shadow: 0 0 24px rgba(0, 255, 136, 0.65);
-            margin: 10px 0 14px;
-            padding: 10px 18px 10px 30px;
-            border-radius: 14px;
-            border: 2px dashed rgba(0, 255, 136, 0.6);
-            background: rgba(0, 255, 136, 0.08);
-            display: inline-block;
-        }
-
-        .btn-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .btn {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.88rem;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            padding: 12px 22px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
-        }
-
-        .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-        .btn:active { transform: translateY(2px); }
-
-        .btn-cyan {
-            background: linear-gradient(90deg, var(--cyan), #67e8f9);
-            color: #04101f;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.45), 0 4px 0 #0891b2;
-        }
-
-        .btn-magenta {
-            background: linear-gradient(90deg, var(--magenta), #f43f5e);
-            color: #fff;
-            box-shadow: 0 0 20px rgba(255, 0, 170, 0.4), 0 4px 0 #9d174d;
-        }
-
-        .btn-green {
-            background: linear-gradient(90deg, var(--green), #34d399);
-            color: #022014;
-            box-shadow: 0 0 20px rgba(0, 255, 136, 0.42), 0 4px 0 #059669;
-        }
-
-        .btn-amber {
-            background: linear-gradient(90deg, var(--amber), #f59e0b);
-            color: #140d00;
-            box-shadow: 0 0 18px rgba(255, 187, 0, 0.42), 0 4px 0 #b45309;
-        }
-
-        .btn-slate {
-            background: #334155;
-            color: #f8fafc;
-            box-shadow: 0 4px 0 #1e293b;
-        }
-
-        .btn-sm {
-            font-size: 0.74rem;
-            padding: 9px 14px;
-            border-radius: 9px;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin: 6px 0 12px;
-        }
-
-        .stat-box {
-            background: rgba(5, 8, 17, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            padding: 10px 6px;
-        }
-
-        .stat-box small {
-            display: block;
-            font-size: 0.66rem;
-            color: #94a3b8;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-        }
-
-        .stat-box strong {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
-            color: var(--cyan);
-        }
-
-        /* ================= LEADERBOARD & CALLSIGN ================= */
-        .qualifier-box {
-            border: 1px solid var(--amber);
-            background: rgba(255, 187, 0, 0.08);
-            border-radius: 12px;
-            padding: 12px;
-            margin-top: 10px;
-        }
-
-        .qualifier-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.76rem;
-            color: var(--amber);
-            letter-spacing: 1.5px;
-            margin-bottom: 8px;
-        }
-
-        .qualifier-form {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tag-input {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            text-align: center;
-            letter-spacing: 2px;
-            width: 132px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid var(--cyan);
-            background: rgba(5, 8, 17, 0.92);
-            color: #fff;
-            outline: none;
-        }
-
-        .tag-input.p2 { border-color: var(--magenta); }
-
-        .lb-tabs {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .lb-tab {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.76rem;
-            font-weight: 700;
-            letter-spacing: 1.4px;
-            padding: 8px 16px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(5, 8, 17, 0.7);
-            color: #94a3b8;
-            cursor: pointer;
-        }
-
-        .lb-tab.active-solo {
-            color: var(--cyan);
-            border-color: var(--cyan);
-            background: rgba(0, 243, 255, 0.16);
-        }
-
-        .lb-tab.active-coop {
-            color: #ff66c4;
-            border-color: var(--magenta);
-            background: rgba(255, 0, 170, 0.18);
-        }
-
-        .lb-wrap {
-            max-height: 270px;
-            overflow-y: auto;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(5, 8, 17, 0.65);
-        }
-
-        table.lb {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.88rem;
-        }
-
-        table.lb th {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.66rem;
-            letter-spacing: 1.4px;
-            color: #94a3b8;
-            padding: 9px 10px;
-            background: rgba(12, 20, 44, 0.96);
-            position: sticky;
-            top: 0;
-            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
-        }
-
-        table.lb td {
-            padding: 8px 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .rank-1 { color: #ffd700; font-family: 'Orbitron', sans-serif; font-weight: 900; }
-        .rank-2 { color: #e2e8f0; font-family: 'Orbitron', sans-serif; font-weight: 900; }
-        .rank-3 { color: #f59e0b; font-family: 'Orbitron', sans-serif; font-weight: 900; }
-        .row-new { background: rgba(0, 255, 136, 0.16); font-weight: 700; }
-
-        .lb-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            font-size: 0.76rem;
-            color: #94a3b8;
-        }
-
-        .reset-btn {
-            background: transparent;
-            border: 1px solid rgba(255, 51, 85, 0.5);
-            color: #ff99ad;
-            border-radius: 6px;
-            padding: 5px 10px;
-            font-family: 'Rajdhani', sans-serif;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .reset-btn:hover { background: rgba(255, 51, 85, 0.2); color: #fff; }
-
-        @media (max-width: 680px) {
-            #hud { padding: 8px 8px; }
-            .hud-panel { min-width: 112px; padding: 6px 8px; }
-            .hud-center-panel { min-width: 120px; }
-            .bar-track { width: 88px; }
-            .hud-score { font-size: 1.08rem; }
-            .ctrl-grid { grid-template-columns: 1fr; }
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            #mobile-dash-btn { display: flex; }
-        }
-
-        @media (pointer: coarse) {
-            #mobile-dash-btn { display: flex; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>彭雪雅 | Cyberpunk Quest Log Portfolio v2077</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --neon-yellow: #ffe600;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff0055;
+      --neon-green: #00ff66;
+      --dark-bg: #08090d;
+      --panel-bg: rgba(14, 18, 27, 0.88);
+      --locked-bg: rgba(18, 20, 28, 0.65);
+      --border-color: rgba(0, 243, 255, 0.35);
+      --text-main: #e2e8f0;
+      --text-dim: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--dark-bg);
+      color: var(--text-main);
+      font-family: 'Share Tech Mono', 'Noto Sans TC', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem 4rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: 
+        linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.28),
+        rgba(0, 0, 0, 0.28) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.65;
+    }
+
+    .container {
+      max-width: 1240px;
+      width: 100%;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin-bottom: 1.5rem;
+    }
+
+    .avatar-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.6), inset 0 0 20px rgba(255, 0, 85, 0.5);
+      animation: rotateGlow 8s linear infinite;
+    }
+
+    @keyframes rotateGlow {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid var(--dark-bg);
+      filter: contrast(115%) brightness(98%);
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: -6px;
+      right: 0px;
+      background: var(--neon-yellow);
+      color: #000;
+      font-weight: 900;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 12px var(--neon-yellow);
+    }
+
+    .profile-name {
+      font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      position: relative;
+      text-shadow: 0 0 12px var(--neon-cyan);
+      margin-bottom: 0.5rem;
+    }
+
+    .profile-tagline {
+      font-size: 0.9rem;
+      color: var(--neon-cyan);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: rgba(0, 243, 255, 0.08);
+      padding: 6px 20px;
+      border: 1px solid var(--border-color);
+      display: inline-block;
+      margin-bottom: 1rem;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.15);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      background: rgba(10, 14, 22, 0.6);
+      padding: 6px 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--neon-green);
+      animation: pulseBlink 1.4s infinite;
+    }
+
+    @keyframes pulseBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.85); }
+    }
+
+    .quest-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      width: 100%;
+    }
+
+    .quest-card {
+      position: relative;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 150px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      clip-path: polygon(
+        0 0, 
+        calc(100% - 16px) 0, 
+        100% 16px, 
+        100% 100%, 
+        16px 100%, 
+        0 calc(100% - 16px)
+      );
+      overflow: hidden;
+    }
+
+    .quest-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 10px; height: 10px;
+      border-top: 2px solid var(--neon-cyan);
+      border-left: 2px solid var(--neon-cyan);
+    }
+
+    .quest-card.unlocked {
+      background: linear-gradient(135deg, rgba(14, 18, 27, 0.95), rgba(0, 243, 255, 0.08));
+      border-color: var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    .quest-card.unlocked:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--neon-yellow);
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.45), inset 0 0 20px rgba(255, 230, 0, 0.25);
+    }
+
+    .quest-card.unlocked:hover .quest-title {
+      color: var(--neon-yellow);
+      text-shadow: 0 0 10px rgba(255, 230, 0, 0.8);
+    }
+
+    .quest-card.unlocked:hover .quest-number {
+      color: var(--neon-cyan);
+    }
+
+    .quest-card.unlocked::after {
+      content: "";
+      position: absolute;
+      top: -60%; left: -60%;
+      width: 220%; height: 220%;
+      background: linear-gradient(
+        45deg,
+        transparent 45%,
+        rgba(0, 243, 255, 0.25) 50%,
+        transparent 55%
+      );
+      transform: rotate(35deg);
+      transition: all 0.65s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .quest-card.unlocked:hover::after {
+      opacity: 1;
+      left: 110%;
+      top: 110%;
+    }
+
+    .quest-card.locked {
+      background: var(--locked-bg);
+      border-color: rgba(255, 255, 255, 0.08);
+      opacity: 0.65;
+      cursor: not-allowed;
+      filter: grayscale(85%);
+    }
+
+    .quest-card.locked:hover {
+      opacity: 0.9;
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+    }
+
+    .quest-card.locked.glitch-shake {
+      animation: glitchShake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes glitchShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 2px) skewX(-2deg); filter: hue-rotate(90deg); }
+      40% { transform: translate(5px, -2px) skewX(2deg); }
+      60% { transform: translate(-3px, 1px); }
+      80% { transform: translate(3px, -1px); }
+    }
+
+    .quest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .quest-number {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .quest-status {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+    }
+
+    .status-cleared {
+      background: rgba(0, 243, 255, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
+    }
+
+    .status-locked-badge {
+      background: rgba(255, 0, 85, 0.15);
+      color: var(--neon-pink);
+      border: 1px solid rgba(255, 0, 85, 0.5);
+    }
+
+    .quest-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: #fff;
+      line-height: 1.35;
+      transition: color 0.2s ease;
+    }
+
+    .quest-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: #64748b;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      padding-top: 0.6rem;
+    }
+
+    .codepen-btn {
+      color: var(--neon-cyan);
+      text-decoration: none;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(0, 243, 255, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .codepen-btn:hover {
+      color: #000;
+      background: var(--neon-yellow);
+      box-shadow: 0 0 10px var(--neon-yellow);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 35px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: rgba(10, 12, 18, 0.96);
+      border: 2px solid var(--neon-pink);
+      color: var(--neon-pink);
+      padding: 14px 28px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      letter-spacing: 2px;
+      box-shadow: 0 0 30px rgba(255, 0, 85, 0.7);
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 1000;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .quest-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .quest-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .profile-name {
+        font-size: 2.2rem;
+      }
+
+      .avatar-wrapper {
+        width: 120px;
+        height: 120px;
+      }
+
+      .status-bar {
+        font-size: 0.75rem;
+        gap: 8px;
+      }
+    }
+  </style>
 </head>
 <body>
-<div id="game-wrapper">
-    <canvas id="gameCanvas"></canvas>
-    <div class="crt-overlay"></div>
 
-    <!-- HUD -->
-    <div id="hud">
-        <!-- P1 Panel -->
-        <div class="hud-panel" id="p1-hud">
-            <div class="hud-label" id="p1-label">P1 // Cyan Hull</div>
-            <div class="bar-row">
-                <div class="bar-meta"><span>HULL</span><span id="p1-hp-txt">100%</span></div>
-                <div class="bar-track"><div id="p1-hull-bar" class="bar-fill hull-p1"></div></div>
-            </div>
-            <div class="bar-row">
-                <div class="bar-meta"><span>EMP DASH</span><span id="p1-dash-txt">READY</span></div>
-                <div class="bar-track"><div id="p1-dash-bar" class="bar-fill dash-fill"></div></div>
-            </div>
-            <div class="badges" id="p1-badges"></div>
+  <div class="container">
+    
+    <!-- Profile Header -->
+    <header class="profile-header">
+      <div class="avatar-wrapper">
+        <div class="avatar-frame">
+          <img 
+            class="avatar-img" 
+            src="https://i.postimg.cc/5HmhmzJx/avatar.jpg" 
+            alt="彭雪雅 Cyber Avatar" 
+            onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=400&auto=format&fit=crop';"
+          >
         </div>
+        <div class="avatar-badge">ONLINE</div>
+      </div>
+      
+      <h1 class="profile-name">kimi</h1>
+      <div class="profile-tagline">STATUS: ONLINE | ROLE: FULLSTACK ENCODER | SYSTEM: v2077</div>
+      
+      <div class="status-bar">
+        <div class="status-item"><div class="status-dot"></div> MAIN LINK: ACTIVE</div>
+        <div class="status-item">•</div>
+        <div class="status-item">CLEARANCE: LEVEL 08</div>
+        <div class="status-item">•</div>
+        <div class="status-item">QUESTS: 8 / 16 COMPLETED</div>
+      </div>
+    </header>
 
-        <!-- Center Score / Wave -->
-        <div class="hud-panel hud-center-panel">
-            <div class="hud-label"><span id="hud-mode">SOLO</span> // BEST <span id="hud-best">0</span></div>
-            <div class="hud-score" id="hud-score">0</div>
-            <div class="hud-sub">
-                <span>WAVE <strong id="hud-wave" style="color:#fff;">1</strong></span>
-                <span>COMBO <strong id="hud-combo" class="combo-val">1.0x</strong></span>
-            </div>
-            <div id="hud-net-pill" class="net-pill hidden">ROOM: ----</div>
+    <main class="quest-grid">
+      
+      <!-- Week 1: Unlocked -->
+      <a href="w1/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_01</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 1 - 數位名片</div>
         </div>
-
-        <!-- Top Right Controls + P2 Panel -->
-        <div class="top-right-col">
-            <div class="icon-btn-row">
-                <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
-                    <svg id="icon-snd-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                    </svg>
-                    <svg id="icon-snd-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <line x1="23" y1="9" x2="17" y2="15"></line>
-                        <line x1="17" y1="9" x2="23" y2="15"></line>
-                    </svg>
-                </button>
-                <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause Game">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-                        <rect x="6" y="4" width="4" height="16"></rect>
-                        <rect x="14" y="4" width="4" height="16"></rect>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="hud-panel p2 hidden" id="p2-hud">
-                <div class="hud-label p2" id="p2-label">P2 // Magenta Wing</div>
-                <div class="bar-row">
-                    <div class="bar-meta"><span id="p2-hp-txt">100%</span><span>HULL</span></div>
-                    <div class="bar-track" style="margin-left:auto;"><div id="p2-hull-bar" class="bar-fill hull-p2"></div></div>
-                </div>
-                <div class="bar-row">
-                    <div class="bar-meta"><span id="p2-dash-txt">READY</span><span>EMP DASH</span></div>
-                    <div class="bar-track" style="margin-left:auto;"><div id="p2-dash-bar" class="bar-fill dash-fill"></div></div>
-                </div>
-                <div class="badges right" id="p2-badges"></div>
-            </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a10b03-5395-77dd-bef3-e21066e0764c', '_blank');">CodePen ↗</span>
         </div>
-    </div>
+      </a>
 
-    <!-- Mobile Dash Button -->
-    <button id="mobile-dash-btn" aria-label="EMP Dash">DASH</button>
-
-    <!-- Toast -->
-    <div id="toast" class="hidden"></div>
-
-    <!-- START SCREEN -->
-    <div id="start-screen" class="overlay">
-        <h1 class="title">NEON DRIFT</h1>
-        <p class="subtitle">Hyper-Velocity Space Interceptor // Online Ready</p>
-
-        <div class="card">
-            <div class="ctrl-heading">PILOT 1 // CYAN INTERCEPTOR</div>
-            <div class="ctrl-grid">
-                <div class="ctrl-item"><span class="key">WASD / TOUCH</span><span>Move (Arrows in Solo/Online)</span></div>
-                <div class="ctrl-item"><span class="key">L-SHIFT / E</span><span>EMP Dash (R-Click / Dash Btn)</span></div>
-                <div class="ctrl-item"><span class="key">SPACE</span><span>Toggle Auto-Fire</span></div>
-                <div class="ctrl-item"><span class="key">P / ESC</span><span>Pause Mission</span></div>
-            </div>
-
-            <div class="ctrl-heading p2">LOCAL 2P CO-OP // SAME DEVICE</div>
-            <div class="ctrl-grid">
-                <div class="ctrl-item"><span class="key p2">ARROW KEYS</span><span>Pilot 2 Thruster Drift</span></div>
-                <div class="ctrl-item"><span class="key p2">R-SHIFT / M / ENTER</span><span>Pilot 2 EMP Dash</span></div>
-            </div>
+      <!-- Week 2: Unlocked -->
+      <a href="w2/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_02</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 2 - 今天要吃什麼？</div>
         </div>
-
-        <!-- Online Cross-Device Co-op Card -->
-        <div class="card online-card">
-            <div class="ctrl-heading online">ONLINE CO-OP // CROSS-DEVICE MULTIPLAYER</div>
-            <p id="online-status" style="font-size:0.84rem; color:#cbd5e1; text-align:left; margin-bottom:8px;">
-                Host a room and share the 4-character code or link so a friend on another phone or computer can join as Pilot 2!
-            </p>
-            <div class="online-row">
-                <button id="btn-host-online" class="btn btn-green btn-sm">HOST ONLINE</button>
-                <span style="color:#64748b; font-family:'Orbitron',sans-serif; font-size:0.75rem;">OR</span>
-                <input id="input-room-code" class="room-input" maxlength="4" placeholder="CODE" autocomplete="off">
-                <button id="btn-join-online" class="btn btn-magenta btn-sm">JOIN ONLINE</button>
-            </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a10b05-447c-7b7a-acc6-619026ed782d', '_blank');">CodePen ↗</span>
         </div>
+      </a>
 
-        <div class="btn-row">
-            <button id="btn-start-solo" class="btn btn-cyan">SOLO MISSION</button>
-            <button id="btn-start-coop" class="btn btn-magenta">LOCAL 2P CO-OP</button>
-            <button id="btn-lb-start" class="btn btn-amber">LEADERBOARD</button>
+      <!-- Week 3: Unlocked -->
+      <a href="w3/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_03</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 3 - 迷因產生器</div>
         </div>
-    </div>
-
-    <!-- ONLINE LOBBY OVERLAY -->
-    <div id="lobby-screen" class="overlay hidden">
-        <h2 class="title" style="font-size:clamp(1.8rem,4.5vw,3rem);">ONLINE LOBBY</h2>
-        <p class="subtitle" id="lobby-subtitle">Waiting for Pilot 2 to connect...</p>
-
-        <div class="card online-card" style="max-width:500px;">
-            <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:#94a3b8; letter-spacing:2px;">ROOM CODE</div>
-            <div id="lobby-room-code" class="room-code-big">----</div>
-
-            <div class="btn-row" style="margin-bottom:14px;">
-                <button id="btn-copy-code" class="btn btn-green btn-sm">COPY ROOM CODE</button>
-                <button id="btn-copy-link" class="btn btn-cyan btn-sm">COPY SHARE LINK</button>
-            </div>
-
-            <p id="lobby-msg" style="font-size:0.9rem; color:#e2e8f0; margin-bottom:12px;">
-                Share the code or link with another device. The mission launches automatically as soon as Pilot 2 joins!
-            </p>
-
-            <button id="btn-cancel-lobby" class="btn btn-slate btn-sm">CANCEL / LEAVE ROOM</button>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a12f26-a14d-7cc6-82d1-1a4d6b2185da', '_blank');">CodePen ↗</span>
         </div>
-    </div>
+      </a>
 
-    <!-- PAUSE SCREEN -->
-    <div id="pause-screen" class="overlay hidden">
-        <h2 class="title" style="font-size:clamp(2rem,5vw,3.2rem);">PAUSED</h2>
-        <p class="subtitle">Thrusters on Standby</p>
-        <div class="btn-row">
-            <button id="btn-resume" class="btn btn-cyan">RESUME</button>
-            <button id="btn-restart-pause" class="btn btn-magenta">RESTART</button>
-            <button id="btn-menu-pause" class="btn btn-slate">MAIN MENU</button>
+            <!-- Week 4: Unlocked -->
+      <a href="w4/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_04</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 4 - KNOCK KNOCK</div>
         </div>
-    </div>
-
-    <!-- GAME OVER SCREEN -->
-    <div id="gameover-screen" class="overlay hidden">
-        <h2 class="title" id="go-title" style="font-size:clamp(2rem,5vw,3.2rem);">HULL BREACHED</h2>
-        <p class="subtitle" id="go-record" style="color:var(--amber); display:none;">★ NEW SECTOR RECORD ★</p>
-
-        <div class="card">
-            <div class="stats-grid">
-                <div class="stat-box"><small>Score</small><strong id="go-score">0</strong></div>
-                <div class="stat-box"><small>Best</small><strong id="go-best" style="color:var(--magenta);">0</strong></div>
-                <div class="stat-box"><small>Wave / Kills</small><strong id="go-wave" style="color:#fff;">W1 / 0</strong></div>
-                <div class="stat-box"><small>Max Combo</small><strong id="go-combo" style="color:var(--amber);">1.0x</strong></div>
-            </div>
-
-            <div id="qualifier-box" class="qualifier-box hidden">
-                <div class="qualifier-title">★ TOP 10 QUALIFIER! ENTER CALLSIGN ★</div>
-                <div id="solo-tag-form" class="qualifier-form">
-                    <input id="input-solo-tag" class="tag-input" maxlength="8" placeholder="ACE-01" autocomplete="off">
-                    <button id="btn-save-solo" class="btn btn-amber btn-sm">SAVE SCORE</button>
-                </div>
-                <div id="coop-tag-form" class="qualifier-form hidden">
-                    <input id="input-p1-tag" class="tag-input" maxlength="6" placeholder="P1 TAG" autocomplete="off">
-                    <span style="font-family:'Orbitron',sans-serif; color:#94a3b8;">&amp;</span>
-                    <input id="input-p2-tag" class="tag-input p2" maxlength="6" placeholder="P2 TAG" autocomplete="off">
-                    <button id="btn-save-coop" class="btn btn-amber btn-sm">SAVE SQUAD</button>
-                </div>
-            </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a12f26-a14d-7cc6-82d1-1a4d6b2185da', '_blank');">CodePen ↗</span>
         </div>
+      </a>
 
-        <div class="btn-row">
-            <button id="btn-restart-go" class="btn btn-cyan">PLAY AGAIN</button>
-            <button id="btn-lb-go" class="btn btn-amber">LEADERBOARD</button>
-            <button id="btn-menu-go" class="btn btn-slate">MAIN MENU</button>
+                  <!-- Week 5: TelepathyData -->
+      <a href="w5/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_05</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 5 - TelepathyData</div>
         </div>
-    </div>
-
-    <!-- LEADERBOARD MODAL -->
-    <div id="leaderboard-screen" class="overlay hidden" style="z-index:30;">
-        <h2 class="title" style="font-size:clamp(1.8rem,4.5vw,3rem);">SECTOR RANKINGS</h2>
-        <p class="subtitle">Top 10 Neon Drift Aces &amp; Squadrons</p>
-
-        <div class="card">
-            <div class="lb-tabs">
-                <button id="tab-solo" class="lb-tab active-solo">SOLO</button>
-                <button id="tab-coop" class="lb-tab">2P CO-OP</button>
-            </div>
-            <div class="lb-wrap">
-                <table class="lb">
-                    <thead>
-                        <tr>
-                            <th style="width:52px;">#</th>
-                            <th>Callsign / Squad</th>
-                            <th style="text-align:center;">Wave</th>
-                            <th style="text-align:center;">Date</th>
-                            <th style="text-align:right;">Score</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lb-tbody"></tbody>
-                </table>
-            </div>
-            <div class="lb-footer">
-                <span>Saved locally &amp; synced online when available</span>
-                <button id="btn-reset-lb" class="reset-btn">Reset Board</button>
-            </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a12f26-a14d-7cc6-82d1-1a4d6b2185da', '_blank');">CodePen ↗</span>
         </div>
+      </a>
+      
+                  <!-- Week 6: PhotoVotes -->
+      <a href="w6/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_06</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 6 - PhotoVotes</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a20774-309a-7dd6-b729-4410436e41b6');">CodePen ↗</span>
+        </div>
+      </a>
+            
+                  <!-- Week 7: MapPins -->
+      <a href="w7/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_07</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 7 - MapPins</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a20774-309a-7dd6-b729-4410436e41b6');">CodePen ↗</span>
+        </div>
+      </a>
+                    
+                  <!-- Week 8: Vangaurd Zero -->
+      <a href="w8/index.html" class="quest-card unlocked" onclick="playBeep(880)">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_08</span>
+            <span class="quest-status status-cleared">UNLOCKED</span>
+          </div>
+          <div class="quest-title">Week 7 - Vangaurd Zero</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: GRANTED</span>
+          <span class="codepen-btn" onclick="event.stopPropagation(); playBeep(1200); window.open('https://codepen.io/editor/diplpqyw-the-encoder/pen/01a20774-309a-7dd6-b729-4410436e41b6');">CodePen ↗</span>
+        </div>
+      </a>
+      <!-- Week 9 to 16: Locked -->
 
-        <button id="btn-close-lb" class="btn btn-cyan">BACK</button>
-    </div>
-</div>
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 9')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_09</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 9 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-<!-- Main Game + Online Multiplayer Module -->
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 10')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_10</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 10 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    // =========================================================================
-    // 1. DOM REFERENCES
-    // =========================================================================
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 11')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_11</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 11 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    const startScreen = document.getElementById('start-screen');
-    const lobbyScreen = document.getElementById('lobby-screen');
-    const pauseScreen = document.getElementById('pause-screen');
-    const gameoverScreen = document.getElementById('gameover-screen');
-    const lbScreen = document.getElementById('leaderboard-screen');
-    const toastEl = document.getElementById('toast');
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 12')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_12</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 12 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    const hudMode = document.getElementById('hud-mode');
-    const hudBest = document.getElementById('hud-best');
-    const hudScore = document.getElementById('hud-score');
-    const hudWave = document.getElementById('hud-wave');
-    const hudCombo = document.getElementById('hud-combo');
-    const hudNetPill = document.getElementById('hud-net-pill');
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 13')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_13</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 13 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    const p1Label = document.getElementById('p1-label');
-    const p1HpTxt = document.getElementById('p1-hp-txt');
-    const p1HullBar = document.getElementById('p1-hull-bar');
-    const p1DashTxt = document.getElementById('p1-dash-txt');
-    const p1DashBar = document.getElementById('p1-dash-bar');
-    const p1Badges = document.getElementById('p1-badges');
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 14')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_14</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 14 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    const p2Hud = document.getElementById('p2-hud');
-    const p2Label = document.getElementById('p2-label');
-    const p2HpTxt = document.getElementById('p2-hp-txt');
-    const p2HullBar = document.getElementById('p2-hull-bar');
-    const p2DashTxt = document.getElementById('p2-dash-txt');
-    const p2DashBar = document.getElementById('p2-dash-bar');
-    const p2Badges = document.getElementById('p2-badges');
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 15')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_15</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 15 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    const onlineStatus = document.getElementById('online-status');
-    const inputRoomCode = document.getElementById('input-room-code');
-    const lobbyRoomCode = document.getElementById('lobby-room-code');
-    const lobbySubtitle = document.getElementById('lobby-subtitle');
-    const lobbyMsg = document.getElementById('lobby-msg');
+      <div class="quest-card locked" onclick="triggerLockedFX(this, 'Week 16')">
+        <div>
+          <div class="quest-header">
+            <span class="quest-number">QUEST_16</span>
+            <span class="quest-status status-locked-badge">🔒 LOCKED</span>
+          </div>
+          <div class="quest-title">Week 16 - 尚未解鎖</div>
+        </div>
+        <div class="quest-footer">
+          <span>ACCESS: DENIED</span>
+          <span>🔒 RESTRICTED</span>
+        </div>
+      </div>
 
-    const goTitle = document.getElementById('go-title');
-    const goRecord = document.getElementById('go-record');
-    const goScore = document.getElementById('go-score');
-    const goBest = document.getElementById('go-best');
-    const goWave = document.getElementById('go-wave');
-    const goCombo = document.getElementById('go-combo');
-    const qualifierBox = document.getElementById('qualifier-box');
-    const soloTagForm = document.getElementById('solo-tag-form');
-    const coopTagForm = document.getElementById('coop-tag-form');
-    const inputSoloTag = document.getElementById('input-solo-tag');
-    const inputP1Tag = document.getElementById('input-p1-tag');
-    const inputP2Tag = document.getElementById('input-p2-tag');
+    </main>
+  </div>
 
-    const tabSolo = document.getElementById('tab-solo');
-    const tabCoop = document.getElementById('tab-coop');
-    const lbTbody = document.getElementById('lb-tbody');
-    const btnResetLb = document.getElementById('btn-reset-lb');
-    const mobileDashBtn = document.getElementById('mobile-dash-btn');
+  <!-- Toast Notification Box -->
+  <div id="toast">
+    <span>⚠️</span>
+    <span id="toast-msg">ACCESS DENIED - LEVEL LOCKED</span>
+  </div>
 
-    const iconSndOn = document.getElementById('icon-snd-on');
-    const iconSndOff = document.getElementById('icon-snd-off');
+  <script>
+    let toastTimeout;
+    let audioCtx = null;
 
-    // Toast helper (never uses alert/confirm)
-    let toastTimer = null;
-    function showToast(msg, duration = 2600) {
-        toastEl.textContent = msg;
-        toastEl.classList.remove('hidden');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), duration);
+    // Web Audio synthesizer for Cyberpunk sound feedback
+    function playBeep(freq = 440, type = 'sine', duration = 0.15) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Audio fallback ignore
+      }
     }
 
-    function copyText(text, okMsg) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try {
-            document.execCommand('copy');
-            showToast(okMsg);
-        } catch (e) {
-            showToast('Copy failed — select manually');
-        }
-        document.body.removeChild(ta);
+    function playErrorSound() {
+      playBeep(180, 'sawtooth', 0.25);
     }
 
-    // =========================================================================
-    // 2. FIREBASE INITIALIZATION (Cross-Device Room Sync)
-    // =========================================================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'neon-drift-default';
-    let fbDb = null;
-    let fbAuth = null;
-    let fbUser = null;
-    let fbReady = false;
+    function triggerLockedFX(element, questName) {
+      playErrorSound();
 
-    async function initFirebase() {
-        try {
-            if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                onlineStatus.textContent = 'Online Co-op requires cloud configuration (Solo & Local 2P ready).';
-                return;
-            }
-            const firebaseConfig = JSON.parse(__firebase_config);
-            const app = initializeApp(firebaseConfig);
-            fbAuth = getAuth(app);
-            fbDb = getFirestore(app);
+      // Trigger card glitch shake animation
+      element.classList.remove('glitch-shake');
+      void element.offsetWidth; // force reflow
+      element.classList.add('glitch-shake');
 
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
-                fbUser = cred.user;
-            } else {
-                const cred = await signInAnonymously(fbAuth);
-                fbUser = cred.user;
-            }
-            fbReady = Boolean(fbUser && fbDb);
-            if (fbReady) {
-                onlineStatus.innerHTML = 'Online relay <strong style="color:#00ff88;">CONNECTED</strong> — Host or enter a 4-char code to play across devices!';
-            }
-        } catch (err) {
-            console.warn('Firebase init error:', err);
-            onlineStatus.textContent = 'Online relay unavailable. Solo & Local 2P modes remain playable.';
-        }
+      // Trigger toast alert
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      
+      toastMsg.innerText = `[${questName}] ACCESS DENIED - 任務尚未解鎖`;
+      toast.classList.add('show');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
     }
-
-    // =========================================================================
-    // 3. WEB AUDIO API SYNTHESIZER
-    // =========================================================================
-    const Sound = {
-        ctx: null,
-        muted: false,
-        init() {
-            try {
-                if (!this.ctx) {
-                    const AC = window.AudioContext || window.webkitAudioContext;
-                    if (AC) this.ctx = new AC();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume().catch(() => {});
-                }
-            } catch (e) {}
-        },
-        toggleMute() {
-            this.muted = !this.muted;
-            return this.muted;
-        },
-        tone(type, f1, f2, dur, vol) {
-            if (this.muted || !this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(f1, now);
-                osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
-                gain.gain.setValueAtTime(vol, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + dur + 0.01);
-            } catch (e) {}
-        },
-        laser(triple) { this.tone(triple ? 'sawtooth' : 'square', triple ? 920 : 760, 140, 0.09, 0.045); },
-        hit() { this.tone('sawtooth', 190, 60, 0.14, 0.11); },
-        dash() { this.tone('sine', 240, 880, 0.18, 0.11); },
-        bossWarn() { this.tone('sawtooth', 110, 220, 0.32, 0.12); },
-        explosion(large) {
-            if (this.muted || !this.ctx) return;
-            try {
-                const now = this.ctx.currentTime;
-                const dur = large ? 0.42 : 0.22;
-                const len = Math.floor(this.ctx.sampleRate * dur);
-                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-                const data = buf.getChannelData(0);
-                for (let i = 0; i < len; i++) {
-                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-                }
-                const src = this.ctx.createBufferSource();
-                src.buffer = buf;
-                const filter = this.ctx.createBiquadFilter();
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(large ? 450 : 900, now);
-                filter.frequency.linearRampToValueAtTime(80, now + dur);
-                const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime(large ? 0.2 : 0.11, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-                src.connect(filter);
-                filter.connect(gain);
-                gain.connect(this.ctx.destination);
-                src.start(now);
-            } catch (e) {}
-        },
-        powerup() {
-            [523, 659, 784, 1047].forEach((f, i) => {
-                setTimeout(() => this.tone('triangle', f, f * 1.04, 0.11, 0.08), i * 50);
-            });
-        },
-        revive() {
-            [440, 554, 659, 880].forEach((f, i) => {
-                setTimeout(() => this.tone('sine', f, f * 1.08, 0.14, 0.09), i * 55);
-            });
-        }
-    };
-
-    // =========================================================================
-    // 4. LEADERBOARD STORAGE (localStorage + Optional Online Sync)
-    // =========================================================================
-    const LB_KEYS = { solo: 'neonDrift_lb_solo_v3', coop: 'neonDrift_lb_coop_v3' };
-    const DEFAULT_LB = {
-        solo: [
-            { id: 's1', name: 'NOVA-9', score: 24500, wave: 9, date: '12/01/26' },
-            { id: 's2', name: 'VORTEX', score: 18200, wave: 7, date: '11/28/26' },
-            { id: 's3', name: 'CYBERX', score: 14100, wave: 6, date: '11/24/26' },
-            { id: 's4', name: 'PULSE', score: 9800, wave: 5, date: '11/19/26' },
-            { id: 's5', name: 'DRIFT', score: 6200, wave: 3, date: '11/14/26' }
-        ],
-        coop: [
-            { id: 'c1', name: 'ALPHA & OMEGA', score: 38400, wave: 11, date: '12/03/26' },
-            { id: 'c2', name: 'RED & CYAN', score: 27600, wave: 8, date: '11/29/26' },
-            { id: 'c3', name: 'VIPER & GHOST', score: 19900, wave: 6, date: '11/22/26' },
-            { id: 'c4', name: 'STAR & DUST', score: 13500, wave: 5, date: '11/18/26' },
-            { id: 'c5', name: 'NEON & FLUX', score: 8400, wave: 3, date: '11/12/26' }
-        ]
-    };
-
-    let leaderboards = { solo: [], coop: [] };
-    let activeLbTab = 'solo';
-    let lastSavedId = null;
-    let scoreSavedThisRun = false;
-    let resetArmed = false;
-
-    function loadLeaderboards() {
-        ['solo', 'coop'].forEach(mode => {
-            try {
-                const raw = localStorage.getItem(LB_KEYS[mode]);
-                const parsed = raw ? JSON.parse(raw) : null;
-                leaderboards[mode] = (Array.isArray(parsed) && parsed.length > 0)
-                    ? parsed
-                    : JSON.parse(JSON.stringify(DEFAULT_LB[mode]));
-            } catch (e) {
-                leaderboards[mode] = JSON.parse(JSON.stringify(DEFAULT_LB[mode]));
-            }
-        });
-    }
-
-    function saveLeaderboards() {
-        try {
-            localStorage.setItem(LB_KEYS.solo, JSON.stringify(leaderboards.solo));
-            localStorage.setItem(LB_KEYS.coop, JSON.stringify(leaderboards.coop));
-        } catch (e) {}
-    }
-
-    function getBestScore(modeKey) {
-        const list = leaderboards[modeKey];
-        return list && list.length > 0 ? list[0].score : 0;
-    }
-
-    function qualifiesTop10(modeKey, val) {
-        if (val <= 0) return false;
-        const list = leaderboards[modeKey];
-        return list.length < 10 || val > list[list.length - 1].score;
-    }
-
-    function todayShort() {
-        const d = new Date();
-        return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
-    }
-
-    function esc(s) {
-        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function renderLeaderboard(tab) {
-        activeLbTab = tab;
-        tabSolo.className = 'lb-tab' + (tab === 'solo' ? ' active-solo' : '');
-        tabCoop.className = 'lb-tab' + (tab === 'coop' ? ' active-coop' : '');
-
-        const rows = leaderboards[tab] || [];
-        if (!rows.length) {
-            lbTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:18px;color:#94a3b8;">No records yet.</td></tr>';
-            return;
-        }
-        lbTbody.innerHTML = rows.map((r, i) => {
-            const rank = i + 1;
-            const rankCls = rank <= 3 ? `rank-${rank}` : '';
-            const isNew = r.id === lastSavedId;
-            const nameColor = tab === 'coop' ? '#ff66c4' : '#00f3ff';
-            return `
-                <tr class="${isNew ? 'row-new' : ''}">
-                    <td class="${rankCls}">#${rank}</td>
-                    <td style="font-family:'Orbitron',sans-serif;font-weight:700;color:${nameColor};">${esc(r.name)}${isNew ? ' <span style="color:#00ff88;font-size:0.65rem;">NEW</span>' : ''}</td>
-                    <td style="text-align:center;color:#94a3b8;">W${r.wave || 1}</td>
-                    <td style="text-align:center;color:#94a3b8;font-size:0.78rem;">${esc(r.date || '--')}</td>
-                    <td style="text-align:right;font-family:'Orbitron',sans-serif;font-weight:700;">${Number(r.score).toLocaleString()}</td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    function openLeaderboard(tab) {
-        resetArmed = false;
-        btnResetLb.textContent = 'Reset Board';
-        const isCoopMode = gameMode === 'COOP' || gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT';
-        renderLeaderboard(tab || (isCoopMode ? 'coop' : 'solo'));
-        lbScreen.classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 5. GAME STATE & DIMENSIONS
-    // =========================================================================
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    let gameState = 'MENU'; // MENU | LOBBY | PLAYING | PAUSED | GAMEOVER
-    let gameMode = 'SOLO';  // SOLO | COOP | ONLINE_HOST | ONLINE_CLIENT
-    let score = 0;
-    let kills = 0;
-    let wave = 1;
-    let combo = 1.0;
-    let maxCombo = 1.0;
-    let comboTimer = 0;
-    let gameTime = 0;
-    let spawnTimer = 0;
-    let lastBossWave = 0;
-    let shake = 0;
-    let gridOffset = 0;
-    let autoFire = true;
-
-    const keys = {};
-    const pointer = { active: false, x: width / 2, y: height * 0.78 };
-
-    let stars = [];
-    let players = [];
-    let lasers = [];
-    let enemyBullets = [];
-    let enemies = [];
-    let powerUps = [];
-    let particles = [];
-    let popups = [];
-
-    const tether = { active: false, tick: 0, range: 200 };
-
-    // Online Networking State
-    const net = {
-        roomCode: null,
-        role: null, // 'host' | 'client'
-        unsub: null,
-        syncTimer: 0,
-        lastSyncInterval: 0.05, // ~20Hz
-        guestInput: { x: 0.65, y: 0.78, vx: 0, vy: 0, dashSeq: 0, autoFire: true },
-        lastDashSeq: 0,
-        lastEventId: 0
-    };
-
-    function isCoopLike() {
-        return gameMode === 'COOP' || gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT';
-    }
-
-    function roomDocRef(code) {
-        return doc(fbDb, 'artifacts', appId, 'public', 'data', 'neon_drift_rooms', code);
-    }
-
-    function genRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let out = '';
-        for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-        return out;
-    }
-
-    function cleanupNetwork(notifyDisconnect = false) {
-        if (net.unsub) {
-            try { net.unsub(); } catch (e) {}
-            net.unsub = null;
-        }
-        if (notifyDisconnect && fbReady && net.roomCode) {
-            const ref = roomDocRef(net.roomCode);
-            if (net.role === 'host') {
-                deleteDoc(ref).catch(() => {});
-            } else if (net.role === 'client') {
-                updateDoc(ref, { guestConnected: false, guestUid: null }).catch(() => {});
-            }
-        }
-        net.roomCode = null;
-        net.role = null;
-        hudNetPill.classList.add('hidden');
-    }
-
-    function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
-        if (stars.length === 0) initStars();
-        players.forEach(p => {
-            p.x = Math.max(p.r, Math.min(width - p.r, p.x));
-            p.y = Math.max(p.r, Math.min(height - p.r, p.y));
-        });
-    }
-
-    function initStars() {
-        stars = [];
-        const colors = ['#ffffff', '#a5f3fc', '#f5d0fe', '#fde68a'];
-        const count = Math.min(180, Math.max(70, Math.floor((width * height) / 8500)));
-        for (let i = 0; i < count; i++) {
-            const layer = Math.random();
-            stars.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                size: 1 + layer * 2.2,
-                speed: 28 + layer * 135,
-                alpha: 0.3 + layer * 0.7,
-                color: colors[i % colors.length]
-            });
-        }
-    }
-
-    function spawnExplosion(x, y, color, count = 16, speed = 210) {
-        for (let i = 0; i < count; i++) {
-            const a = Math.random() * Math.PI * 2;
-            const v = (0.25 + Math.random() * 0.9) * speed;
-            const life = 0.25 + Math.random() * 0.35;
-            particles.push({
-                x, y,
-                vx: Math.cos(a) * v,
-                vy: Math.sin(a) * v,
-                life, maxLife: life,
-                size: 1.8 + Math.random() * 3.2,
-                color
-            });
-        }
-    }
-
-    function addPopup(x, y, text, color = '#ffbb00') {
-        popups.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
-    }
-
-    // =========================================================================
-    // 6. ENTITIES
-    // =========================================================================
-    class Player {
-        constructor(id) {
-            this.id = id;
-            this.isP1 = id === 1;
-            this.color = this.isP1 ? '#00f3ff' : '#ff00aa';
-            this.accent = this.isP1 ? '#ff00aa' : '#ffbb00';
-            this.tag = this.isP1 ? 'P1' : 'P2';
-            this.x = isCoopLike() ? (this.isP1 ? width * 0.35 : width * 0.65) : width * 0.5;
-            this.y = height * 0.78;
-            this.vx = 0;
-            this.vy = 0;
-            this.r = 18;
-            this.speed = 460;
-            this.hp = 100;
-            this.maxHp = 100;
-            this.fireCd = 0;
-            this.invuln = 0;
-            this.dashCd = 0;
-            this.dashMaxCd = 1.6;
-            this.dashActive = 0;
-            this.tilt = 0;
-            this.tethered = false;
-            this.downed = false;
-            this.reviveTimer = 0;
-            this.eliminated = false;
-            this.power = { rapid: 0, triple: 0, shield: 0 };
-        }
-
-        updateLocalMovement(dt) {
-            let mx = 0, my = 0;
-            if (gameMode === 'SOLO' || gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT') {
-                if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-                if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-                if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-                if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-            } else if (this.isP1) {
-                if (keys['KeyA']) mx -= 1;
-                if (keys['KeyD']) mx += 1;
-                if (keys['KeyW']) my -= 1;
-                if (keys['KeyS']) my += 1;
-            } else {
-                if (keys['ArrowLeft']) mx -= 1;
-                if (keys['ArrowRight']) mx += 1;
-                if (keys['ArrowUp']) my -= 1;
-                if (keys['ArrowDown']) my += 1;
-            }
-
-            if (mx !== 0 || my !== 0) {
-                if (gameMode !== 'COOP') pointer.active = false;
-                const len = Math.hypot(mx, my);
-                mx /= len;
-                my /= len;
-                const spd = this.dashActive > 0 ? this.speed * 2.3 : this.speed;
-                this.vx += (mx * spd - this.vx) * Math.min(1, dt * 14);
-                this.vy += (my * spd - this.vy) * Math.min(1, dt * 14);
-            } else if (gameMode !== 'COOP' && pointer.active) {
-                const dx = pointer.x - this.x;
-                const dy = pointer.y - this.y;
-                if (Math.hypot(dx, dy) > 4) {
-                    const k = this.dashActive > 0 ? 18 : 11;
-                    this.vx = dx * k;
-                    this.vy = dy * k;
-                } else {
-                    this.vx *= 0.65;
-                    this.vy *= 0.65;
-                }
-            } else {
-                const damp = Math.pow(0.03, dt);
-                this.vx *= damp;
-                this.vy *= damp;
-            }
-
-            this.x = Math.max(this.r + 8, Math.min(width - this.r - 8, this.x + this.vx * dt));
-            this.y = Math.max(this.r + 8, Math.min(height - this.r - 8, this.y + this.vy * dt));
-            this.tilt += (Math.max(-0.45, Math.min(0.45, this.vx / 650)) - this.tilt) * Math.min(1, dt * 12);
-        }
-
-        update(dt) {
-            if (this.eliminated) return;
-
-            if (this.downed) {
-                this.vx *= Math.pow(0.08, dt);
-                this.vy *= Math.pow(0.08, dt);
-                this.x = Math.max(28, Math.min(width - 28, this.x + this.vx * dt));
-                this.y = Math.max(28, Math.min(height - 28, this.y + this.vy * dt));
-                return;
-            }
-
-            if (this.fireCd > 0) this.fireCd -= dt;
-            if (this.invuln > 0) this.invuln -= dt;
-            if (this.dashCd > 0) this.dashCd -= dt;
-            if (this.dashActive > 0) this.dashActive -= dt;
-            if (this.power.rapid > 0) this.power.rapid = Math.max(0, this.power.rapid - dt);
-            if (this.power.triple > 0) this.power.triple = Math.max(0, this.power.triple - dt);
-            if (this.power.shield > 0) this.power.shield = Math.max(0, this.power.shield - dt);
-
-            if (gameMode === 'ONLINE_HOST' && !this.isP1) {
-                // Smoothly interpolate P2 from remote device normalized coords
-                const targetX = net.guestInput.x * width;
-                const targetY = net.guestInput.y * height;
-                this.x += (targetX - this.x) * Math.min(1, dt * 16);
-                this.y += (targetY - this.y) * Math.min(1, dt * 16);
-                this.vx = net.guestInput.vx || 0;
-                this.vy = net.guestInput.vy || 0;
-                this.tilt += (Math.max(-0.45, Math.min(0.45, this.vx / 650)) - this.tilt) * Math.min(1, dt * 12);
-                if (net.guestInput.dashSeq > net.lastDashSeq) {
-                    net.lastDashSeq = net.guestInput.dashSeq;
-                    this.dash();
-                }
-            } else {
-                this.updateLocalMovement(dt);
-            }
-
-            // Exhaust particles
-            if (Math.random() < 0.78) {
-                particles.push({
-                    x: this.x + (Math.random() - 0.5) * 8,
-                    y: this.y + 15,
-                    vx: (Math.random() - 0.5) * 35,
-                    vy: 120 + Math.random() * 140,
-                    life: 0.22, maxLife: 0.22,
-                    size: 1.8 + Math.random() * 2.5,
-                    color: this.dashActive > 0 ? '#ffbb00' : this.color
-                });
-            }
-
-            // Firing (Authoritative on Host/Local)
-            if (gameMode !== 'ONLINE_CLIENT') {
-                const canFire = gameMode === 'COOP'
-                    ? true
-                    : (this.isP1 ? autoFire : net.guestInput.autoFire !== false);
-                let rate = this.power.rapid > 0 ? 0.09 : 0.185;
-                if (this.tethered) rate *= 0.8;
-                if (canFire && this.fireCd <= 0) {
-                    this.shoot();
-                    this.fireCd = rate;
-                }
-            }
-        }
-
-        shoot() {
-            const triple = this.power.triple > 0;
-            Sound.laser(triple);
-            const mainCol = this.isP1 ? '#00f3ff' : '#ff44cc';
-            const sideCol = this.isP1 ? '#d946ef' : '#ffbb00';
-            if (triple) {
-                lasers.push({ x: this.x, y: this.y - 18, vx: 0, vy: -820, r: 5, color: mainCol, dead: false });
-                lasers.push({ x: this.x - 12, y: this.y - 10, vx: -155, vy: -790, r: 5, color: sideCol, dead: false });
-                lasers.push({ x: this.x + 12, y: this.y - 10, vx: 155, vy: -790, r: 5, color: sideCol, dead: false });
-            } else {
-                lasers.push({ x: this.x, y: this.y - 18, vx: 0, vy: -820, r: 5, color: mainCol, dead: false });
-            }
-        }
-
-        dash() {
-            if (gameState !== 'PLAYING' || this.downed || this.eliminated || this.dashCd > 0) return;
-            this.dashActive = 0.22;
-            this.invuln = Math.max(this.invuln, 0.35);
-            this.dashCd = this.dashMaxCd;
-            Sound.dash();
-            spawnExplosion(this.x, this.y, this.color, 18, 190);
-            if (gameMode !== 'ONLINE_CLIENT') {
-                enemies.forEach(e => {
-                    if (!e.dead && Math.hypot(e.x - this.x, e.y - this.y) < 165) {
-                        e.vy = -160;
-                        e.hp -= 1;
-                        if (e.hp <= 0) destroyEnemy(e);
-                    }
-                });
-            }
-        }
-
-        damage(amount) {
-            if (gameMode === 'ONLINE_CLIENT') return;
-            if (this.invuln > 0 || this.downed || this.eliminated) return;
-            if (this.power.shield > 0) {
-                this.power.shield = 0;
-                this.invuln = 1.0;
-                Sound.explosion(false);
-                spawnExplosion(this.x, this.y, this.color, 24, 220);
-                addPopup(this.x, this.y - 24, 'SHIELD BROKEN', this.color);
-                shake = Math.max(shake, 8);
-                return;
-            }
-            this.hp = Math.max(0, this.hp - amount);
-            this.invuln = 1.05;
-            combo = 1.0;
-            Sound.hit();
-            shake = Math.max(shake, 13);
-            spawnExplosion(this.x, this.y, '#ff3355', 22, 210);
-
-            if (this.hp <= 0) {
-                if (isCoopLike()) {
-                    const mate = players.find(p => p.id !== this.id);
-                    if (mate && !mate.downed && !mate.eliminated) {
-                        this.downed = true;
-                        this.reviveTimer = 0;
-                        this.tethered = false;
-                        Sound.explosion(true);
-                        addPopup(this.x, this.y - 22, `${this.tag} BEACON ACTIVE`, '#ffbb00');
-                        return;
-                    }
-                }
-                this.eliminated = true;
-                checkGameOver();
-            }
-        }
-
-        revive() {
-            this.downed = false;
-            this.reviveTimer = 0;
-            this.hp = Math.round(this.maxHp * 0.5);
-            this.invuln = 2.0;
-            Sound.revive();
-            spawnExplosion(this.x, this.y, '#00ff88', 28, 230);
-            addPopup(this.x, this.y - 26, `${this.tag} REVIVED!`, '#00ff88');
-        }
-
-        draw() {
-            if (this.eliminated) return;
-            ctx.save();
-            ctx.translate(this.x, this.y);
-
-            if (this.downed) {
-                const pulse = 1 + Math.sin(performance.now() * 0.01) * 0.14;
-                ctx.beginPath();
-                ctx.arc(0, 0, 56, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255, 187, 0, 0.5)';
-                ctx.setLineDash([7, 6]);
-                ctx.lineWidth = 2;
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                if (this.reviveTimer > 0) {
-                    const pct = Math.min(1, this.reviveTimer / 2.0);
-                    ctx.beginPath();
-                    ctx.arc(0, 0, 56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
-                    ctx.strokeStyle = '#00ff88';
-                    ctx.lineWidth = 5;
-                    ctx.shadowColor = '#00ff88';
-                    ctx.shadowBlur = 12;
-                    ctx.stroke();
-                }
-
-                ctx.scale(pulse, pulse);
-                ctx.beginPath();
-                ctx.arc(0, 0, 14, 0, Math.PI * 2);
-                ctx.fillStyle = '#0f172a';
-                ctx.fill();
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = this.color;
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffbb00';
-                ctx.font = '900 11px Orbitron, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(this.tag, 0, 1);
-                ctx.fillText('REVIVE', 0, -28);
-                ctx.restore();
-                return;
-            }
-
-            if (this.invuln > 0 && Math.floor(this.invuln * 18) % 2 === 0) ctx.globalAlpha = 0.45;
-            ctx.rotate(this.tilt);
-
-            if (this.power.shield > 0) {
-                ctx.beginPath();
-                ctx.arc(0, 0, this.r + 11, 0, Math.PI * 2);
-                ctx.strokeStyle = this.color;
-                ctx.lineWidth = 2.5;
-                ctx.shadowColor = this.color;
-                ctx.shadowBlur = 14;
-                ctx.stroke();
-                ctx.fillStyle = this.isP1 ? 'rgba(0,243,255,0.12)' : 'rgba(255,0,170,0.14)';
-                ctx.fill();
-            }
-
-            ctx.shadowColor = this.color;
-            ctx.shadowBlur = 14;
-            ctx.beginPath();
-            ctx.moveTo(0, -22);
-            ctx.lineTo(18, 14);
-            ctx.lineTo(7, 9);
-            ctx.lineTo(0, 16);
-            ctx.lineTo(-7, 9);
-            ctx.lineTo(-18, 14);
-            ctx.closePath();
-            ctx.fillStyle = this.isP1 ? '#09152b' : '#260920';
-            ctx.fill();
-            ctx.lineWidth = 2.3;
-            ctx.strokeStyle = this.color;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(0, -9);
-            ctx.lineTo(4.5, 4);
-            ctx.lineTo(-4.5, 4);
-            ctx.closePath();
-            ctx.fillStyle = this.accent;
-            ctx.fill();
-
-            if (isCoopLike()) {
-                ctx.rotate(-this.tilt);
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = this.color;
-                ctx.font = '700 10px Orbitron, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(this.tag, 0, -28);
-            }
-            ctx.restore();
-        }
-    }
-
-    function createEnemy(type) {
-        const diff = 1 + Math.min(1.5, gameTime / 90);
-        const coopHp = isCoopLike() ? 1.35 : 1.0;
-        const e = {
-            type, dead: false, angle: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 3, fireCd: 1.1 + Math.random() * 1.1,
-            dashTimer: 1.5, dashing: false
-        };
-
-        if (type === 'boss') {
-            e.r = 46; e.x = width / 2; e.y = -70; e.vx = 115; e.vy = 90;
-            e.hp = Math.round((26 + wave * 6) * coopHp); e.maxHp = e.hp;
-            e.color = '#ff3355'; e.pts = 1500 + wave * 200;
-        } else if (type === 'chaser') {
-            e.r = 16; e.x = 30 + Math.random() * (width - 60); e.y = -30;
-            e.vx = 0; e.vy = (155 + Math.random() * 55) * diff;
-            e.hp = Math.max(1, Math.round(2 * coopHp)); e.maxHp = e.hp;
-            e.color = '#ff00aa'; e.pts = 200;
-        } else if (type === 'shooter') {
-            e.r = 19; e.x = 40 + Math.random() * (width - 80); e.y = -35;
-            e.vx = (Math.random() < 0.5 ? -1 : 1) * 80; e.vy = 90 * diff;
-            e.hp = Math.max(2, Math.round(3 * coopHp)); e.maxHp = e.hp;
-            e.color = '#d946ef'; e.pts = 300;
-        } else if (type === 'dasher') {
-            e.r = 18; e.x = 40 + Math.random() * (width - 80); e.y = -35;
-            e.vx = 0; e.vy = 105 * diff;
-            e.hp = Math.max(2, Math.round(2 * coopHp)); e.maxHp = e.hp;
-            e.color = '#ffbb00'; e.pts = 350;
-        } else {
-            e.r = 16 + Math.random() * 14; e.x = 30 + Math.random() * (width - 60); e.y = -40;
-            e.vx = (Math.random() - 0.5) * 90; e.vy = (120 + Math.random() * 80) * diff;
-            e.hp = e.r > 24 ? 2 : 1; e.maxHp = e.hp;
-            e.color = '#00f3ff'; e.pts = 100;
-            e.verts = [];
-            for (let i = 0; i < 7; i++) {
-                const a = (i / 7) * Math.PI * 2;
-                const rr = e.r * (0.75 + Math.random() * 0.35);
-                e.verts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
-            }
-        }
-        return e;
-    }
-
-    function spawnPowerUp(x, y) {
-        const pool = [
-            { kind: 'rapid', label: 'RAPID FIRE', color: '#ffbb00', icon: 'R' },
-            { kind: 'triple', label: 'TRIPLE SHOT', color: '#d946ef', icon: 'T' },
-            { kind: 'shield', label: 'SHIELD', color: '#00f3ff', icon: 'S' },
-            { kind: 'repair', label: 'HULL +30', color: '#00ff88', icon: '+' }
-        ];
-        const p = pool[Math.floor(Math.random() * pool.length)];
-        powerUps.push({ ...p, x, y, vy: 110, r: 14, pulse: 0, dead: false });
-    }
-
-    function destroyEnemy(e) {
-        if (e.dead) return;
-        e.dead = true;
-        kills += 1;
-        combo = Math.min(10.0, combo + 0.25);
-        maxCombo = Math.max(maxCombo, combo);
-        comboTimer = 3.5;
-
-        const gained = Math.round(e.pts * combo);
-        score += gained;
-        Sound.explosion(e.type === 'boss');
-        shake = Math.max(shake, e.type === 'boss' ? 16 : 4);
-        spawnExplosion(e.x, e.y, e.color, e.type === 'boss' ? 38 : 16, e.type === 'boss' ? 280 : 200);
-        addPopup(e.x, e.y, `+${gained}`, '#ffbb00');
-
-        if (e.type === 'boss' || Math.random() < 0.2) spawnPowerUp(e.x, e.y);
-    }
-
-    function distToSegment(px, py, x1, y1, x2, y2) {
-        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
-        if (l2 === 0) return Math.hypot(px - x1, py - y1);
-        const t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
-        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
-    }
-
-    // =========================================================================
-    // 7. ONLINE ROOM HOSTING / JOINING / SYNC
-    // =========================================================================
-    async function hostOnlineRoom() {
-        Sound.init();
-        if (!fbReady) {
-            showToast('Online relay not connected yet — try again in a second');
-            return;
-        }
-        cleanupNetwork(true);
-        const code = genRoomCode();
-        net.roomCode = code;
-        net.role = 'host';
-        net.lastDashSeq = 0;
-
-        try {
-            await setDoc(roomDocRef(code), {
-                code,
-                hostUid: fbUser.uid,
-                guestUid: null,
-                guestConnected: false,
-                status: 'waiting',
-                createdAt: Date.now(),
-                guestInput: { x: 0.65, y: 0.78, vx: 0, vy: 0, dashSeq: 0, autoFire: true },
-                state: null
-            });
-
-            lobbyRoomCode.textContent = code;
-            lobbySubtitle.textContent = 'Waiting for Pilot 2 to join...';
-            lobbyMsg.textContent = 'Share the code or link with another device. The mission launches automatically when Pilot 2 connects!';
-            startScreen.classList.add('hidden');
-            lobbyScreen.classList.remove('hidden');
-            gameState = 'LOBBY';
-
-            net.unsub = onSnapshot(roomDocRef(code), (snap) => {
-                if (!snap.exists()) {
-                    if (gameState !== 'MENU') {
-                        showToast('Room closed');
-                        cleanupNetwork(false);
-                        goToMenu();
-                    }
-                    return;
-                }
-                const data = snap.data();
-                if (data.guestInput) {
-                    net.guestInput = data.guestInput;
-                }
-                if (gameState === 'LOBBY' && data.guestConnected) {
-                    showToast('Pilot 2 connected! Launching...');
-                    startGame('ONLINE_HOST');
-                    updateDoc(roomDocRef(code), { status: 'playing' }).catch(() => {});
-                } else if (gameState === 'PLAYING' && gameMode === 'ONLINE_HOST' && data.guestConnected === false) {
-                    showToast('Pilot 2 disconnected');
-                    if (players[1]) players[1].eliminated = true;
-                }
-            }, (err) => {
-                console.warn('Host snapshot error:', err);
-                showToast('Connection error — returning to menu');
-                cleanupNetwork(false);
-                goToMenu();
-            });
-        } catch (err) {
-            console.warn('Failed to host room:', err);
-            showToast('Could not create room');
-            cleanupNetwork(false);
-        }
-    }
-
-    async function joinOnlineRoom(rawCode) {
-        Sound.init();
-        if (!fbReady) {
-            showToast('Online relay not connected yet');
-            return;
-        }
-        const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (code.length !== 4) {
-            showToast('Enter a valid 4-character room code');
-            return;
-        }
-        cleanupNetwork(true);
-
-        try {
-            const ref = roomDocRef(code);
-            const snap = await getDoc(ref);
-            if (!snap.exists()) {
-                showToast(`Room ${code} not found`);
-                return;
-            }
-            const data = snap.data();
-            if (data.guestConnected && data.guestUid && data.guestUid !== fbUser.uid) {
-                showToast(`Room ${code} is already full`);
-                return;
-            }
-
-            net.roomCode = code;
-            net.role = 'client';
-            net.lastDashSeq = 0;
-
-            await updateDoc(ref, {
-                guestUid: fbUser.uid,
-                guestConnected: true,
-                guestInput: { x: 0.65, y: 0.78, vx: 0, vy: 0, dashSeq: 0, autoFire: true }
-            });
-
-            startGame('ONLINE_CLIENT');
-            showToast(`Joined Room ${code} as Pilot 2!`);
-
-            net.unsub = onSnapshot(ref, (roomSnap) => {
-                if (!roomSnap.exists()) {
-                    showToast('Host left the room');
-                    cleanupNetwork(false);
-                    goToMenu();
-                    return;
-                }
-                const d = roomSnap.data();
-                if (d.state && gameMode === 'ONLINE_CLIENT') {
-                    applyHostState(d.state);
-                }
-            }, (err) => {
-                console.warn('Client snapshot error:', err);
-                showToast('Lost connection to host');
-                cleanupNetwork(false);
-                goToMenu();
-            });
-        } catch (err) {
-            console.warn('Join error:', err);
-            showToast('Could not join room');
-            cleanupNetwork(false);
-        }
-    }
-
-    function serializeHostState() {
-        const nx = v => Number((v / width).toFixed(3));
-        const ny = v => Number((v / height).toFixed(3));
-        return {
-            st: gameState,
-            sc: Math.floor(score),
-            kl: kills,
-            wv: wave,
-            cb: Number(combo.toFixed(1)),
-            mcb: Number(maxCombo.toFixed(1)),
-            tether: tether.active,
-            p: players.map(p => ({
-                id: p.id, x: nx(p.x), y: ny(p.y), hp: p.hp,
-                dCd: Number(p.dashCd.toFixed(2)),
-                down: p.downed, elim: p.eliminated, rev: Number(p.reviveTimer.toFixed(2)),
-                inv: p.invuln > 0, teth: p.tethered,
-                pow: {
-                    r: Math.ceil(p.power.rapid),
-                    t: Math.ceil(p.power.triple),
-                    s: Math.ceil(p.power.shield)
-                }
-            })),
-            e: enemies.slice(0, 26).map(e => ({
-                tp: e.type, x: nx(e.x), y: ny(e.y), r: Math.round(e.r),
-                hp: e.hp, mhp: e.maxHp, c: e.color, a: Number(e.angle.toFixed(2))
-            })),
-            l: lasers.slice(0, 32).map(l => ({ x: nx(l.x), y: ny(l.y), c: l.color })),
-            b: enemyBullets.slice(0, 24).map(b => ({ x: nx(b.x), y: ny(b.y), r: b.r, c: b.color })),
-            pu: powerUps.slice(0, 8).map(pu => ({ x: nx(pu.x), y: ny(pu.y), r: pu.r, c: pu.color, ic: pu.icon }))
-        };
-    }
-
-    function applyHostState(s) {
-        score = s.sc || 0;
-        kills = s.kl || 0;
-        wave = s.wv || 1;
-        combo = s.cb || 1.0;
-        maxCombo = s.mcb || 1.0;
-        tether.active = Boolean(s.tether);
-
-        if (Array.isArray(s.p)) {
-            s.p.forEach(sp => {
-                const lp = players.find(p => p.id === sp.id);
-                if (!lp) return;
-                // Only snap P1 from host; P2 moves locally with zero latency
-                if (lp.isP1) {
-                    lp.x += (sp.x * width - lp.x) * 0.55;
-                    lp.y += (sp.y * height - lp.y) * 0.55;
-                }
-                lp.hp = sp.hp;
-                lp.dashCd = sp.dCd || 0;
-                lp.downed = Boolean(sp.down);
-                lp.eliminated = Boolean(sp.elim);
-                lp.reviveTimer = sp.rev || 0;
-                lp.invuln = sp.inv ? 0.2 : 0;
-                lp.tethered = Boolean(sp.teth);
-                if (sp.pow) {
-                    lp.power.rapid = sp.pow.r || 0;
-                    lp.power.triple = sp.pow.t || 0;
-                    lp.power.shield = sp.pow.s || 0;
-                }
-            });
-        }
-
-        if (Array.isArray(s.e)) {
-            enemies = s.e.map(se => ({
-                type: se.tp, x: se.x * width, y: se.y * height, r: se.r,
-                hp: se.hp, maxHp: se.mhp, color: se.c, angle: se.a || 0, dead: false,
-                verts: se.tp === 'asteroid'
-                    ? Array.from({ length: 7 }, (_, i) => {
-                        const a = (i / 7) * Math.PI * 2;
-                        const rr = se.r * (i % 2 === 0 ? 0.95 : 0.78);
-                        return { x: Math.cos(a) * rr, y: Math.sin(a) * rr };
-                    })
-                    : []
-            }));
-        }
-
-        if (Array.isArray(s.l)) {
-            lasers = s.l.map(sl => ({ x: sl.x * width, y: sl.y * height, vx: 0, vy: -800, color: sl.c, dead: false }));
-        }
-        if (Array.isArray(s.b)) {
-            enemyBullets = s.b.map(sb => ({ x: sb.x * width, y: sb.y * height, r: sb.r || 5, color: sb.c || '#ff3355', dead: false }));
-        }
-        if (Array.isArray(s.pu)) {
-            powerUps = s.pu.map(spu => ({ x: spu.x * width, y: spu.y * height, r: spu.r || 14, color: spu.c, icon: spu.ic, pulse: performance.now() * 0.005, dead: false }));
-        }
-
-        if (s.st === 'GAMEOVER' && gameState !== 'GAMEOVER') {
-            showGameOverScreen();
-        }
-        updateHUD();
-    }
-
-    function pushNetworkSync(dt) {
-        if (!fbReady || !net.roomCode) return;
-        net.syncTimer += dt;
-        if (net.syncTimer < net.lastSyncInterval) return;
-        net.syncTimer = 0;
-
-        const ref = roomDocRef(net.roomCode);
-        if (gameMode === 'ONLINE_HOST') {
-            updateDoc(ref, { state: serializeHostState() }).catch(() => {});
-        } else if (gameMode === 'ONLINE_CLIENT' && players[1]) {
-            const p2 = players[1];
-            updateDoc(ref, {
-                guestInput: {
-                    x: Number((p2.x / width).toFixed(3)),
-                    y: Number((p2.y / height).toFixed(3)),
-                    vx: Math.round(p2.vx),
-                    vy: Math.round(p2.vy),
-                    dashSeq: net.lastDashSeq,
-                    autoFire
-                }
-            }).catch(() => {});
-        }
-    }
-
-    // =========================================================================
-    // 8. HUD & GAME FLOW
-    // =========================================================================
-    function updateHudForPlayer(p, hpTxt, hullBar, dashTxt, dashBar, badgeEl) {
-        if (!p) return;
-        if (p.eliminated) {
-            hpTxt.textContent = '0%'; hullBar.style.width = '0%';
-            dashTxt.textContent = 'OFF'; dashBar.style.width = '0%';
-            badgeEl.innerHTML = '<span class="badge badge-down">Offline</span>';
-            return;
-        }
-        if (p.downed) {
-            hpTxt.textContent = 'SOS'; hullBar.style.width = '0%';
-            dashTxt.textContent = `${Math.round((p.reviveTimer / 2) * 100)}%`;
-            dashBar.style.width = `${(p.reviveTimer / 2) * 100}%`;
-            badgeEl.innerHTML = '<span class="badge badge-down">Downed</span>';
-            return;
-        }
-        const hpPct = Math.round((p.hp / p.maxHp) * 100);
-        hpTxt.textContent = `${hpPct}%`;
-        hullBar.style.width = `${hpPct}%`;
-
-        const dPct = Math.max(0, Math.min(100, Math.round((1 - p.dashCd / p.dashMaxCd) * 100)));
-        dashTxt.textContent = p.dashCd <= 0 ? 'READY' : `${p.dashCd.toFixed(1)}s`;
-        dashBar.style.width = `${dPct}%`;
-
-        let html = '';
-        if (p.tethered) html += '<span class="badge badge-tether">Tether</span>';
-        if (p.power.rapid > 0) html += `<span class="badge badge-rapid">Rapid ${p.power.rapid.toFixed(0)}s</span>`;
-        if (p.power.triple > 0) html += `<span class="badge badge-triple">Triple ${p.power.triple.toFixed(0)}s</span>`;
-        if (p.power.shield > 0) html += '<span class="badge badge-shield">Shield</span>';
-        badgeEl.innerHTML = html;
-    }
-
-    function updateHUD() {
-        const modeKey = isCoopLike() ? 'coop' : 'solo';
-        hudMode.textContent = gameMode === 'ONLINE_HOST' ? 'ONLINE HOST'
-            : gameMode === 'ONLINE_CLIENT' ? 'ONLINE P2'
-            : gameMode === 'COOP' ? 'LOCAL 2P' : 'SOLO';
-        hudBest.textContent = Math.max(getBestScore(modeKey), Math.floor(score)).toLocaleString();
-        hudScore.textContent = Math.floor(score).toLocaleString();
-        hudWave.textContent = wave;
-        hudCombo.textContent = `${combo.toFixed(1)}x`;
-
-        if (net.roomCode && (gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT')) {
-            hudNetPill.textContent = `ROOM: ${net.roomCode}`;
-            hudNetPill.classList.remove('hidden');
-        } else {
-            hudNetPill.classList.add('hidden');
-        }
-
-        updateHudForPlayer(players[0], p1HpTxt, p1HullBar, p1DashTxt, p1DashBar, p1Badges);
-        if (isCoopLike()) {
-            updateHudForPlayer(players[1], p2HpTxt, p2HullBar, p2DashTxt, p2DashBar, p2Badges);
-        }
-    }
-
-    function startGame(mode) {
-        Sound.init();
-        if (mode === 'SOLO' || mode === 'COOP') cleanupNetwork(true);
-
-        gameMode = mode;
-        score = 0;
-        kills = 0;
-        wave = 1;
-        combo = 1.0;
-        maxCombo = 1.0;
-        comboTimer = 0;
-        gameTime = 0;
-        spawnTimer = 0.4;
-        lastBossWave = 0;
-        shake = 0;
-        autoFire = true;
-        scoreSavedThisRun = false;
-        lastSavedId = null;
-
-        lasers = [];
-        enemyBullets = [];
-        enemies = [];
-        powerUps = [];
-        particles = [];
-        popups = [];
-        tether.active = false;
-        tether.tick = 0;
-        pointer.active = false;
-
-        if (isCoopLike()) {
-            players = [new Player(1), new Player(2)];
-            p1Label.textContent = gameMode === 'ONLINE_HOST' ? 'P1 // YOU (HOST)' : 'P1 // Cyan Hull';
-            p2Label.textContent = gameMode === 'ONLINE_CLIENT' ? 'P2 // YOU' : 'P2 // Magenta Wing';
-            p2Hud.classList.remove('hidden');
-        } else {
-            players = [new Player(1)];
-            p1Label.textContent = 'P1 // Hull Integrity';
-            p2Hud.classList.add('hidden');
-        }
-
-        gameState = 'PLAYING';
-        startScreen.classList.add('hidden');
-        lobbyScreen.classList.add('hidden');
-        pauseScreen.classList.add('hidden');
-        gameoverScreen.classList.add('hidden');
-        lbScreen.classList.add('hidden');
-        updateHUD();
-    }
-
-    function togglePause() {
-        if (gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT') {
-            showToast('Pause disabled during Online Co-op');
-            return;
-        }
-        if (gameState === 'PLAYING') {
-            gameState = 'PAUSED';
-            pauseScreen.classList.remove('hidden');
-        } else if (gameState === 'PAUSED') {
-            gameState = 'PLAYING';
-            pauseScreen.classList.add('hidden');
-            lastTime = performance.now();
-        }
-    }
-
-    function goToMenu() {
-        cleanupNetwork(true);
-        gameState = 'MENU';
-        gameMode = 'SOLO';
-        lobbyScreen.classList.add('hidden');
-        pauseScreen.classList.add('hidden');
-        gameoverScreen.classList.add('hidden');
-        lbScreen.classList.add('hidden');
-        startScreen.classList.remove('hidden');
-    }
-
-    function showGameOverScreen() {
-        gameState = 'GAMEOVER';
-        Sound.explosion(true);
-        const finalScore = Math.floor(score);
-        const modeKey = isCoopLike() ? 'coop' : 'solo';
-        const prevBest = getBestScore(modeKey);
-        const isRecord = finalScore > prevBest;
-
-        goTitle.textContent = isCoopLike() ? 'SQUADRON DOWN' : 'HULL BREACHED';
-        goRecord.style.display = isRecord ? 'block' : 'none';
-        goScore.textContent = finalScore.toLocaleString();
-        goBest.textContent = Math.max(prevBest, finalScore).toLocaleString();
-        goWave.textContent = `W${wave} / ${kills}`;
-        goCombo.textContent = `${maxCombo.toFixed(1)}x`;
-
-        if (qualifiesTop10(modeKey, finalScore)) {
-            qualifierBox.classList.remove('hidden');
-            if (isCoopLike()) {
-                soloTagForm.classList.add('hidden');
-                coopTagForm.classList.remove('hidden');
-                inputP1Tag.value = '';
-                inputP2Tag.value = '';
-            } else {
-                coopTagForm.classList.add('hidden');
-                soloTagForm.classList.remove('hidden');
-                inputSoloTag.value = '';
-            }
-        } else {
-            qualifierBox.classList.add('hidden');
-        }
-        gameoverScreen.classList.remove('hidden');
-    }
-
-    function checkGameOver() {
-        if (players.every(p => p.downed || p.eliminated)) {
-            if (gameState === 'GAMEOVER') return;
-            showGameOverScreen();
-            if (gameMode === 'ONLINE_HOST' && fbReady && net.roomCode) {
-                updateDoc(roomDocRef(net.roomCode), { state: serializeHostState() }).catch(() => {});
-            }
-        }
-    }
-
-    // =========================================================================
-    // 9. UPDATE & RENDER LOOP
-    // =========================================================================
-    function update(dt) {
-        gridOffset = (gridOffset + 110 * dt) % 60;
-        const starBoost = gameState === 'PLAYING' ? (1 + Math.min(1.4, gameTime / 90)) : 0.45;
-        stars.forEach(s => {
-            s.y += s.speed * starBoost * dt;
-            if (s.y > height) { s.y = 0; s.x = Math.random() * width; }
-        });
-
-        if (gameState !== 'PLAYING') return;
-
-        // Online Client runs local P2 movement + sends inputs to Host
-        if (gameMode === 'ONLINE_CLIENT') {
-            if (players[1]) players[1].update(dt);
-            particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
-            particles = particles.filter(p => p.life > 0);
-            pushNetworkSync(dt);
-            return;
-        }
-
-        gameTime += dt;
-        wave = Math.floor(gameTime / 15) + 1;
-        if (shake > 0) shake = Math.max(0, shake - dt * 42);
-
-        if (combo > 1.0) {
-            comboTimer -= dt;
-            if (comboTimer <= 0) combo = 1.0;
-        }
-
-        players.forEach(p => p.update(dt));
-
-        // Co-op Tether & Revive Beacon
-        tether.active = false;
-        players.forEach(p => { p.tethered = false; });
-        if (isCoopLike() && players.length === 2) {
-            const [p1, p2] = players;
-            if (p1.downed && !p2.downed && !p2.eliminated) {
-                if (Math.hypot(p1.x - p2.x, p1.y - p2.y) <= 68) {
-                    p1.reviveTimer += dt;
-                    if (p1.reviveTimer >= 2.0) p1.revive();
-                } else {
-                    p1.reviveTimer = Math.max(0, p1.reviveTimer - dt * 0.5);
-                }
-            } else if (p2.downed && !p1.downed && !p1.eliminated) {
-                if (Math.hypot(p1.x - p2.x, p1.y - p2.y) <= 68) {
-                    p2.reviveTimer += dt;
-                    if (p2.reviveTimer >= 2.0) p2.revive();
-                } else {
-                    p2.reviveTimer = Math.max(0, p2.reviveTimer - dt * 0.5);
-                }
-            } else if (!p1.downed && !p1.eliminated && !p2.downed && !p2.eliminated) {
-                if (Math.hypot(p1.x - p2.x, p1.y - p2.y) <= tether.range) {
-                    tether.active = true;
-                    p1.tethered = true;
-                    p2.tethered = true;
-                    tether.tick -= dt;
-                    if (tether.tick <= 0) {
-                        tether.tick = 0.14;
-                        enemies.forEach(e => {
-                            if (!e.dead && distToSegment(e.x, e.y, p1.x, p1.y, p2.x, p2.y) < e.r + 8) {
-                                e.hp -= 1;
-                                spawnExplosion(e.x, e.y, '#00ff88', 4, 90);
-                                if (e.hp <= 0) destroyEnemy(e);
-                            }
-                        });
-                    }
-                }
-            }
-        }
-
-        // Hex-Boss every 5 waves
-        if (wave % 5 === 0 && wave !== lastBossWave) {
-            lastBossWave = wave;
-            enemies.push(createEnemy('boss'));
-            Sound.bossWarn();
-            addPopup(width / 2, height * 0.25, `WARNING // WAVE ${wave} BOSS`, '#ff3355');
-        }
-
-        // Regular wave spawns
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-            const r = Math.random();
-            if (r < 0.22 && gameTime > 4) enemies.push(createEnemy('chaser'));
-            else if (r < 0.38 && gameTime > 9) enemies.push(createEnemy('shooter'));
-            else if (r < 0.52 && gameTime > 12) enemies.push(createEnemy('dasher'));
-            else enemies.push(createEnemy('asteroid'));
-            const coopScale = isCoopLike() ? 0.68 : 1.0;
-            spawnTimer = Math.max(0.24, (1.05 - gameTime * 0.01) * coopScale) * (0.75 + Math.random() * 0.5);
-        }
-
-        lasers.forEach(l => {
-            l.x += l.vx * dt;
-            l.y += l.vy * dt;
-            if (l.y < -30 || l.y > height + 30 || l.x < -30 || l.x > width + 30) l.dead = true;
-        });
-
-        enemyBullets.forEach(b => {
-            b.x += b.vx * dt;
-            b.y += b.vy * dt;
-            if (b.y < -30 || b.y > height + 30 || b.x < -30 || b.x > width + 30) { b.dead = true; return; }
-            players.forEach(p => {
-                if (!b.dead && !p.downed && !p.eliminated && Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r) {
-                    b.dead = true;
-                    p.damage(18);
-                }
-            });
-        });
-
-        enemies.forEach(e => {
-            e.angle += e.spin * dt;
-            if (e.type === 'boss') {
-                if (e.y < 120) e.y += e.vy * dt;
-                else {
-                    e.x += e.vx * dt;
-                    if (e.x < e.r + 30 || e.x > width - e.r - 30) e.vx *= -1;
-                }
-                e.fireCd -= dt;
-                if (e.fireCd <= 0) {
-                    e.fireCd = 1.1;
-                    for (let i = 0; i < 7; i++) {
-                        const a = Math.PI * 0.2 + (i / 6) * Math.PI * 0.6;
-                        enemyBullets.push({ x: e.x, y: e.y + e.r * 0.6, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, r: 5, color: '#ff3355', dead: false });
-                    }
-                }
-            } else if (e.type === 'chaser') {
-                const targets = players.filter(p => !p.downed && !p.eliminated);
-                if (targets.length > 0) {
-                    const t = targets.reduce((best, cur) => Math.hypot(cur.x - e.x, cur.y - e.y) < Math.hypot(best.x - e.x, best.y - e.y) ? cur : best);
-                    e.vx = Math.max(-210, Math.min(210, e.vx + Math.sign(t.x - e.x) * 260 * dt));
-                }
-                e.x += e.vx * dt;
-                e.y += e.vy * dt;
-            } else if (e.type === 'shooter') {
-                e.x += e.vx * dt;
-                if (e.x < e.r + 16 || e.x > width - e.r - 16) e.vx *= -1;
-                e.y += e.vy * dt;
-                e.fireCd -= dt;
-                if (e.fireCd <= 0 && e.y > 40 && e.y < height * 0.65) {
-                    e.fireCd = 1.8;
-                    enemyBullets.push({ x: e.x, y: e.y + e.r, vx: 0, vy: 280, r: 5, color: '#ff8833', dead: false });
-                }
-            } else if (e.type === 'dasher') {
-                e.dashTimer -= dt;
-                if (!e.dashing && e.dashTimer <= 0 && e.y > 50) {
-                    e.dashing = true;
-                    e.vy = 420;
-                }
-                e.y += e.vy * dt;
-            } else {
-                e.x += e.vx * dt;
-                e.y += e.vy * dt;
-            }
-
-            if (e.y > height + 65 && e.type !== 'boss') e.dead = true;
-
-            lasers.forEach(l => {
-                if (!l.dead && !e.dead && Math.hypot(l.x - e.x, l.y - e.y) < e.r + l.r) {
-                    l.dead = true;
-                    e.hp -= 1;
-                    spawnExplosion(l.x, l.y, e.color, 5, 100);
-                    if (e.hp <= 0) destroyEnemy(e);
-                    else Sound.hit();
-                }
-            });
-
-            players.forEach(p => {
-                if (!e.dead && !p.downed && !p.eliminated && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r - 4) {
-                    if (e.type !== 'boss') e.dead = true;
-                    spawnExplosion(e.x, e.y, e.color, 18, 190);
-                    p.damage(e.type === 'boss' ? 35 : 24);
-                }
-            });
-        });
-
-        powerUps.forEach(pu => {
-            pu.y += pu.vy * dt;
-            pu.pulse += dt * 5;
-            if (pu.y > height + 40) pu.dead = true;
-            players.forEach(p => {
-                if (!pu.dead && !p.downed && !p.eliminated && Math.hypot(p.x - pu.x, p.y - pu.y) < p.r + pu.r + 6) {
-                    pu.dead = true;
-                    score += 250;
-                    Sound.powerup();
-                    addPopup(pu.x, pu.y - 10, `${isCoopLike() ? p.tag + ': ' : ''}${pu.label}`, pu.color);
-                    spawnExplosion(pu.x, pu.y, pu.color, 14, 150);
-                    if (pu.kind === 'rapid') p.power.rapid = 8;
-                    if (pu.kind === 'triple') p.power.triple = 8;
-                    if (pu.kind === 'shield') p.power.shield = 15;
-                    if (pu.kind === 'repair') p.hp = Math.min(p.maxHp, p.hp + 30);
-                }
-            });
-        });
-
-        particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
-        popups.forEach(ft => { ft.y -= 42 * dt; ft.life -= dt; });
-
-        lasers = lasers.filter(l => !l.dead);
-        enemyBullets = enemyBullets.filter(b => !b.dead);
-        enemies = enemies.filter(e => !e.dead);
-        powerUps = powerUps.filter(p => !p.dead);
-        particles = particles.filter(p => p.life > 0);
-        popups = popups.filter(ft => ft.life > 0);
-
-        updateHUD();
-        if (gameMode === 'ONLINE_HOST') pushNetworkSync(dt);
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, width, height);
-        ctx.save();
-        if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-
-        // Background grid
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.055)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x <= width; x += 60) {
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-        }
-        for (let y = gridOffset; y <= height; y += 60) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-        }
-
-        // Stars
-        stars.forEach(s => {
-            ctx.globalAlpha = s.alpha;
-            ctx.fillStyle = s.color;
-            ctx.fillRect(s.x, s.y, s.size, s.size);
-        });
-        ctx.globalAlpha = 1;
-
-        // Power-ups
-        powerUps.forEach(pu => {
-            const s = 1 + Math.sin(pu.pulse) * 0.14;
-            ctx.save();
-            ctx.translate(pu.x, pu.y);
-            ctx.scale(s, s);
-            ctx.shadowColor = pu.color;
-            ctx.shadowBlur = 14;
-            ctx.beginPath();
-            ctx.arc(0, 0, pu.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(8,14,30,0.92)';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = pu.color;
-            ctx.stroke();
-            ctx.fillStyle = pu.color;
-            ctx.font = '900 12px Orbitron, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(pu.icon, 0, 1);
-            ctx.restore();
-        });
-
-        // Co-op plasma tether beam
-        if (tether.active && players.length === 2) {
-            const [p1, p2] = players;
-            ctx.save();
-            const g = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
-            g.addColorStop(0, '#00f3ff');
-            g.addColorStop(0.5, '#00ff88');
-            g.addColorStop(1, '#ff00aa');
-            ctx.strokeStyle = g;
-            ctx.shadowColor = '#00ff88';
-            ctx.shadowBlur = 16;
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo((p1.x + p2.x) / 2 + (Math.random() - 0.5) * 10, (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 10);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        // Lasers
-        lasers.forEach(l => {
-            ctx.save();
-            ctx.strokeStyle = l.color;
-            ctx.shadowColor = l.color;
-            ctx.shadowBlur = 10;
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(l.x, l.y);
-            ctx.lineTo(l.x - (l.vx || 0) * 0.02, l.y + 16);
-            ctx.stroke();
-            ctx.restore();
-        });
-
-        // Enemy bullets
-        enemyBullets.forEach(b => {
-            ctx.save();
-            ctx.fillStyle = b.color;
-            ctx.shadowColor = b.color;
-            ctx.shadowBlur = 10;
-            ctx.beginPath();
-            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#fff';
-            ctx.beginPath();
-            ctx.arc(b.x, b.y, 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        });
-
-        // Enemies
-        enemies.forEach(e => {
-            ctx.save();
-            ctx.translate(e.x, e.y);
-            ctx.shadowColor = e.color;
-            ctx.shadowBlur = e.type === 'boss' ? 20 : 12;
-            if (e.type === 'boss') {
-                ctx.rotate(e.angle * 0.4);
-                ctx.beginPath();
-                for (let i = 0; i < 6; i++) {
-                    const a = (i / 6) * Math.PI * 2;
-                    const px = Math.cos(a) * e.r, py = Math.sin(a) * e.r;
-                    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                }
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(40,6,20,0.92)'; ctx.fill();
-                ctx.lineWidth = 4; ctx.strokeStyle = e.color; ctx.stroke();
-                ctx.beginPath(); ctx.arc(0, 0, e.r * 0.38, 0, Math.PI * 2);
-                ctx.fillStyle = '#ffbb00'; ctx.fill();
-                ctx.rotate(-e.angle * 0.4);
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = 'rgba(255,255,255,0.22)';
-                ctx.fillRect(-46, -e.r - 16, 92, 7);
-                ctx.fillStyle = '#ff3355';
-                ctx.fillRect(-46, -e.r - 16, 92 * Math.max(0, e.hp / e.maxHp), 7);
-            } else if (e.type === 'chaser') {
-                ctx.beginPath();
-                ctx.moveTo(0, e.r); ctx.lineTo(e.r, -e.r * 0.7); ctx.lineTo(0, -e.r * 0.2); ctx.lineTo(-e.r, -e.r * 0.7);
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(38,8,28,0.9)'; ctx.fill();
-                ctx.lineWidth = 2.4; ctx.strokeStyle = e.color; ctx.stroke();
-            } else if (e.type === 'shooter') {
-                ctx.rotate(e.angle * 0.5);
-                ctx.beginPath();
-                ctx.moveTo(0, -e.r); ctx.lineTo(e.r, 0); ctx.lineTo(0, e.r); ctx.lineTo(-e.r, 0);
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(28,8,44,0.9)'; ctx.fill();
-                ctx.lineWidth = 2.4; ctx.strokeStyle = e.color; ctx.stroke();
-            } else if (e.type === 'dasher') {
-                ctx.beginPath();
-                ctx.moveTo(0, e.r * 1.1); ctx.lineTo(e.r * 0.8, -e.r * 0.8); ctx.lineTo(-e.r * 0.8, -e.r * 0.8);
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(42,26,6,0.9)'; ctx.fill();
-                ctx.lineWidth = 2.6; ctx.strokeStyle = e.color; ctx.stroke();
-            } else {
-                ctx.rotate(e.angle);
-                ctx.beginPath();
-                e.verts.forEach((v, idx) => idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y));
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(10,22,40,0.88)'; ctx.fill();
-                ctx.lineWidth = 2; ctx.strokeStyle = e.color; ctx.stroke();
-            }
-            ctx.restore();
-        });
-
-        // Players
-        if (gameState !== 'GAMEOVER') players.forEach(p => p.draw());
-
-        // Particles
-        particles.forEach(p => {
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-            ctx.fillStyle = p.color;
-            ctx.shadowColor = p.color;
-            ctx.shadowBlur = 8;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        });
-
-        // Popups
-        popups.forEach(ft => {
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-            ctx.font = '700 15px Orbitron, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = ft.color;
-            ctx.fillText(ft.text, ft.x, ft.y);
-            ctx.restore();
-        });
-
-        ctx.restore();
-    }
-
-    let lastTime = 0;
-    function loop(ts) {
-        const dt = Math.min(0.05, Math.max(0, (ts - lastTime) / 1000 || 0.016));
-        lastTime = ts;
-        update(dt);
-        draw();
-        requestAnimationFrame(loop);
-    }
-
-    // =========================================================================
-    // 10. EVENT LISTENERS
-    // =========================================================================
-    function triggerLocalDash() {
-        if (gameState !== 'PLAYING') return;
-        if (gameMode === 'ONLINE_CLIENT' && players[1]) {
-            net.lastDashSeq += 1;
-            players[1].dash();
-        } else if (players[0]) {
-            players[0].dash();
-        }
-    }
-
-    window.addEventListener('resize', resize);
-
-    window.addEventListener('keydown', e => {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-        keys[e.code] = true;
-
-        if (gameState === 'PLAYING') {
-            if (gameMode === 'COOP') {
-                if (e.code === 'ShiftLeft' || e.code === 'KeyE') players[0] && players[0].dash();
-                if (e.code === 'ShiftRight' || e.code === 'KeyM' || e.code === 'Enter') players[1] && players[1].dash();
-            } else {
-                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE' || e.code === 'KeyM') {
-                    triggerLocalDash();
-                }
-                if (e.code === 'Space') {
-                    autoFire = !autoFire;
-                    const p = gameMode === 'ONLINE_CLIENT' ? players[1] : players[0];
-                    if (p) addPopup(p.x, p.y - 30, autoFire ? 'AUTO-FIRE ON' : 'AUTO-FIRE OFF', '#00f3ff');
-                }
-            }
-        }
-        if (e.code === 'KeyP' || e.code === 'Escape') {
-            if (gameState === 'PLAYING' || gameState === 'PAUSED') togglePause();
-        }
-    });
-
-    window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-    canvas.addEventListener('mousemove', e => {
-        if (gameState === 'PLAYING' && gameMode !== 'COOP') {
-            pointer.active = true;
-            pointer.x = e.clientX;
-            pointer.y = e.clientY;
-        }
-    });
-
-    canvas.addEventListener('contextmenu', e => {
-        e.preventDefault();
-        if (gameState === 'PLAYING' && gameMode !== 'COOP') triggerLocalDash();
-    });
-
-    let lastTap = 0;
-    canvas.addEventListener('touchstart', e => {
-        if (gameState === 'PLAYING' && gameMode !== 'COOP' && e.touches.length > 0) {
-            Sound.init();
-            pointer.active = true;
-            pointer.x = e.touches[0].clientX;
-            pointer.y = e.touches[0].clientY - 38;
-            const now = Date.now();
-            if (e.touches.length >= 2 || now - lastTap < 260) triggerLocalDash();
-            lastTap = now;
-        }
-    }, { passive: true });
-
-    canvas.addEventListener('touchmove', e => {
-        if (gameState === 'PLAYING' && gameMode !== 'COOP' && e.touches.length > 0) {
-            pointer.active = true;
-            pointer.x = e.touches[0].clientX;
-            pointer.y = e.touches[0].clientY - 38;
-        }
-    }, { passive: true });
-
-    mobileDashBtn.addEventListener('touchstart', e => {
-        e.preventDefault();
-        Sound.init();
-        triggerLocalDash();
-    }, { passive: false });
-    mobileDashBtn.addEventListener('click', () => { Sound.init(); triggerLocalDash(); });
-
-    document.getElementById('btn-start-solo').addEventListener('click', () => startGame('SOLO'));
-    document.getElementById('btn-start-coop').addEventListener('click', () => startGame('COOP'));
-    document.getElementById('btn-host-online').addEventListener('click', hostOnlineRoom);
-    document.getElementById('btn-join-online').addEventListener('click', () => joinOnlineRoom(inputRoomCode.value));
-    inputRoomCode.addEventListener('keydown', e => {
-        if (e.key === 'Enter') joinOnlineRoom(inputRoomCode.value);
-    });
-
-    document.getElementById('btn-copy-code').addEventListener('click', () => {
-        if (net.roomCode) copyText(net.roomCode, `Copied Room Code: ${net.roomCode}`);
-    });
-    document.getElementById('btn-copy-link').addEventListener('click', () => {
-        if (!net.roomCode) return;
-        const url = `${window.location.origin}${window.location.pathname}?room=${net.roomCode}`;
-        copyText(url, 'Share link copied!');
-    });
-    document.getElementById('btn-cancel-lobby').addEventListener('click', goToMenu);
-
-    document.getElementById('btn-resume').addEventListener('click', togglePause);
-    document.getElementById('btn-restart-pause').addEventListener('click', () => startGame(gameMode));
-    document.getElementById('btn-menu-pause').addEventListener('click', goToMenu);
-    document.getElementById('btn-restart-go').addEventListener('click', () => {
-        if (gameMode === 'ONLINE_HOST' || gameMode === 'ONLINE_CLIENT') {
-            startGame(gameMode);
-        } else {
-            startGame(gameMode);
-        }
-    });
-    document.getElementById('btn-menu-go').addEventListener('click', goToMenu);
-    document.getElementById('btn-pause').addEventListener('click', togglePause);
-
-    document.getElementById('btn-mute').addEventListener('click', () => {
-        Sound.init();
-        const muted = Sound.toggleMute();
-        iconSndOn.classList.toggle('hidden', muted);
-        iconSndOff.classList.toggle('hidden', !muted);
-    });
-
-    document.getElementById('btn-lb-start').addEventListener('click', () => { Sound.init(); openLeaderboard('solo'); });
-    document.getElementById('btn-lb-go').addEventListener('click', () => openLeaderboard(isCoopLike() ? 'coop' : 'solo'));
-    document.getElementById('btn-close-lb').addEventListener('click', () => lbScreen.classList.add('hidden'));
-    tabSolo.addEventListener('click', () => renderLeaderboard('solo'));
-    tabCoop.addEventListener('click', () => renderLeaderboard('coop'));
-
-    btnResetLb.addEventListener('click', () => {
-        if (!resetArmed) {
-            resetArmed = true;
-            btnResetLb.textContent = 'Confirm Reset';
-            return;
-        }
-        resetArmed = false;
-        btnResetLb.textContent = 'Reset Board';
-        lastSavedId = null;
-        leaderboards.solo = JSON.parse(JSON.stringify(DEFAULT_LB.solo));
-        leaderboards.coop = JSON.parse(JSON.stringify(DEFAULT_LB.coop));
-        saveLeaderboards();
-        renderLeaderboard(activeLbTab);
-        updateHUD();
-    });
-
-    function commitScore(modeKey, name) {
-        if (scoreSavedThisRun) return;
-        scoreSavedThisRun = true;
-        const id = 'id-' + Date.now();
-        leaderboards[modeKey].push({ id, name, score: Math.floor(score), wave, date: todayShort() });
-        leaderboards[modeKey].sort((a, b) => b.score - a.score);
-        leaderboards[modeKey] = leaderboards[modeKey].slice(0, 10);
-        lastSavedId = id;
-        saveLeaderboards();
-        qualifierBox.classList.add('hidden');
-        updateHUD();
-        openLeaderboard(modeKey);
-    }
-
-    document.getElementById('btn-save-solo').addEventListener('click', () => {
-        const name = inputSoloTag.value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '') || 'ACE-01';
-        commitScore('solo', name);
-    });
-
-    document.getElementById('btn-save-coop').addEventListener('click', () => {
-        const t1 = inputP1Tag.value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '') || 'P1';
-        const t2 = inputP2Tag.value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '') || 'P2';
-        commitScore('coop', `${t1} & ${t2}`);
-    });
-
-    // Clean up room on tab close
-    window.addEventListener('beforeunload', () => cleanupNetwork(true));
-
-    // Auto-fill ?room=CODE from URL
-    const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get('room');
-    if (roomParam) {
-        inputRoomCode.value = roomParam.trim().toUpperCase().slice(0, 4);
-    }
-
-    // Boot
-    loadLeaderboards();
-    resize();
-    initStars();
-    updateHUD();
-    initFirebase();
-    lastTime = performance.now();
-    requestAnimationFrame(loop);
-</script>
+  </script>
 </body>
 </html>
