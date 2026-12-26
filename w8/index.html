@@ -8,7 +8,7 @@
     :root {
       --bg: #05050a;
       --cyan: #00f3ff;
-      --pink: #ff007f;
+      --pink: #ff007f;a
       --lime: #39ff14;
       --yellow: #ffe600;
       --orange: #ff7b00;
@@ -34,6 +34,7 @@
       overflow: hidden;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     h1 {
@@ -71,8 +72,10 @@
       border: 2px solid var(--cyan);
       box-shadow: 0 0 25px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.08);
       border-radius: 14px;
-      padding: 22px 20px;
+      padding: 20px 18px;
       width: min(440px, 92vw);
+      max-height: 94dvh;
+      overflow-y: auto;
       text-align: center;
     }
 
@@ -90,6 +93,7 @@
 
     input {
       flex: 1;
+      min-width: 0;
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid rgba(0, 243, 255, 0.45);
@@ -99,6 +103,7 @@
       outline: none;
       text-transform: uppercase;
       user-select: text;
+      -webkit-user-select: text;
     }
     #nameInput { text-transform: none; }
 
@@ -159,30 +164,31 @@
       letter-spacing: 1.2px;
       text-transform: uppercase;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease;
+      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
     }
-    button:hover { transform: translateY(-1px); }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-cyan {
       background: rgba(0, 243, 255, 0.12);
       border: 2px solid var(--cyan);
       color: var(--cyan);
     }
-    .btn-cyan:hover { background: var(--cyan); color: #05050a; }
+    .btn-cyan:hover:not(:disabled) { background: var(--cyan); color: #05050a; }
 
     .btn-pink {
       background: rgba(255, 0, 127, 0.12);
       border: 2px solid var(--pink);
       color: var(--pink);
     }
-    .btn-pink:hover { background: var(--pink); color: #ffffff; }
+    .btn-pink:hover:not(:disabled) { background: var(--pink); color: #ffffff; }
 
     .btn-lime {
       background: rgba(57, 255, 20, 0.12);
       border: 2px solid var(--lime);
       color: var(--lime);
     }
-    .btn-lime:hover { background: var(--lime); color: #05050a; }
+    .btn-lime:hover:not(:disabled) { background: var(--lime); color: #05050a; }
 
     .btn-small {
       padding: 6px 10px;
@@ -194,10 +200,19 @@
       margin-top: 10px;
       font-size: 11px;
       color: var(--yellow);
-      min-height: 16px;
+      min-height: 18px;
+      line-height: 1.4;
+      word-break: break-word;
     }
 
     #lobbyScreen { display: none; }
+    .lobby-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     #timerDisplay {
       font-size: 52px;
       font-weight: 900;
@@ -208,7 +223,9 @@
     #lobbyStatus {
       font-size: 11px;
       color: var(--lime);
-      margin-top: 4px;
+      margin-top: 6px;
+      min-height: 16px;
+      word-break: break-word;
     }
     #playerList {
       background: #070912;
@@ -226,6 +243,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 4px 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
@@ -261,8 +279,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 6px 12px;
-      background: rgba(7, 9, 18, 0.72);
+      padding: 6px 10px;
+      background: rgba(7, 9, 18, 0.78);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(0, 243, 255, 0.45);
       border-radius: 10px;
@@ -272,10 +290,10 @@
     #hud {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 8px 12px;
       font-size: clamp(10px, 2.3vw, 12px);
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
     }
 
     .hud-hp { color: var(--lime); }
@@ -283,12 +301,13 @@
     .hud-kills { color: var(--pink); }
     .hud-wave { color: var(--orange); }
     .hud-xp { color: var(--cyan); }
+    .hud-net { color: #8ab4c9; font-weight: 600; }
 
     #questBox {
       position: absolute;
-      top: max(58px, calc(env(safe-area-inset-top) + 52px));
+      top: 64px;
       left: 10px;
-      background: rgba(7, 9, 18, 0.76);
+      background: rgba(7, 9, 18, 0.78);
       backdrop-filter: blur(4px);
       border: 1px solid rgba(57, 255, 20, 0.6);
       border-radius: 8px;
@@ -403,9 +422,9 @@
     <div id="deviceBadge" class="device-badge">DETECTING DEVICE...</div>
 
     <div class="menu-inputs">
-      <input id="nameInput" placeholder="Callsign (Player Name)" value="Ghost" />
+      <input id="nameInput" placeholder="Callsign (Player Name)" maxlength="18" />
       <div class="room-row">
-        <input id="roomInput" placeholder="Enter Room Code" value="VZ-01" />
+        <input id="roomInput" placeholder="Enter Room Code" value="VZ-01" maxlength="12" />
         <button id="genRoomBtn" class="btn-lime btn-small">Random</button>
       </div>
     </div>
@@ -434,7 +453,10 @@
 
   <!-- CO-OP LOBBY & 30-SECOND COUNTDOWN -->
   <div id="lobbyScreen" class="panel-box">
-    <h2 style="margin:0; color:var(--cyan); letter-spacing:3px;">ROOM: <span id="lobbyRoomCode">VZ-01</span></h2>
+    <div class="lobby-code-row">
+      <h2 style="margin:0; color:var(--cyan); letter-spacing:3px;">ROOM: <span id="lobbyRoomCode">VZ-01</span></h2>
+      <button id="copyRoomBtn" class="btn-cyan btn-small">Copy</button>
+    </div>
     <div style="font-size:12px; color:#8ab4c9; margin-top:4px;">Share this code with PC &amp; mobile friends!</div>
     <div id="lobbyStatus">Connecting...</div>
     <div id="timerDisplay">30</div>
@@ -462,8 +484,9 @@
         <span id="waveText" class="hud-wave">WAVE: 1</span>
         <span id="xpText" class="hud-xp">XP: 0</span>
         <span id="roomTag" class="hud-xp">ROOM</span>
+        <span id="netStatus" class="hud-net"></span>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button id="fsBtn" class="btn-cyan btn-small">Full Screen</button>
         <button id="toggleTouchBtn" class="btn-lime btn-small">Touch Pad</button>
         <button id="respawnBtn" class="btn-cyan btn-small">Respawn</button>
@@ -492,6 +515,31 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxuvZherh7WPIF5NErTyWmmjg96oKn9KIR4LyT6AtZF3Fo6XYqZTEfF0PlTHVtIFvVD/exec';
+    const REQUEST_TIMEOUT_MS = 10000;
+
+    // Shared arena dimensions so PC and mobile see the exact same positions & angles
+    const WORLD_W = 1200;
+    const WORLD_H = 800;
+
+    // --- PER-TAB UNIQUE ID & DEFAULT CALLSIGN (fixes "Ghost" collision) ---
+    function makeShortId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8);
+      return Math.random().toString(36).slice(2, 10);
+    }
+    let playerId = '';
+    try {
+      playerId = sessionStorage.getItem('vz_player_id') || '';
+      if (!playerId) {
+        playerId = `p-${makeShortId()}`;
+        sessionStorage.setItem('vz_player_id', playerId);
+      }
+    } catch {
+      playerId = `p-${makeShortId()}`;
+    }
+
+    const defaultCallsign = `Ghost-${Math.floor(1000 + Math.random() * 9000)}`;
+    const nameInput = document.getElementById('nameInput');
+    nameInput.value = defaultCallsign;
 
     // --- DEVICE DETECTION ---
     const isMobileDevice = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
@@ -507,16 +555,31 @@
     const gameScreen = document.getElementById('gameScreen');
     const mobileControls = document.getElementById('mobileControls');
     const menuStatus = document.getElementById('menuStatus');
+    const lobbyStatus = document.getElementById('lobbyStatus');
+    const netStatus = document.getElementById('netStatus');
+    const topBar = document.getElementById('topBar');
+    const questBox = document.getElementById('questBox');
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
 
+    let dpr = 1;
     let viewW = window.innerWidth;
     let viewH = window.innerHeight;
+
+    function positionQuestBox() {
+      if (gameScreen.style.display !== 'block') return;
+      const rect = topBar.getBoundingClientRect();
+      questBox.style.top = `${Math.max(58, Math.ceil(rect.bottom + 8))}px`;
+    }
+
     function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       viewW = window.innerWidth;
       viewH = window.innerHeight;
-      canvas.width = viewW;
-      canvas.height = viewH;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      positionQuestBox();
     }
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
@@ -527,6 +590,7 @@
       } else {
         (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
       }
+      setTimeout(resizeCanvas, 150);
     });
 
     function applyControlModeUI() {
@@ -550,6 +614,58 @@
       });
     });
 
+    // --- HELPERS ---
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function parseNum(val, fallback) {
+      if (val === null || val === undefined || val === '') return fallback;
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function parseBool(val) {
+      return val === true || val === 1 || String(val).trim().toLowerCase() === 'true';
+    }
+
+    function drawRoundRectPath(x, y, w, h, r) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function getCamera() {
+      const cx = WORLD_W <= viewW
+        ? (WORLD_W - viewW) / 2
+        : Math.max(0, Math.min(WORLD_W - viewW, me.x - viewW / 2));
+      const cy = WORLD_H <= viewH
+        ? (WORLD_H - viewH) / 2
+        : Math.max(0, Math.min(WORLD_H - viewH, me.y - viewH / 2));
+      return { x: cx, y: cy };
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const cam = getCamera();
+      return {
+        x: (clientX - rect.left) + cam.x,
+        y: (clientY - rect.top) + cam.y
+      };
+    }
+
     // --- GAME STATE ---
     let mode = null;
     let running = false;
@@ -558,8 +674,19 @@
     let playerName = '';
     let lobbyCountdown = 30;
 
-    let me = { x: 300, y: 300, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
+    let me = {
+      x: WORLD_W / 2,
+      y: WORLD_H / 2,
+      angle: 0,
+      hp: 100,
+      ammo: 12,
+      kills: 0,
+      xp: 0,
+      status: 'playing',
+      isShooting: false
+    };
     let allies = [];
+    const allyMap = new Map();
     let mobs = [];
     let tracers = [];
     let particles = [];
@@ -572,9 +699,15 @@
     let holdingFire = false;
     let fireCooldown = 0;
 
-    let pollTimer = null;
-    let syncTimer = null;
+    let netSession = 0;
+    let pollTimeout = null;
+    let syncTimeout = null;
     let lobbyTimer = null;
+    let bannerTimer = null;
+    let shootFlashTimer = null;
+    let isSyncing = false;
+    let isFetching = false;
+    let pendingShotSync = false;
 
     // --- QUEST SYSTEM ---
     const QUESTS = [
@@ -616,12 +749,14 @@
       const b = document.getElementById('banner');
       b.textContent = text;
       b.style.opacity = '1';
-      setTimeout(() => { b.style.opacity = '0'; }, 1800);
+      if (bannerTimer) clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => { b.style.opacity = '0'; }, 1800);
     }
 
     function stopTimers() {
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      netSession++;
+      if (pollTimeout) { clearTimeout(pollTimeout); pollTimeout = null; }
+      if (syncTimeout) { clearTimeout(syncTimeout); syncTimeout = null; }
       if (lobbyTimer) { clearInterval(lobbyTimer); lobbyTimer = null; }
     }
 
@@ -632,35 +767,64 @@
       return code;
     }
 
+    function getCleanName() {
+      const raw = nameInput.value.trim();
+      if (!raw || raw.toLowerCase() === 'ghost') {
+        const auto = `Ghost-${Math.floor(1000 + Math.random() * 9000)}`;
+        nameInput.value = auto;
+        return auto;
+      }
+      return raw.slice(0, 18);
+    }
+
+    function setMenuButtonsDisabled(disabled) {
+      document.getElementById('singleBtn').disabled = disabled;
+      document.getElementById('createRoomBtn').disabled = disabled;
+      document.getElementById('joinRoomBtn').disabled = disabled;
+    }
+
     document.getElementById('genRoomBtn').addEventListener('click', () => {
       document.getElementById('roomInput').value = generateRoomCode();
     });
 
+    document.getElementById('copyRoomBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(roomCode);
+        lobbyStatus.textContent = `COPIED ${roomCode} TO CLIPBOARD`;
+      } catch {
+        lobbyStatus.textContent = `ROOM CODE: ${roomCode}`;
+      }
+    });
+
     // --- MENU BUTTONS ---
     document.getElementById('singleBtn').addEventListener('click', () => {
-      playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
+      playerName = getCleanName();
       mode = 'single';
       startGame();
     });
 
     document.getElementById('createRoomBtn').addEventListener('click', async () => {
-      playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
+      playerName = getCleanName();
       const newCode = generateRoomCode();
       document.getElementById('roomInput').value = newCode;
       roomCode = newCode;
       mode = 'multi';
       menuStatus.textContent = `Creating room ${roomCode}...`;
-      const ok = await syncMe(false, 'waiting');
-      if (ok) {
+      setMenuButtonsDisabled(true);
+
+      const res = await syncMe(false, 'waiting', true);
+      setMenuButtonsDisabled(false);
+
+      if (res.ok) {
         menuStatus.textContent = '';
         enterLobby();
       } else {
-        menuStatus.textContent = 'Could not reach server. Check your internet or Apps Script URL.';
+        menuStatus.textContent = `Create failed: ${res.error}`;
       }
     });
 
     document.getElementById('joinRoomBtn').addEventListener('click', async () => {
-      playerName = document.getElementById('nameInput').value.trim() || 'Ghost';
+      playerName = getCleanName();
       roomCode = document.getElementById('roomInput').value.trim().toUpperCase();
       if (!roomCode) {
         menuStatus.textContent = 'Enter a room code first!';
@@ -668,18 +832,26 @@
       }
       mode = 'multi';
       menuStatus.textContent = `Joining room ${roomCode}...`;
-      const ok = await syncMe(false, 'waiting');
-      if (ok) {
+      setMenuButtonsDisabled(true);
+
+      const res = await syncMe(false, 'waiting', true);
+      setMenuButtonsDisabled(false);
+
+      if (res.ok) {
         menuStatus.textContent = '';
         enterLobby();
       } else {
-        menuStatus.textContent = 'Could not join room. Check your internet or Apps Script URL.';
+        menuStatus.textContent = `Join failed: ${res.error}`;
       }
     });
 
     document.getElementById('leaveLobbyBtn').addEventListener('click', () => {
       stopTimers();
+      if (mode === 'multi' && roomCode) syncMe(false, 'left', true);
       inLobby = false;
+      mode = null;
+      allies = [];
+      allyMap.clear();
       lobbyScreen.style.display = 'none';
       menuScreen.style.display = 'block';
     });
@@ -689,46 +861,105 @@
     });
 
     document.getElementById('menuBtn').addEventListener('click', () => {
+      const wasMulti = mode === 'multi' && roomCode;
       stopTimers();
+      if (wasMulti) syncMe(false, 'left', true);
       running = false;
       inLobby = false;
       mode = null;
+      allies = [];
+      allyMap.clear();
       activeCodes.clear();
       holdingFire = false;
+      resetJoystick();
       gameScreen.style.display = 'none';
       menuScreen.style.display = 'block';
     });
 
     document.getElementById('respawnBtn').addEventListener('click', () => {
-      me.x = viewW / 2 + (Math.random() - 0.5) * 120;
-      me.y = viewH / 2 + (Math.random() - 0.5) * 120;
+      me.x = WORLD_W / 2 + (Math.random() - 0.5) * 140;
+      me.y = WORLD_H / 2 + (Math.random() - 0.5) * 140;
       me.hp = 100;
       me.ammo = 12;
       me.status = 'playing';
-      if (mode === 'multi') syncMe(false, 'playing');
+      holdingFire = false;
+      if (mode === 'multi') syncMe(false, 'playing', true);
       updateHUD();
     });
 
+    window.addEventListener('pagehide', () => {
+      if (mode === 'multi' && roomCode && (running || inLobby) && navigator.sendBeacon) {
+        const payload = JSON.stringify({
+          action: 'update',
+          room_code: roomCode,
+          player_id: playerId,
+          player_name: playerName,
+          status: 'left'
+        });
+        navigator.sendBeacon(API_URL, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+      }
+    });
+
+    // --- NON-OVERLAPPING POLL / SYNC SCHEDULERS ---
+    function schedulePoll(session, delayMs) {
+      if (session !== netSession) return;
+      pollTimeout = setTimeout(async () => {
+        if (session !== netSession) return;
+        const res = await fetchRoom();
+        if (session !== netSession) return;
+
+        if (inLobby) {
+          if (res.ok) {
+            const playingAllies = allies.filter(a => a.status === 'playing').length;
+            lobbyStatus.textContent = playingAllies > 0
+              ? `SQUAD ACTIVE (${playingAllies} IN MATCH) • TAP START MATCH NOW`
+              : `CONNECTED • ${allies.length + 1} PLAYER(S) IN ROOM`;
+          } else {
+            lobbyStatus.textContent = `RECONNECTING: ${res.error}`;
+          }
+          renderLobbyPlayers();
+        } else if (running && mode === 'multi') {
+          netStatus.textContent = res.ok ? `SQUAD: ${allies.length + 1}` : 'NET: RETRY';
+        }
+
+        schedulePoll(session, res.ok ? delayMs : 2000);
+      }, delayMs);
+    }
+
+    function scheduleSync(session, delayMs, statusFn) {
+      if (session !== netSession) return;
+      syncTimeout = setTimeout(async () => {
+        if (session !== netSession) return;
+        const shotFlag = pendingShotSync;
+        pendingShotSync = false;
+        await syncMe(shotFlag, statusFn(), false);
+        if (session !== netSession) return;
+        scheduleSync(session, delayMs, statusFn);
+      }, delayMs);
+    }
+
     async function enterLobby() {
       stopTimers();
+      const session = netSession;
       if (document.activeElement) document.activeElement.blur();
       inLobby = true;
       lobbyCountdown = 30;
+      allies = [];
+      allyMap.clear();
 
       menuScreen.style.display = 'none';
       lobbyScreen.style.display = 'block';
       document.getElementById('lobbyRoomCode').textContent = roomCode;
       document.getElementById('timerDisplay').textContent = lobbyCountdown;
-      document.getElementById('lobbyStatus').textContent = 'CONNECTED TO SERVER';
+      lobbyStatus.textContent = 'CONNECTED TO SERVER';
 
-      await fetchRoom();
+      const initRes = await fetchRoom();
+      if (session !== netSession) return;
+      if (!initRes.ok) lobbyStatus.textContent = `SYNC ISSUE: ${initRes.error}`;
       renderLobbyPlayers();
 
-      pollTimer = setInterval(async () => {
-        const ok = await fetchRoom();
-        document.getElementById('lobbyStatus').textContent = ok ? 'CONNECTED • WAITING FOR SQUAD' : 'RECONNECTING...';
-        renderLobbyPlayers();
-      }, 1200);
+      schedulePoll(session, 1200);
+      scheduleSync(session, 3500, () => 'waiting');
 
       lobbyTimer = setInterval(() => {
         lobbyCountdown--;
@@ -744,25 +975,31 @@
     function renderLobbyPlayers() {
       const list = document.getElementById('playerList');
       const all = [
-        { name: `${playerName} (You)`, color: selectedColor, device: deviceLabel },
-        ...allies.map(a => ({ name: a.name, color: a.color || '#39ff14', device: 'ALLY' }))
+        { name: `${playerName} (You)`, color: selectedColor, badge: `${deviceLabel}` },
+        ...allies.map(a => {
+          const tag = a.status === 'playing' ? 'IN MATCH' : (a.device || 'ALLY');
+          return { name: a.name, color: a.color || '#39ff14', badge: tag };
+        })
       ];
       list.innerHTML = all.map(p => `
         <div class="lobby-player">
-          <span style="display:flex; align-items:center; gap:8px;">
-            <span style="width:10px; height:10px; border-radius:50%; background:${p.color}; display:inline-block; box-shadow:0 0 8px ${p.color};"></span>
-            <span style="color:#e8f7ff; font-weight:700;">${p.name}</span>
+          <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span style="width:10px; height:10px; flex-shrink:0; border-radius:50%; background:${escapeHtml(p.color)}; display:inline-block; box-shadow:0 0 8px ${escapeHtml(p.color)};"></span>
+            <span style="color:#e8f7ff; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
           </span>
-          <span style="color:${p.color}; font-size:11px;">[${p.device}]</span>
+          <span style="color:${escapeHtml(p.color)}; font-size:11px; flex-shrink:0;">[${escapeHtml(p.badge)}]</span>
         </div>
       `).join('');
     }
 
     async function startGame() {
       stopTimers();
+      const session = netSession;
       inLobby = false;
       if (document.activeElement) document.activeElement.blur();
       activeCodes.clear();
+      holdingFire = false;
+      resetJoystick();
 
       menuScreen.style.display = 'none';
       lobbyScreen.style.display = 'none';
@@ -770,7 +1007,17 @@
       resizeCanvas();
       applyControlModeUI();
 
-      me = { x: viewW / 2, y: viewH / 2, angle: 0, hp: 100, ammo: 12, kills: 0, xp: 0, status: 'playing', isShooting: false };
+      me = {
+        x: WORLD_W / 2 + (Math.random() - 0.5) * 120,
+        y: WORLD_H / 2 + (Math.random() - 0.5) * 120,
+        angle: 0,
+        hp: 100,
+        ammo: 12,
+        kills: 0,
+        xp: 0,
+        status: 'playing',
+        isShooting: false
+      };
       mobs = [];
       tracers = [];
       particles = [];
@@ -782,19 +1029,25 @@
 
       spawnWave();
       checkQuests();
+      updateHUD();
+      positionQuestBox();
 
       if (mode === 'single') {
         allies = [];
+        allyMap.clear();
         document.getElementById('roomTag').textContent = `SOLO (${deviceLabel})`;
+        netStatus.textContent = '';
       } else {
         document.getElementById('roomTag').textContent = `${roomCode} (${deviceLabel})`;
-        await syncMe(false, 'playing');
-        await fetchRoom();
-        pollTimer = setInterval(fetchRoom, 1000);
-        syncTimer = setInterval(() => { if (running && mode === 'multi') syncMe(false, me.status); }, 850);
+        netStatus.textContent = 'SYNCING...';
+        await syncMe(false, 'playing', true);
+        if (session !== netSession) return;
+        const firstFetch = await fetchRoom();
+        if (session !== netSession) return;
+        netStatus.textContent = firstFetch.ok ? `SQUAD: ${allies.length + 1}` : 'NET: RETRY';
+        schedulePoll(session, 1000);
+        scheduleSync(session, 700, () => me.status);
       }
-
-      updateHUD();
     }
 
     // --- KEYBOARD CONTROLS ---
@@ -813,29 +1066,52 @@
     window.addEventListener('blur', () => {
       activeCodes.clear();
       holdingFire = false;
-      joyVec.x = 0;
-      joyVec.y = 0;
+      resetJoystick();
     });
 
-    // --- MOUSE / TOUCH AIMING ---
+    // --- MOUSE / TOUCH AIMING (guarded + multi-touch safe) ---
+    let aimTouchId = null;
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('mousemove', (e) => {
-      me.angle = Math.atan2(e.clientY - me.y, e.clientX - me.x) * (180 / Math.PI);
+      if (!running) return;
+      const w = screenToWorld(e.clientX, e.clientY);
+      me.angle = Math.atan2(w.y - me.y, w.x - me.x) * (180 / Math.PI);
     });
     canvas.addEventListener('mousedown', (e) => {
-      me.angle = Math.atan2(e.clientY - me.y, e.clientX - me.x) * (180 / Math.PI);
+      if (!running || e.button !== 0) return;
+      const w = screenToWorld(e.clientX, e.clientY);
+      me.angle = Math.atan2(w.y - me.y, w.x - me.x) * (180 / Math.PI);
       tryShoot();
     });
     canvas.addEventListener('touchstart', (e) => {
+      if (!running) return;
       e.preventDefault();
-      const t = e.touches[0];
-      me.angle = Math.atan2(t.clientY - me.y, t.clientX - me.x) * (180 / Math.PI);
-      tryShoot();
+      if (aimTouchId === null && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        aimTouchId = t.identifier;
+        const w = screenToWorld(t.clientX, t.clientY);
+        me.angle = Math.atan2(w.y - me.y, w.x - me.x) * (180 / Math.PI);
+        tryShoot();
+      }
     }, { passive: false });
     canvas.addEventListener('touchmove', (e) => {
+      if (!running) return;
       e.preventDefault();
-      const t = e.touches[0];
-      me.angle = Math.atan2(t.clientY - me.y, t.clientX - me.x) * (180 / Math.PI);
+      for (const t of e.changedTouches) {
+        if (t.identifier === aimTouchId) {
+          const w = screenToWorld(t.clientX, t.clientY);
+          me.angle = Math.atan2(w.y - me.y, w.x - me.x) * (180 / Math.PI);
+          break;
+        }
+      }
     }, { passive: false });
+    canvas.addEventListener('touchend', (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === aimTouchId) aimTouchId = null;
+      }
+    });
+    canvas.addEventListener('touchcancel', () => { aimTouchId = null; });
 
     // --- MOBILE VIRTUAL JOYSTICK ---
     const joyBase = document.getElementById('joystickBase');
@@ -925,11 +1201,11 @@
       const count = 3 + wave * 2;
       for (let i = 0; i < count; i++) {
         const edge = Math.floor(Math.random() * 4);
-        let x = 20, y = 20;
-        if (edge === 0) { x = Math.random() * viewW; y = 20; }
-        if (edge === 1) { x = viewW - 20; y = Math.random() * viewH; }
-        if (edge === 2) { x = Math.random() * viewW; y = viewH - 20; }
-        if (edge === 3) { x = 20; y = Math.random() * viewH; }
+        let x = 24, y = 24;
+        if (edge === 0) { x = Math.random() * WORLD_W; y = 24; }
+        if (edge === 1) { x = WORLD_W - 24; y = Math.random() * WORLD_H; }
+        if (edge === 2) { x = Math.random() * WORLD_W; y = WORLD_H - 24; }
+        if (edge === 3) { x = 24; y = Math.random() * WORLD_H; }
 
         const roll = Math.random();
         let type = 'grunt', hp = 50, speed = 1.15, color = '#ff007f', size = 12, dmg = 8, xp = 15;
@@ -943,7 +1219,7 @@
       showBanner(`WAVE ${wave}`);
     }
 
-    function updateMobs() {
+    function updateMobs(dt) {
       for (let i = mobs.length - 1; i >= 0; i--) {
         const m = mobs[i];
         let target = { x: me.x, y: me.y, isSelf: true };
@@ -951,7 +1227,7 @@
 
         if (mode === 'multi') {
           allies.forEach(a => {
-            if (a.status === 'dead') return;
+            if (a.status !== 'playing') return;
             const d = Math.hypot(a.x - m.x, a.y - m.y);
             if (d < bestDist) { bestDist = d; target = { x: a.x, y: a.y, isSelf: false }; }
           });
@@ -959,15 +1235,20 @@
 
         const dx = target.x - m.x, dy = target.y - m.y;
         const dist = Math.hypot(dx, dy) || 1;
-        m.x += (dx / dist) * m.speed;
-        m.y += (dy / dist) * m.speed;
+        m.x = Math.max(m.size, Math.min(WORLD_W - m.size, m.x + (dx / dist) * m.speed * dt));
+        m.y = Math.max(m.size, Math.min(WORLD_H - m.size, m.y + (dy / dist) * m.speed * dt));
 
-        if (m.atkCooldown > 0) m.atkCooldown--;
+        if (m.atkCooldown > 0) m.atkCooldown -= dt;
         if (target.isSelf && me.status === 'playing' && dist < m.size + 14 && m.atkCooldown <= 0) {
           me.hp = Math.max(0, me.hp - m.dmg);
           m.atkCooldown = 45;
           spawnSparks(me.x, me.y, m.color, 6);
-          if (me.hp === 0) { me.status = 'dead'; showBanner('ELIMINATED — HIT RESPAWN'); }
+          if (me.hp === 0) {
+            me.status = 'dead';
+            holdingFire = false;
+            showBanner('ELIMINATED — HIT RESPAWN');
+            if (mode === 'multi') syncMe(false, 'dead', true);
+          }
           updateHUD();
         }
       }
@@ -986,18 +1267,27 @@
       updateHUD();
 
       const rad = me.angle * (Math.PI / 180);
-      const maxLen = Math.hypot(viewW, viewH);
-      const endX = me.x + Math.cos(rad) * maxLen;
-      const endY = me.y + Math.sin(rad) * maxLen;
-      tracers.push({ x1: me.x, y1: me.y, x2: endX, y2: endY, life: 9, color: selectedColor });
+      const maxLen = Math.hypot(WORLD_W, WORLD_H);
+      const maxEndX = me.x + Math.cos(rad) * maxLen;
+      const maxEndY = me.y + Math.sin(rad) * maxLen;
 
       let hitIdx = -1, hitDist = Infinity;
       for (let i = 0; i < mobs.length; i++) {
         const m = mobs[i];
-        const perp = pointToLineDistance(m.x, m.y, me.x, me.y, endX, endY);
+        const perp = pointToLineDistance(m.x, m.y, me.x, me.y, maxEndX, maxEndY);
         const along = (m.x - me.x) * Math.cos(rad) + (m.y - me.y) * Math.sin(rad);
         if (along > 0 && perp < m.size + 8 && along < hitDist) { hitDist = along; hitIdx = i; }
       }
+
+      const tracerLen = hitIdx > -1 ? hitDist : maxLen;
+      tracers.push({
+        x1: me.x,
+        y1: me.y,
+        x2: me.x + Math.cos(rad) * tracerLen,
+        y2: me.y + Math.sin(rad) * tracerLen,
+        life: 9,
+        color: selectedColor
+      });
 
       if (hitIdx > -1) {
         const m = mobs[hitIdx];
@@ -1015,8 +1305,13 @@
         }
       }
 
-      if (mode === 'multi') syncMe(true, me.status);
-      setTimeout(() => { me.isShooting = false; }, 110);
+      if (mode === 'multi') {
+        pendingShotSync = true;
+        syncMe(true, me.status, false);
+      }
+
+      if (shootFlashTimer) clearTimeout(shootFlashTimer);
+      shootFlashTimer = setTimeout(() => { me.isShooting = false; }, 110);
     }
 
     function spawnSparks(x, y, color, count = 7) {
@@ -1034,17 +1329,66 @@
       return Math.hypot(px - (x1 + param * C), py - (y1 + param * D));
     }
 
-    // --- CROSS-PLAY MULTIPLAYER API ---
-    async function syncMe(shooting, statusOverride) {
+    // --- CROSS-PLAY MULTIPLAYER API (with real diagnostics & timeouts) ---
+    async function fetchWithTimeout(url, options) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
       try {
-        const res = await fetch(API_URL, {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function parseAppsScriptJson(res) {
+      const text = await res.text();
+      if (!res.ok) {
+        return { ok: false, error: `HTTP ${res.status}` };
+      }
+      try {
+        const data = JSON.parse(text);
+        if (data && data.status === 'error') {
+          return { ok: false, error: data.message || 'Server error' };
+        }
+        return { ok: true, data };
+      } catch {
+        const lower = text.toLowerCase();
+        if (lower.includes('accounts.google.com') || lower.includes('sign in')) {
+          return { ok: false, error: 'Deploy Apps Script with access set to "Anyone".' };
+        }
+        return { ok: false, error: 'Server returned HTML instead of JSON (check Apps Script deploy).' };
+      }
+    }
+
+    async function syncMe(shooting = false, statusOverride = null, force = false) {
+      if (!roomCode || !playerName) return { ok: false, error: 'Missing room or callsign.' };
+      if (isSyncing && !force) return { ok: true, skipped: true };
+
+      if (isSyncing && force) {
+        await new Promise(resolve => {
+          let waited = 0;
+          const tick = () => {
+            if (!isSyncing || waited >= 2500) return resolve();
+            waited += 60;
+            setTimeout(tick, 60);
+          };
+          tick();
+        });
+      }
+
+      isSyncing = true;
+      try {
+        const res = await fetchWithTimeout(API_URL, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'update',
             room_code: roomCode,
+            player_id: playerId,
             player_name: playerName,
             color: selectedColor,
+            device: deviceLabel,
             status: statusOverride || me.status,
             hp: me.hp,
             ammo: me.ammo,
@@ -1052,40 +1396,106 @@
             current_x: Math.round(me.x),
             current_y: Math.round(me.y),
             aim_angle: Math.round(me.angle),
-            is_shooting: shooting
+            is_shooting: Boolean(shooting)
           })
         });
-        return res.ok;
+        return await parseAppsScriptJson(res);
       } catch (err) {
-        console.error('Sync failed:', err);
-        return false;
+        if (err.name === 'AbortError') return { ok: false, error: 'Server timeout (check connection).' };
+        return { ok: false, error: 'Network/CORS blocked (verify Apps Script URL & "Anyone" access).' };
+      } finally {
+        isSyncing = false;
       }
     }
 
     async function fetchRoom() {
+      if (isFetching) return { ok: true, skipped: true };
+      isFetching = true;
       try {
         const url = `${API_URL}?room_code=${encodeURIComponent(roomCode)}&t=${Date.now()}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        const data = await res.json();
-        if (data.status === 'success' && Array.isArray(data.players)) {
-          allies = data.players
-            .filter(p => String(p.player_name) !== String(playerName))
-            .map(p => ({
-              name: p.player_name,
-              color: p.color || '#39ff14',
-              x: Number(p.current_x) || viewW / 2,
-              y: Number(p.current_y) || viewH / 2,
-              angle: Number(p.aim_angle) || 0,
-              hp: Number(p.hp) || 100,
-              status: p.status || 'playing',
-              isShooting: p.is_shooting === true || p.is_shooting === 'true'
-            }));
-          return true;
+        const res = await fetchWithTimeout(url, { cache: 'no-store', redirect: 'follow' });
+        const parsed = await parseAppsScriptJson(res);
+        if (!parsed.ok) return parsed;
+
+        const payload = parsed.data;
+        const rows = Array.isArray(payload)
+          ? payload
+          : (Array.isArray(payload?.players) ? payload.players : null);
+
+        if (!rows) {
+          return { ok: false, error: 'Unexpected JSON format from backend.' };
         }
-        return false;
+
+        const seen = new Set();
+        const myNameLower = String(playerName).trim().toLowerCase();
+
+        rows.forEach(p => {
+          const pName = String(p.player_name || '').trim();
+          const pId = String(p.player_id || '').trim();
+          const status = String(p.status || 'playing').trim().toLowerCase();
+          if (status === 'left') return;
+
+          const isSelf = pId ? (pId === playerId) : (pName.toLowerCase() === myNameLower);
+          if (isSelf || (!pName && !pId)) return;
+
+          const key = pId || pName.toLowerCase();
+          seen.add(key);
+
+          const tx = Math.max(20, Math.min(WORLD_W - 20, parseNum(p.current_x, WORLD_W / 2)));
+          const ty = Math.max(20, Math.min(WORLD_H - 20, parseNum(p.current_y, WORLD_H / 2)));
+          const ta = parseNum(p.aim_angle, 0);
+          const shooting = parseBool(p.is_shooting);
+
+          let existing = allyMap.get(key);
+          if (!existing) {
+            existing = {
+              id: key,
+              name: pName || 'Ally',
+              color: p.color || '#39ff14',
+              device: p.device || 'ALLY',
+              x: tx, y: ty, angle: ta,
+              targetX: tx, targetY: ty, targetAngle: ta,
+              hp: parseNum(p.hp, 100),
+              status,
+              isShooting: shooting,
+              wasShooting: false
+            };
+            allyMap.set(key, existing);
+          } else {
+            existing.name = pName || existing.name;
+            existing.color = p.color || existing.color;
+            existing.device = p.device || existing.device;
+            existing.targetX = tx;
+            existing.targetY = ty;
+            existing.targetAngle = ta;
+            existing.hp = parseNum(p.hp, existing.hp);
+            existing.status = status;
+            if (shooting && !existing.wasShooting && running && status === 'playing') {
+              const rad = ta * (Math.PI / 180);
+              tracers.push({
+                x1: existing.x,
+                y1: existing.y,
+                x2: existing.x + Math.cos(rad) * 420,
+                y2: existing.y + Math.sin(rad) * 420,
+                life: 8,
+                color: existing.color
+              });
+            }
+            existing.wasShooting = shooting;
+            existing.isShooting = shooting;
+          }
+        });
+
+        for (const key of Array.from(allyMap.keys())) {
+          if (!seen.has(key)) allyMap.delete(key);
+        }
+        allies = Array.from(allyMap.values());
+        return { ok: true };
       } catch (err) {
-        console.error('Fetch failed:', err);
-        return false;
+        if (err.name === 'AbortError') return { ok: false, error: 'Poll timeout.' };
+        return { ok: false, error: 'Network/CORS error.' };
+      } finally {
+        isFetching = false;
       }
     }
 
@@ -1101,8 +1511,19 @@
     function drawGrid() {
       ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < viewW; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, viewH); ctx.stroke(); }
-      for (let y = 0; y < viewH; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(viewW, y); ctx.stroke(); }
+      for (let x = 0; x <= WORLD_W; x += 44) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD_H; y += 44) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      }
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.65)';
+      ctx.shadowColor = '#00f3ff';
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+      ctx.restore();
     }
 
     function drawPlayerChar(x, y, angleDeg, name, hp, color, isSelf, isShooting) {
@@ -1119,14 +1540,15 @@
       ctx.fillStyle = '#111629';
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-8, -11, 14, 22, 5);
+      drawRoundRectPath(-8, -11, 14, 22, 5);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isShooting ? '#ffe600' : '#9fb8c9';
       ctx.fillRect(4, 3, 18, 5);
-      if (isShooting) { ctx.beginPath(); ctx.arc(24, 5.5, 5, 0, Math.PI * 2); ctx.fill(); }
+      if (isShooting) {
+        ctx.beginPath(); ctx.arc(24, 5.5, 5, 0, Math.PI * 2); ctx.fill();
+      }
 
       ctx.fillStyle = '#182235';
       ctx.beginPath();
@@ -1146,7 +1568,33 @@
       ctx.fillStyle = '#14192a';
       ctx.fillRect(x - bw / 2, y + 18, bw, 4);
       ctx.fillStyle = hp > 40 ? '#39ff14' : '#ff007f';
-      ctx.fillRect(x - bw / 2, y + 18, Math.max(0, (hp / 100) * bw), 4);
+      ctx.fillRect(x - bw / 2, y + 18, Math.max(0, (Math.min(100, hp) / 100) * bw), 4);
+    }
+
+    function drawAllyIndicators(cam) {
+      allies.forEach(a => {
+        if (a.status !== 'playing') return;
+        const sx = a.x - cam.x;
+        const sy = a.y - cam.y;
+        const pad = 28;
+        if (sx >= 10 && sx <= viewW - 10 && sy >= 10 && sy <= viewH - 10) return;
+
+        const ang = Math.atan2(sy - viewH / 2, sx - viewW / 2);
+        const ix = Math.max(pad, Math.min(viewW - pad, viewW / 2 + Math.cos(ang) * (viewW / 2 - pad)));
+        const iy = Math.max(76, Math.min(viewH - pad, viewH / 2 + Math.sin(ang) * (viewH / 2 - pad)));
+
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.rotate(ang);
+        ctx.fillStyle = a.color || '#39ff14';
+        ctx.shadowColor = a.color || '#39ff14';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(10, 0); ctx.lineTo(-8, -7); ctx.lineTo(-4, 0); ctx.lineTo(-8, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
     }
 
     function drawMob(m) {
@@ -1163,7 +1611,8 @@
         ctx.moveTo(0, -m.size); ctx.lineTo(m.size, 0); ctx.lineTo(0, m.size); ctx.lineTo(-m.size, 0);
         ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (m.type === 'brute') {
-        ctx.beginPath(); ctx.roundRect(-m.size, -m.size, m.size * 2, m.size * 2, 5); ctx.fill(); ctx.stroke();
+        drawRoundRectPath(-m.size, -m.size, m.size * 2, m.size * 2, 5);
+        ctx.fill(); ctx.stroke();
       } else {
         ctx.beginPath(); ctx.arc(0, 0, m.size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
@@ -1180,13 +1629,18 @@
       ctx.fillRect(m.x - bw / 2, m.y + m.size + 5, Math.max(0, (m.hp / m.maxHp) * bw), 4);
     }
 
-    function loop() {
+    // --- MAIN LOOP (delta-time normalized to 60fps) ---
+    let lastFrame = performance.now();
+
+    function loop(now) {
+      const dt = Math.min(Math.max((now - lastFrame) / (1000 / 60), 0.1), 3);
+      lastFrame = now;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, viewW, viewH);
 
       if (running) {
-        drawGrid();
-
-        if (fireCooldown > 0) fireCooldown--;
+        if (fireCooldown > 0) fireCooldown -= dt;
         if (holdingFire && me.status === 'playing' && me.ammo > 0) {
           autoAimNearestMob();
           tryShoot();
@@ -1202,11 +1656,28 @@
 
           const mag = Math.hypot(mx, my);
           if (mag > 1) { mx /= mag; my /= mag; }
-          me.x = Math.max(20, Math.min(viewW - 20, me.x + mx * speed));
-          me.y = Math.max(60, Math.min(viewH - 20, me.y + my * speed));
+          me.x = Math.max(20, Math.min(WORLD_W - 20, me.x + mx * speed * dt));
+          me.y = Math.max(20, Math.min(WORLD_H - 20, me.y + my * speed * dt));
         }
 
-        updateMobs();
+        // Smoothly interpolate ally positions between polls
+        if (mode === 'multi') {
+          const lerp = 1 - Math.pow(1 - 0.16, dt);
+          allies.forEach(a => {
+            a.x += (a.targetX - a.x) * lerp;
+            a.y += (a.targetY - a.y) * lerp;
+            let diff = ((a.targetAngle - a.angle + 540) % 360) - 180;
+            a.angle += diff * lerp;
+          });
+        }
+
+        updateMobs(dt);
+
+        const cam = getCamera();
+        ctx.save();
+        ctx.translate(-cam.x, -cam.y);
+
+        drawGrid();
 
         for (let i = tracers.length - 1; i >= 0; i--) {
           const t = tracers[i];
@@ -1214,19 +1685,21 @@
           ctx.strokeStyle = t.color;
           ctx.shadowColor = t.color;
           ctx.shadowBlur = 12;
-          ctx.globalAlpha = t.life / 9;
+          ctx.globalAlpha = Math.max(0, t.life / 9);
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
           ctx.restore();
-          t.life--;
+          t.life -= dt;
           if (t.life <= 0) tracers.splice(i, 1);
         }
 
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
-          p.x += p.vx; p.y += p.vy; p.life--;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
           ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.life / 16;
+          ctx.globalAlpha = Math.max(0, p.life / 16);
           ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
           ctx.globalAlpha = 1;
           if (p.life <= 0) particles.splice(i, 1);
@@ -1236,19 +1709,25 @@
 
         if (mode === 'multi') {
           allies.forEach(a => {
-            if (a.status !== 'dead') drawPlayerChar(a.x, a.y, a.angle, a.name, a.hp, a.color || '#39ff14', false, a.isShooting);
+            if (a.status === 'playing') {
+              drawPlayerChar(a.x, a.y, a.angle, a.name, a.hp, a.color || '#39ff14', false, a.isShooting);
+            }
           });
         }
 
         if (me.status === 'playing') {
           drawPlayerChar(me.x, me.y, me.angle, playerName, me.hp, selectedColor, true, me.isShooting);
         }
+
+        ctx.restore();
+
+        if (mode === 'multi') drawAllyIndicators(cam);
       }
 
       requestAnimationFrame(loop);
     }
 
-    loop();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
