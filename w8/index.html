@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>VANGUARD ZERO // CROSS-PLAY CO-OP</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305050a'/%3E%3Cpath d='M8 8l8 16 8-16' fill='none' stroke='%2300f3ff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #05050a;
       --cyan: #00f3ff;
-      --pink: #ff007f;a
+      --pink: #ff007f;
       --lime: #39ff14;
       --yellow: #ffe600;
       --orange: #ff7b00;
@@ -76,6 +77,8 @@
       width: min(440px, 92vw);
       max-height: 94dvh;
       overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       text-align: center;
     }
 
@@ -236,6 +239,8 @@
       min-height: 76px;
       max-height: 160px;
       overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       text-align: left;
       font-size: 13px;
     }
@@ -335,7 +340,9 @@
       opacity: 0;
       transition: opacity 0.25s ease;
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
+      max-width: 90vw;
+      line-height: 1.25;
       z-index: 12;
     }
 
@@ -521,7 +528,7 @@
     const WORLD_W = 1200;
     const WORLD_H = 800;
 
-    // --- PER-TAB UNIQUE ID & DEFAULT CALLSIGN (fixes "Ghost" collision) ---
+    // --- PER-TAB UNIQUE ID & DEFAULT CALLSIGN ---
     function makeShortId() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8);
       return Math.random().toString(36).slice(2, 10);
@@ -584,7 +591,8 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    document.getElementById('fsBtn').addEventListener('click', () => {
+    document.getElementById('fsBtn').addEventListener('click', (e) => {
+      e.currentTarget.blur();
       if (!document.fullscreenElement) {
         (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)?.call(document.documentElement);
       } else {
@@ -599,7 +607,8 @@
     }
     applyControlModeUI();
 
-    document.getElementById('toggleTouchBtn').addEventListener('click', () => {
+    document.getElementById('toggleTouchBtn').addEventListener('click', (e) => {
+      e.currentTarget.blur();
       showTouchControls = !showTouchControls;
       applyControlModeUI();
     });
@@ -619,6 +628,11 @@
       return String(str).replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[ch]));
+    }
+
+    function sanitizeColor(color, fallback = '#39ff14') {
+      const s = String(color || '').trim();
+      return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s) ? s : fallback;
     }
 
     function parseNum(val, fallback) {
@@ -706,6 +720,8 @@
     let bannerTimer = null;
     let shootFlashTimer = null;
     let isSyncing = false;
+    let inFlightSyncs = 0;
+    let syncQueue = Promise.resolve();
     let isFetching = false;
     let pendingShotSync = false;
 
@@ -719,29 +735,39 @@
       { desc: 'Survive to Wave 5', type: 'wave', target: 5, reward: 500 }
     ];
     let questIndex = 0;
+    let questBaseline = { kills: 0, rushers: 0, brutes: 0 };
 
-    function checkQuests() {
+    function resetQuestBaseline() {
+      questBaseline = { kills: me.kills, rushers: rushersKilled, brutes: brutesKilled };
+    }
+
+    function checkQuests(bonusBanner = null) {
       if (questIndex >= QUESTS.length) {
         document.getElementById('questDesc').textContent = 'All Quests Complete!';
         document.getElementById('questProg').textContent = 'Keep surviving waves!';
+        if (bonusBanner) showBanner(bonusBanner);
         return;
       }
       const q = QUESTS[questIndex];
       let val = 0;
-      if (q.type === 'kills') val = me.kills;
-      if (q.type === 'rushers') val = rushersKilled;
-      if (q.type === 'brutes') val = brutesKilled;
+      if (q.type === 'kills') val = me.kills - questBaseline.kills;
+      if (q.type === 'rushers') val = rushersKilled - questBaseline.rushers;
+      if (q.type === 'brutes') val = brutesKilled - questBaseline.brutes;
       if (q.type === 'wave') val = wave;
 
       document.getElementById('questDesc').textContent = q.desc;
-      document.getElementById('questProg').textContent = `${Math.min(val, q.target)} / ${q.target} (+${q.reward} XP)`;
+      document.getElementById('questProg').textContent = `${Math.min(Math.max(0, val), q.target)} / ${q.target} (+${q.reward} XP)`;
 
       if (val >= q.target) {
         me.xp += q.reward;
-        showBanner(`QUEST COMPLETE! +${q.reward} XP`);
+        const msg = bonusBanner
+          ? `${bonusBanner} • +${q.reward} XP`
+          : `QUEST COMPLETE! +${q.reward} XP`;
         questIndex++;
+        resetQuestBaseline();
         updateHUD();
-        checkQuests();
+        showBanner(msg);
+        checkQuests(msg);
       }
     }
 
@@ -825,14 +851,29 @@
 
     document.getElementById('joinRoomBtn').addEventListener('click', async () => {
       playerName = getCleanName();
-      roomCode = document.getElementById('roomInput').value.trim().toUpperCase();
-      if (!roomCode) {
+      const targetRoom = document.getElementById('roomInput').value.trim().toUpperCase();
+      if (!targetRoom) {
         menuStatus.textContent = 'Enter a room code first!';
         return;
       }
+      menuStatus.textContent = `Checking room ${targetRoom}...`;
+      setMenuButtonsDisabled(true);
+
+      const check = await checkRoomExists(targetRoom);
+      if (!check.ok) {
+        setMenuButtonsDisabled(false);
+        menuStatus.textContent = `Join failed: ${check.error}`;
+        return;
+      }
+      if (!check.exists) {
+        setMenuButtonsDisabled(false);
+        menuStatus.textContent = `Room "${targetRoom}" not found. Use Create Room to start it.`;
+        return;
+      }
+
+      roomCode = targetRoom;
       mode = 'multi';
       menuStatus.textContent = `Joining room ${roomCode}...`;
-      setMenuButtonsDisabled(true);
 
       const res = await syncMe(false, 'waiting', true);
       setMenuButtonsDisabled(false);
@@ -846,8 +887,9 @@
     });
 
     document.getElementById('leaveLobbyBtn').addEventListener('click', () => {
+      const wasMulti = mode === 'multi' && roomCode;
       stopTimers();
-      if (mode === 'multi' && roomCode) syncMe(false, 'left', true);
+      if (wasMulti) syncMe(false, 'left', true);
       inLobby = false;
       mode = null;
       allies = [];
@@ -860,7 +902,8 @@
       if (inLobby) startGame();
     });
 
-    document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('menuBtn').addEventListener('click', (e) => {
+      e.currentTarget.blur();
       const wasMulti = mode === 'multi' && roomCode;
       stopTimers();
       if (wasMulti) syncMe(false, 'left', true);
@@ -876,7 +919,8 @@
       menuScreen.style.display = 'block';
     });
 
-    document.getElementById('respawnBtn').addEventListener('click', () => {
+    document.getElementById('respawnBtn').addEventListener('click', (e) => {
+      e.currentTarget.blur();
       me.x = WORLD_W / 2 + (Math.random() - 0.5) * 140;
       me.y = WORLD_H / 2 + (Math.random() - 0.5) * 140;
       me.hp = 100;
@@ -931,8 +975,9 @@
       syncTimeout = setTimeout(async () => {
         if (session !== netSession) return;
         const shotFlag = pendingShotSync;
-        pendingShotSync = false;
-        await syncMe(shotFlag, statusFn(), false);
+        if (!isSyncing) pendingShotSync = false;
+        const res = await syncMe(shotFlag, statusFn(), false);
+        if (res && res.skipped && shotFlag) pendingShotSync = true;
         if (session !== netSession) return;
         scheduleSync(session, delayMs, statusFn);
       }, delayMs);
@@ -975,19 +1020,19 @@
     function renderLobbyPlayers() {
       const list = document.getElementById('playerList');
       const all = [
-        { name: `${playerName} (You)`, color: selectedColor, badge: `${deviceLabel}` },
+        { name: `${playerName} (You)`, color: sanitizeColor(selectedColor, '#00f3ff'), badge: `${deviceLabel}` },
         ...allies.map(a => {
           const tag = a.status === 'playing' ? 'IN MATCH' : (a.device || 'ALLY');
-          return { name: a.name, color: a.color || '#39ff14', badge: tag };
+          return { name: a.name, color: sanitizeColor(a.color, '#39ff14'), badge: tag };
         })
       ];
       list.innerHTML = all.map(p => `
         <div class="lobby-player">
           <span style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <span style="width:10px; height:10px; flex-shrink:0; border-radius:50%; background:${escapeHtml(p.color)}; display:inline-block; box-shadow:0 0 8px ${escapeHtml(p.color)};"></span>
+            <span style="width:10px; height:10px; flex-shrink:0; border-radius:50%; background:${p.color}; display:inline-block; box-shadow:0 0 8px ${p.color};"></span>
             <span style="color:#e8f7ff; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
           </span>
-          <span style="color:${escapeHtml(p.color)}; font-size:11px; flex-shrink:0;">[${escapeHtml(p.badge)}]</span>
+          <span style="color:${p.color}; font-size:11px; flex-shrink:0;">[${escapeHtml(p.badge)}]</span>
         </div>
       `).join('');
     }
@@ -1025,6 +1070,7 @@
       brutesKilled = 0;
       rushersKilled = 0;
       questIndex = 0;
+      resetQuestBaseline();
       running = true;
 
       spawnWave();
@@ -1306,8 +1352,11 @@
       }
 
       if (mode === 'multi') {
-        pendingShotSync = true;
-        syncMe(true, me.status, false);
+        if (isSyncing) {
+          pendingShotSync = true;
+        } else {
+          syncMe(true, me.status, false);
+        }
       }
 
       if (shootFlashTimer) clearTimeout(shootFlashTimer);
@@ -1329,7 +1378,7 @@
       return Math.hypot(px - (x1 + param * C), py - (y1 + param * D));
     }
 
-    // --- CROSS-PLAY MULTIPLAYER API (with real diagnostics & timeouts) ---
+    // --- CROSS-PLAY MULTIPLAYER API (with diagnostics & GET probe) ---
     async function fetchWithTimeout(url, options) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -1360,52 +1409,102 @@
       }
     }
 
-    async function syncMe(shooting = false, statusOverride = null, force = false) {
-      if (!roomCode || !playerName) return { ok: false, error: 'Missing room or callsign.' };
-      if (isSyncing && !force) return { ok: true, skipped: true };
-
-      if (isSyncing && force) {
-        await new Promise(resolve => {
-          let waited = 0;
-          const tick = () => {
-            if (!isSyncing || waited >= 2500) return resolve();
-            waited += 60;
-            setTimeout(tick, 60);
-          };
-          tick();
-        });
+    async function probeGetAccess() {
+      try {
+        const probeUrl = `${API_URL}?room_code=PING&t=${Date.now()}`;
+        const res = await fetchWithTimeout(probeUrl, { redirect: 'follow' });
+        const parsed = await parseAppsScriptJson(res);
+        if (parsed.ok) {
+          return 'GET works, POST failed (check doPost error in Apps Script Executions).';
+        }
+        return `GET reached server but failed: ${parsed.error}`;
+      } catch (err) {
+        return `GET also blocked (${err.name}: ${err.message || 'failed'}). Check API_URL, "Anyone" access, or ad-blocker/network.`;
       }
+    }
 
+    async function checkRoomExists(code) {
+      if (location.protocol === 'file:') {
+        return { ok: false, error: 'Opened as local file:// — launch from your https:// GitHub Pages URL.' };
+      }
+      try {
+        const url = `${API_URL}?room_code=${encodeURIComponent(code)}&t=${Date.now()}`;
+        const res = await fetchWithTimeout(url, { redirect: 'follow' });
+        const parsed = await parseAppsScriptJson(res);
+        if (!parsed.ok) return parsed;
+        const payload = parsed.data;
+        const rows = Array.isArray(payload)
+          ? payload
+          : (Array.isArray(payload?.players) ? payload.players : null);
+        if (!rows) {
+          return { ok: false, error: 'Unexpected JSON format from backend.' };
+        }
+        const activeRows = rows.filter(p => String(p.status || 'playing').trim().toLowerCase() !== 'left');
+        return { ok: true, exists: activeRows.length > 0 };
+      } catch (err) {
+        if (err.name === 'AbortError') return { ok: false, error: 'Server timeout (10s).' };
+        return { ok: false, error: `${err.name}: ${err.message || 'Network/CORS blocked'}` };
+      }
+    }
+
+    async function sendSyncPayload(payload, force) {
+      inFlightSyncs++;
       isSyncing = true;
       try {
         const res = await fetchWithTimeout(API_URL, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'update',
-            room_code: roomCode,
-            player_id: playerId,
-            player_name: playerName,
-            color: selectedColor,
-            device: deviceLabel,
-            status: statusOverride || me.status,
-            hp: me.hp,
-            ammo: me.ammo,
-            kills: me.kills,
-            current_x: Math.round(me.x),
-            current_y: Math.round(me.y),
-            aim_angle: Math.round(me.angle),
-            is_shooting: Boolean(shooting)
-          })
+          body: JSON.stringify(payload)
         });
         return await parseAppsScriptJson(res);
       } catch (err) {
-        if (err.name === 'AbortError') return { ok: false, error: 'Server timeout (check connection).' };
-        return { ok: false, error: 'Network/CORS blocked (verify Apps Script URL & "Anyone" access).' };
+        if (err.name === 'AbortError') return { ok: false, error: 'Server timeout (10s).' };
+        if (force && payload.status !== 'left') {
+          const detail = await probeGetAccess();
+          return { ok: false, error: detail };
+        }
+        return { ok: false, error: `${err.name}: ${err.message || 'Network/CORS blocked'}` };
       } finally {
-        isSyncing = false;
+        inFlightSyncs = Math.max(0, inFlightSyncs - 1);
+        isSyncing = inFlightSyncs > 0;
       }
+    }
+
+    function syncMe(shooting = false, statusOverride = null, force = false) {
+      if (!roomCode || !playerName) return Promise.resolve({ ok: false, error: 'Missing room or callsign.' });
+      if (location.protocol === 'file:') {
+        return Promise.resolve({ ok: false, error: 'Opened as local file:// — launch from your https:// GitHub Pages URL.' });
+      }
+      if (isSyncing && !force) return Promise.resolve({ ok: true, skipped: true });
+
+      // Snapshot request data before enqueueing so rapid leave/join calls don't swap rooms
+      const payload = {
+        action: 'update',
+        room_code: roomCode,
+        player_id: playerId,
+        player_name: playerName,
+        color: selectedColor,
+        device: deviceLabel,
+        status: statusOverride || me.status,
+        hp: me.hp,
+        ammo: me.ammo,
+        kills: me.kills,
+        current_x: Math.round(me.x),
+        current_y: Math.round(me.y),
+        aim_angle: Math.round(me.angle),
+        is_shooting: Boolean(shooting)
+      };
+
+      const run = () => sendSyncPayload(payload, force);
+      if (force) {
+        const queued = syncQueue.then(run, run);
+        syncQueue = queued.then(() => undefined, () => undefined);
+        return queued;
+      }
+      const p = run();
+      syncQueue = syncQueue.then(() => p.then(() => undefined, () => undefined));
+      return p;
     }
 
     async function fetchRoom() {
@@ -1413,7 +1512,7 @@
       isFetching = true;
       try {
         const url = `${API_URL}?room_code=${encodeURIComponent(roomCode)}&t=${Date.now()}`;
-        const res = await fetchWithTimeout(url, { cache: 'no-store', redirect: 'follow' });
+        const res = await fetchWithTimeout(url, { redirect: 'follow' });
         const parsed = await parseAppsScriptJson(res);
         if (!parsed.ok) return parsed;
 
@@ -1445,13 +1544,14 @@
           const ty = Math.max(20, Math.min(WORLD_H - 20, parseNum(p.current_y, WORLD_H / 2)));
           const ta = parseNum(p.aim_angle, 0);
           const shooting = parseBool(p.is_shooting);
+          const safeColor = sanitizeColor(p.color, '#39ff14');
 
           let existing = allyMap.get(key);
           if (!existing) {
             existing = {
               id: key,
               name: pName || 'Ally',
-              color: p.color || '#39ff14',
+              color: safeColor,
               device: p.device || 'ALLY',
               x: tx, y: ty, angle: ta,
               targetX: tx, targetY: ty, targetAngle: ta,
@@ -1463,7 +1563,7 @@
             allyMap.set(key, existing);
           } else {
             existing.name = pName || existing.name;
-            existing.color = p.color || existing.color;
+            existing.color = safeColor;
             existing.device = p.device || existing.device;
             existing.targetX = tx;
             existing.targetY = ty;
